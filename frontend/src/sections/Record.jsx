@@ -54,7 +54,7 @@ function DotField({ cols, rows, progress, className }) {
 }
 
 /**
- * Spotlight for the Guinness World Records attempt: a line of paint that
+ * Spotlight for the Golden Book of World Records attempt: a line of paint that
  * draws itself across the page as you scroll, and 1,400 dots that colour in.
  */
 export default function Record() {
