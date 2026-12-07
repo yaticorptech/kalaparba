@@ -156,11 +156,16 @@ Do it in this order, because each part needs the other's address.
 
 ### 2. The website on Vercel (`frontend/`)
 
-1. In the Vercel project set **Root Directory** to `frontend` (when Vercel builds from the
-   repository). If you deploy from the command line instead, run `npx vercel deploy --prod`
-   from inside `frontend/` and leave Root Directory empty. Build settings are in `frontend/vercel.json`.
-2. Add the environment variable `VITE_API_URL` = the Railway address from step 1.4, with no
-   slash at the end. It is built into the site, so **redeploy after setting or changing it**.
+1. The Vercel project is connected to the GitHub repository, with **Root Directory** set to
+   `frontend`. Every push to `main` builds and publishes the site; pushes to other branches get
+   a preview address. Build settings are in `frontend/vercel.json`.
+2. The environment variable `VITE_API_URL` holds the server's Railway address, with no slash at
+   the end. It is built into the site, so **redeploy after changing it**.
+3. To publish by hand instead of pushing, run `npx vercel deploy --prod` from the project's top
+   folder (not from inside `frontend/`, because Vercel adds the root directory itself).
+
+The server on Railway is **not** connected to GitHub: after changing `backend/`, run `railway up`
+inside `backend/`.
 
 ### 3. Join them up
 
