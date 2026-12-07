@@ -1,0 +1,232 @@
+# Kala Parba 2027 website
+
+Site for Kala Parba, the art, sculpture, literature and cultural fair run by
+Sharadhi Prathishtana (R), Mangaluru. 8, 9 and 10 January 2027 at Kadri Park.
+
+The project is two separate parts, deployed separately:
+
+| Folder | What it is | Deployed on |
+| --- | --- | --- |
+| `frontend/` | The website: React + Vite + Tailwind v4, English and Kannada (toggle in the header, or `?lang=kn` in the link). The public site, the policy pages and the organisers' page. | Vercel |
+| `backend/` | The application server: a small Node (Express) program that stores artists' applications and photographs and talks to Razorpay. It answers only under `/api`. | Railway |
+
+Neither folder imports from the other. The website finds the server through one setting,
+`VITE_API_URL`; the server lets the website in through one setting, `CORS_ORIGIN`.
+
+## Run on your own computer
+
+Needs Node 22.13 or newer.
+
+```bash
+npm run setup                          # installs both folders (once)
+cp backend/.env.example backend/.env   # then set ADMIN_PASSWORD and SESSION_SECRET
+npm run server                         # application server, http://localhost:8200
+npm run dev                            # the site, http://localhost:5200 (in a second terminal)
+npm test                               # server tests
+npm run build                          # builds the site into frontend/dist
+```
+
+Those are shortcuts; the same commands work inside each folder (`cd frontend && npm run dev`,
+`cd backend && npm run server`). On your own computer nothing needs to be set for the two to
+find each other: the site forwards `/api` to the server on port 8200.
+
+Without the server the site still works; the Apply buttons fall back to "Call to apply".
+
+## Online applications and payment
+
+An artist presses **Apply online**, fills in three steps (details, three artwork photographs,
+review), and pays. They get a reference such as `KP27-GDEQLR`. With that reference and their
+mobile number they can come back through **Already applied? Check your status** to pay a fee
+they left unpaid, and later to see the jury's decision.
+
+- **Fees and deadline**: `applicationFee` (senior category, 18 and above), `juniorFee` (junior
+  category, 10 to 17) and `applyDeadline`. They are written in **two** places, because the two
+  parts are deployed separately: `frontend/src/data/site.js` (what the site shows) and
+  `backend/settings.mjs` (what the server charges and enforces). Change both together and
+  deploy both; `npm test` fails while they disagree. The server refuses applications after the deadline.
+- **Form wording, English and Kannada**: `frontend/src/data/apply-form.js`.
+- **Rules the server enforces**: 10 or older (the date of birth sets the category and the fee:
+  junior for 10 to 17, senior for 18 and above), JPG/PNG/WebP photographs of up to 10 MB
+  each (three and a medium for seniors, one painting in any medium for juniors), an Indian mobile number, one paid application per mobile number. Photographs are shrunk in the browser before upload.
+- Links that open the windows directly: `/?apply=form` and `/?apply=status`.
+- No email or SMS is sent. The reference is shown on screen and the artist is told to keep it.
+
+### Policy pages
+
+A payment provider checks that the site has these before it allows live payments. Each has its
+own address: `/terms.html`, `/privacy.html`, `/refund.html`, `/shipping.html` and `/contact.html`.
+They are linked from the footer, and the payment step of the form links the terms and the refund
+policy.
+
+- **Wording, English and Kannada**: `frontend/src/data/policies.js`. Fees and the phone number are read from
+  `frontend/src/data/site.js`. The page itself is `frontend/src/policies/PolicyPage.jsx`.
+- **Contact email and postal address**: `email` and `address` in `frontend/src/data/site.js`. They are empty
+  until the organisers supply them; the pages show the phone number and the town until then.
+- The fee is non-refundable (decided by the organisers); the exceptions are listed on the refund page.
+- The policies are plain-language text written from how the site works, not legal advice. The
+  organisers should read each page before the site goes live.
+
+### Payment modes
+
+The server prints the mode when it starts.
+
+| Mode | When | What artists see |
+| --- | --- | --- |
+| `test` | No Razorpay keys, not in production | A clearly labelled practice screen. No money moves. |
+| `razorpay` | `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` are set | Razorpay Checkout (UPI, card, net banking). |
+| `off` | Production without keys | "Call to apply". The form will not accept applications. |
+
+To take real payments:
+
+1. In the Razorpay dashboard create API keys and give them to the server as `RAZORPAY_KEY_ID` and
+   `RAZORPAY_KEY_SECRET` (Railway's Variables tab; `backend/.env` on your own computer). Use the
+   `rzp_test_...` keys first and pay with Razorpay's test cards.
+2. Add a webhook for the `payment.captured` and `order.paid` events pointing at the **server's**
+   address, not the website's: `https://<your-railway-address>/api/webhooks/razorpay`. Put its
+   secret in `RAZORPAY_WEBHOOK_SECRET`.
+   The webhook records a payment even if the artist closes the browser before returning to the site.
+3. Restart the server. Swap to the `rzp_live_...` keys when the test payment works.
+
+The real Razorpay window has not been exercised yet, because that needs keys. Everything around
+it (order, signature check, webhook) is covered by `npm test` against a stand-in.
+
+### Organisers' page
+
+`/admin` on the website (in development `http://localhost:5200/admin`). The password is the server's
+`ADMIN_PASSWORD` setting.
+It is an admin panel with a sidebar and three screens (the address after the `#` says which,
+so the browser's back button works):
+
+- **Overview**: four headline numbers, applications over time (per day, running total, or as
+  a table), fees collected, the decision split, and bars for medium, age and state, then the
+  latest applications and who is still waiting to pay. Every number tile, bar, block and day
+  is a button: press it and the whole screen narrows to that slice; press it again, or the
+  chip above, to undo.
+- **Applications**: every application in a sortable table, with tabs for the decision,
+  filters for fee, medium and dates, and 20 to a page. The search box in the top bar looks
+  through names, references, phone numbers and cities.
+- **Payments**: money collected online and paid to the organisers directly, what is still to
+  come, each payment received, and the artists yet to pay with a button to call them.
+
+Opening an application (from any screen) shows the three artworks; records the decision (to
+review, selected, not selected), which the artist then sees in their status; keeps a private
+note; and marks a fee as received directly. "Download spreadsheet" exports everything as a
+CSV. The panel reloads its numbers by itself once a minute. Days are counted in Indian time.
+
+The code is in `frontend/src/admin/`: `Admin.jsx` (sign-in, sidebar, top bar), `Overview.jsx`,
+`Applications.jsx`, `Payments.jsx`, `Detail.jsx`, `Table.jsx`, `charts.jsx` (plain HTML, CSS
+and SVG, no chart library) and `shared.jsx` (labels, filters, button and card styles).
+
+### Where applications are kept
+
+`backend/data/` on your own computer (ignored by git): `kalaparba.db` and
+`uploads/<reference>/1.jpg`, `2.jpg`, `3.jpg`. On Railway it is the volume that `DATA_DIR` points at.
+**Back this folder up.** Deleting it deletes every application.
+These are the applicants' own uploads; the site's photographs still come only from Google Drive.
+
+## Deploying
+
+Do it in this order, because each part needs the other's address.
+
+### 1. The server on Railway (`backend/`)
+
+1. Create a Railway project from this repository and set the service's **Root Directory** to
+   `backend`. Railway builds it from `backend/Dockerfile`. (`backend/railway.json` adds a health
+   check on `/health`; if Railway does not pick it up, give its path as `/backend/railway.json`
+   in the service settings, or simply set the health check path to `/health` there.)
+2. Add a **volume** to the service, mounted at `/data`. Without it every deployment starts with
+   an empty database and the applications are lost.
+3. In **Variables** set:
+
+   | Variable | Value |
+   | --- | --- |
+   | `DATA_DIR` | `/data` (the volume) |
+   | `ADMIN_PASSWORD` | The organisers' password |
+   | `SESSION_SECRET` | Any long random text |
+   | `TRUST_PROXY` | `1` |
+   | `CORS_ORIGIN` | The website's address(es), comma-separated, no slash at the end. See step 3. |
+   | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | From Razorpay, when ready |
+
+   Do not set `PORT`; Railway provides it. Without Razorpay keys the live server keeps payments
+   **off** and the site shows "Call to apply". To rehearse on the live site before the keys
+   arrive, set `PAYMENTS=test` (a clearly labelled practice screen, no money moves) and remove it afterwards.
+4. Under **Networking** generate a public address, for example
+   `https://kalaparba-api.up.railway.app`. Opening it should show `{"service":"Kala Parba application server","ok":true}`.
+5. Keep it to one instance. The database is a single file on the volume and cannot be shared between copies.
+
+### 2. The website on Vercel (`frontend/`)
+
+1. In the Vercel project set **Root Directory** to `frontend` (when Vercel builds from the
+   repository). If you deploy from the command line instead, run `npx vercel deploy --prod`
+   from inside `frontend/` and leave Root Directory empty. Build settings are in `frontend/vercel.json`.
+2. Add the environment variable `VITE_API_URL` = the Railway address from step 1.4, with no
+   slash at the end. It is built into the site, so **redeploy after setting or changing it**.
+
+### 3. Join them up
+
+1. Put the website's address in the server's `CORS_ORIGIN` on Railway, exactly as the browser
+   shows it, for example `https://kalaparba.vercel.app`. List every address the site is opened at
+   (your own domain with and without `www`), separated by commas. Railway restarts the server.
+2. Open the site: the Apply buttons should say **Apply online**, and `/admin` should accept the
+   password. If they still say "Call to apply", check `VITE_API_URL` (and that the site was
+   redeployed) and `CORS_ORIGIN` (the server prints the addresses it allows when it starts).
+3. Point the Razorpay webhook at the Railway address (see "Payment modes" above).
+
+Vercel preview deployments get a different address each time, so they cannot reach the server
+unless that address is added to `CORS_ORIGIN`.
+
+## Photos stay in Google Drive
+
+No image is stored in this project. Every logo and photo is loaded directly from the
+organisers' Drive folder by file ID:
+https://drive.google.com/drive/folders/1ejHGDpqwZicvBjbzjkl67xsXfgdqUDfd
+
+- The folder must stay shared as **Anyone with the link can view**, or images stop loading.
+- After adding or removing photos in the `2025` / `2026` folders, run `npm run sync:drive` inside `frontend/`
+  and rebuild. That rewrites `frontend/src/data/drive-manifest.json` (a list of file IDs and names).
+- Deleting or replacing a file in Drive changes its ID. If it was a hand-picked photo, update
+  its ID in `frontend/src/data/curation.js`.
+- The corner of the poster in the top section shows the organiser's seal (`frontend/public/brand/sharadhi-seal.png`)
+  and the Kala Parba logo (`assets.emblemColour` in `frontend/src/data/site.js`), with "Sharadhi Prathishtana (R) presents" under them.
+- Logos need a transparent background, and Google only keeps that at larger sizes, so logos
+  are requested at 900px wide (`TRANSPARENT_WIDTH` in `frontend/src/lib/drive.js`).
+
+## Look and feel
+
+A dark hero, and a row of theme colours that recolours the whole site (the choice is
+remembered on that device).
+
+- Section colours and fonts: the `@theme` block at the top of `frontend/src/index.css`.
+- The five theme colours and their names: `PALETTE` in `frontend/src/lib/accent.jsx`.
+- A link can open the site in a chosen colour: `?accent=sun`, `flame`, `azure`, `leaf` or `berry`
+  (combine with language as `?lang=kn&accent=berry`).
+- Visitors who have "reduce motion" switched on get the same page without the animations.
+- The painted joins between sections (brush stroke, drips, torn paper) are drawn by
+  `node scripts/make-edges.mjs` (run inside `frontend/`), which writes `frontend/src/paint-edges.css`. Change a shape there and re-run it.
+- The painter's tools around the page (brushes, palette, pencil, jar, splats, colour swatches) are in
+  `frontend/src/components/ArtKit.jsx`. The brush stroke behind highlighted heading words and the splat shapes
+  are drawn by `node scripts/make-paint.mjs` (run inside `frontend/`), which writes `frontend/src/paint-shapes.css` and
+  `frontend/src/components/paint-shapes.js`.
+- On phones there is a bottom bar (`frontend/src/components/BottomNav.jsx`) and, until the deadline, a
+  "days left" strip (`frontend/src/components/ApplyStrip.jsx`). Both read the deadline from `frontend/src/data/site.js`.
+- The world-record band (`frontend/src/sections/Record.jsx`, copy in `record` in `frontend/src/data/content.js`) draws
+  its painted line and colours its 1,000 dots as the reader scrolls (`useDrawProgress` in
+  `frontend/src/lib/hooks.js`). The first highlight card links down to it.
+- Highlight photos are picked in `sectionPhotos.highlights` in `frontend/src/data/curation.js`. How each one
+  sits in its card (which part shows, how far it is zoomed) is set in `FRAME` in
+  `frontend/src/sections/Highlights.jsx`; adjust that when you swap a photo.
+
+## Where to edit
+
+| What | File |
+| --- | --- |
+| Phone number, dates, map | `frontend/src/data/site.js` |
+| Fees and the last date to apply | `frontend/src/data/site.js` **and** `backend/settings.mjs` |
+| All text, English and Kannada | `frontend/src/data/content.js` |
+| Application form wording | `frontend/src/data/apply-form.js` |
+| Three-day programme | `frontend/src/data/programme.js` |
+| Which photos appear in each section, press clippings, brochure pages | `frontend/src/data/curation.js` |
+
+`registrationUrl` in `frontend/src/data/site.js` is only a fallback now: if the application server is
+unreachable and a Google Form link is set there, the Apply buttons open that form; otherwise
+they dial the organisers. The Apply buttons hide themselves after the deadline.

@@ -1,0 +1,56 @@
+// Applications live in one SQLite file (Node's built-in driver, nothing to install).
+import { DatabaseSync } from 'node:sqlite'
+
+export function openDb(file) {
+  const db = new DatabaseSync(file)
+  db.exec(`
+    PRAGMA journal_mode = WAL;
+    PRAGMA foreign_keys = ON;
+
+    CREATE TABLE IF NOT EXISTS applications (
+      id             INTEGER PRIMARY KEY,
+      ref            TEXT NOT NULL UNIQUE,      -- what the artist quotes, e.g. KP27-7QX4MB
+      token          TEXT NOT NULL,             -- lets the artist's own browser resume payment
+      created_at     TEXT NOT NULL,
+      lang           TEXT NOT NULL DEFAULT 'en',
+      name           TEXT NOT NULL,
+      phone          TEXT NOT NULL,
+      email          TEXT NOT NULL,
+      dob            TEXT NOT NULL,
+      category       TEXT NOT NULL DEFAULT 'senior',      -- senior (18 and above) | junior (10 to 17), by age when applying
+      city           TEXT NOT NULL,
+      state          TEXT NOT NULL,
+      country        TEXT NOT NULL,
+      medium         TEXT NOT NULL,
+      bio            TEXT NOT NULL DEFAULT '',
+      status         TEXT NOT NULL DEFAULT 'submitted',   -- submitted | selected | not_selected
+      payment_status TEXT NOT NULL DEFAULT 'pending',     -- pending | paid
+      amount_paise   INTEGER NOT NULL,
+      order_id       TEXT,
+      payment_id     TEXT,
+      payment_mode   TEXT,                                -- razorpay | test | offline
+      paid_at        TEXT,
+      admin_note     TEXT NOT NULL DEFAULT ''
+    );
+    CREATE INDEX IF NOT EXISTS applications_phone ON applications (phone);
+    CREATE INDEX IF NOT EXISTS applications_order ON applications (order_id);
+
+    CREATE TABLE IF NOT EXISTS artworks (
+      id             INTEGER PRIMARY KEY,
+      application_id INTEGER NOT NULL REFERENCES applications (id) ON DELETE CASCADE,
+      position       INTEGER NOT NULL,          -- 1, 2 or 3
+      title          TEXT NOT NULL,
+      medium         TEXT NOT NULL,
+      size           TEXT NOT NULL DEFAULT '',
+      file           TEXT NOT NULL,             -- path under the uploads folder
+      mime           TEXT NOT NULL,
+      bytes          INTEGER NOT NULL,
+      UNIQUE (application_id, position)
+    );
+  `)
+  // Databases created before the junior category existed: every application in them is a senior one.
+  if (!db.prepare('PRAGMA table_info(applications)').all().some((column) => column.name === 'category')) {
+    db.exec("ALTER TABLE applications ADD COLUMN category TEXT NOT NULL DEFAULT 'senior'")
+  }
+  return db
+}

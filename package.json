@@ -1,0 +1,13 @@
+{
+  "name": "kalaparba",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Kala Parba 2027: the website (frontend/, deployed on Vercel) and the application server (backend/, deployed on Railway).",
+  "scripts": {
+    "setup": "npm --prefix frontend install && npm --prefix backend install",
+    "dev": "npm --prefix frontend run dev",
+    "server": "npm --prefix backend run server",
+    "build": "npm --prefix frontend run build",
+    "test": "npm --prefix backend test"
+  }
+}

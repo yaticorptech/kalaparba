@@ -1,0 +1,451 @@
+// The application server: artists submit their details and artwork photographs
+// (three for the senior category, one for the junior category), pay the participation fee, and can look up their status.
+// Organisers sign in to review, select and export the applications.
+import crypto from 'node:crypto'
+import fs from 'node:fs'
+import path from 'node:path'
+import express from 'express'
+import multer from 'multer'
+import { openDb } from './db.mjs'
+import { createPayments } from './payments.mjs'
+
+export const MEDIA = ['watercolour', 'acrylic', 'oil']
+export const STATUSES = ['submitted', 'selected', 'not_selected']
+// Two age categories, decided by the artist's age on the day they apply.
+const JUNIOR_MIN_AGE = 10
+const SENIOR_MIN_AGE = 18
+const MAX_PHOTO_BYTES = 10 * 1024 * 1024
+const REF_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789' // no 0/O or 1/I, so it survives being read out over the phone
+const SESSION_HOURS = 12
+
+const clean = (value, max) => String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, max)
+
+/** Reads the first bytes of an upload; the browser's stated file type is not trusted. */
+function sniffImage(buffer) {
+  if (buffer.length > 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) return { mime: 'image/jpeg', ext: 'jpg' }
+  if (buffer.length > 8 && buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return { mime: 'image/png', ext: 'png' }
+  if (buffer.length > 12 && buffer.toString('latin1', 0, 4) === 'RIFF' && buffer.toString('latin1', 8, 12) === 'WEBP') return { mime: 'image/webp', ext: 'webp' }
+  return null
+}
+
+function normalisePhone(raw) {
+  let digits = String(raw ?? '').replace(/\D/g, '')
+  if (digits.length === 12 && digits.startsWith('91')) digits = digits.slice(2)
+  if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1)
+  return /^[6-9]\d{9}$/.test(digits) ? digits : null
+}
+
+function ageOn(dob, now) {
+  const [y, m, d] = dob.split('-').map(Number)
+  let age = now.getFullYear() - y
+  if (now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) age -= 1
+  return age
+}
+
+/** Returns { values, artworks } or { fields } naming what is wrong with each input. */
+function validate(body, files, now) {
+  const fields = {}
+  let junior = false
+  const values = {
+    lang: body.lang === 'kn' ? 'kn' : 'en',
+    name: clean(body.name, 80),
+    phone: normalisePhone(body.phone),
+    email: clean(body.email, 120).toLowerCase(),
+    dob: clean(body.dob, 10),
+    city: clean(body.city, 60),
+    state: clean(body.state, 60),
+    country: 'India', // the form is for artists in India; every applicant pays the fee online
+    medium: clean(body.medium, 20),
+    bio: clean(body.bio, 600),
+  }
+
+  if (values.name.length < 2) fields.name = 'required'
+  if (!values.phone) fields.phone = 'invalid'
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(values.email)) fields.email = 'invalid'
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(values.dob) || Number.isNaN(Date.parse(values.dob))) fields.dob = 'invalid'
+  else {
+    const age = ageOn(values.dob, now)
+    if (age < JUNIOR_MIN_AGE) fields.dob = 'under_age'
+    else if (age > 110) fields.dob = 'invalid'
+    else {
+      values.category = age < SENIOR_MIN_AGE ? 'junior' : 'senior'
+      junior = values.category === 'junior'
+    }
+  }
+  if (values.city.length < 2) fields.city = 'required'
+  if (values.state.length < 2) fields.state = 'required'
+  // The medium, size and three-artwork rules belong to the senior category.
+  // A junior sends one finished painting on the set topic, in any medium.
+  if (junior) values.medium = ''
+  else if (!MEDIA.includes(values.medium)) fields.medium = 'required'
+  if (body.agree !== 'yes') fields.agree = 'required'
+
+  const artworks = (junior ? [1] : [1, 2, 3]).map((n) => {
+    const upload = files?.[`photo${n}`]?.[0]
+    const image = upload && sniffImage(upload.buffer)
+    const work = {
+      position: n,
+      title: clean(body[`title${n}`], 100),
+      medium: junior ? '' : clean(body[`medium${n}`], 20),
+      size: clean(body[`size${n}`], 40),
+      buffer: upload?.buffer,
+      image,
+    }
+    if (!upload) fields[`photo${n}`] = 'required'
+    else if (!image) fields[`photo${n}`] = 'not_an_image'
+    if (!work.title) fields[`title${n}`] = 'required'
+    if (!junior && !MEDIA.includes(work.medium)) fields[`medium${n}`] = 'required'
+    return work
+  })
+
+  return Object.keys(fields).length ? { fields } : { values, artworks }
+}
+
+/** Allows `max` requests per address in each window; enough to stop scripted abuse of a small site. */
+function rateLimit({ max, windowMs }) {
+  const hits = new Map()
+  return (req, res, next) => {
+    const now = Date.now()
+    const recent = (hits.get(req.ip) ?? []).filter((at) => now - at < windowMs)
+    if (recent.length >= max) return res.status(429).json({ error: 'rate_limited' })
+    recent.push(now)
+    hits.set(req.ip, recent)
+    if (hits.size > 5000) for (const [ip, list] of hits) if (!list.some((at) => now - at < windowMs)) hits.delete(ip)
+    next()
+  }
+}
+
+const safeEqual = (a, b) => {
+  const [x, y] = [crypto.createHash('sha256').update(String(a)).digest(), crypto.createHash('sha256').update(String(b)).digest()]
+  return crypto.timingSafeEqual(x, y)
+}
+
+// Spreadsheets run cells that start with = + - @ as formulas; a leading quote keeps them as text.
+const csvCell = (value) => {
+  let text = String(value ?? '')
+  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`
+  return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text
+}
+
+export function createApp(config, { now = () => new Date(), fetchImpl } = {}) {
+  const uploadsDir = path.join(config.dataDir, 'uploads')
+  fs.mkdirSync(uploadsDir, { recursive: true })
+  const db = openDb(path.join(config.dataDir, 'kalaparba.db'))
+  const payments = createPayments({ mode: config.paymentMode, ...config.razorpay, fetchImpl })
+  const feePaise = (category) => (category === 'junior' ? (config.juniorFeeRupees ?? config.feeRupees) : config.feeRupees) * 100
+  const isOpen = () => config.paymentMode !== 'off' && now() <= config.deadline
+
+  const findByRef = db.prepare('SELECT * FROM applications WHERE ref = ?')
+  const artworksOf = db.prepare('SELECT position, title, medium, size, file, mime, bytes FROM artworks WHERE application_id = ? ORDER BY position')
+  const markPaidStmt = db.prepare(
+    "UPDATE applications SET payment_status = 'paid', payment_id = ?, payment_mode = ?, paid_at = ? WHERE id = ? AND payment_status != 'paid'",
+  )
+  const markPaid = (id, paymentId, mode) => markPaidStmt.run(paymentId, mode, now().toISOString(), id)
+
+  /** What the artist is allowed to see about their own application. */
+  const publicView = (row) => ({
+    ref: row.ref,
+    name: row.name,
+    submittedAt: row.created_at,
+    category: row.category,
+    status: row.status,
+    payment: {
+      status: row.payment_status,
+      amount: row.amount_paise / 100,
+      paidAt: row.paid_at,
+      paymentId: row.payment_id,
+      mode: row.payment_mode,
+    },
+  })
+
+  const app = express()
+  app.disable('x-powered-by')
+  if (config.trustProxy) app.set('trust proxy', config.trustProxy)
+
+  // The website is served from another address, so browsers ask first whether it may call this
+  // server. Only the addresses in CORS_ORIGIN get a yes; nothing here relies on cookies.
+  const allowed = new Set(config.corsOrigins ?? [])
+  app.use('/api', (req, res, next) => {
+    const origin = req.get('origin')
+    if (origin && allowed.has(origin)) {
+      res.set('Access-Control-Allow-Origin', origin)
+      res.vary('Origin')
+      if (req.method === 'OPTIONS') {
+        res.set('Access-Control-Allow-Methods', 'GET, POST, PATCH, OPTIONS')
+        res.set('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-application-token')
+        res.set('Access-Control-Max-Age', '600')
+      }
+    }
+    if (req.method === 'OPTIONS') return res.sendStatus(204)
+    next()
+  })
+
+  // The host pings this to see that the server is up.
+  app.get('/health', (req, res) => res.json({ ok: true }))
+
+  // Razorpay signs the exact bytes it sent, so this route reads the body raw, before the JSON parser.
+  app.post('/api/webhooks/razorpay', express.raw({ type: () => true, limit: '1mb' }), (req, res) => {
+    if (!payments.verifyWebhook(req.body, req.get('x-razorpay-signature'))) return res.status(400).json({ error: 'bad_signature' })
+    let event
+    try {
+      event = JSON.parse(req.body.toString('utf8'))
+    } catch {
+      return res.status(400).json({ error: 'bad_body' })
+    }
+    const payment = event?.payload?.payment?.entity
+    if (['payment.captured', 'order.paid'].includes(event?.event) && payment?.order_id) {
+      const row = db.prepare('SELECT * FROM applications WHERE order_id = ?').get(payment.order_id)
+      if (row && payment.amount === row.amount_paise) markPaid(row.id, payment.id, 'razorpay')
+    }
+    res.json({ ok: true })
+  })
+
+  app.use(express.json({ limit: '50kb' }))
+
+  // ---- For artists ----------------------------------------------------------
+
+  app.get('/api/config', (req, res) => {
+    res.json({
+      open: isOpen(),
+      fee: config.feeRupees,
+      juniorFee: config.juniorFeeRupees ?? config.feeRupees,
+      deadline: config.deadline.toISOString(),
+      paymentMode: config.paymentMode,
+      media: MEDIA,
+    })
+  })
+
+  const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: MAX_PHOTO_BYTES, files: 3, fields: 40, fieldSize: 20 * 1024 },
+  }).fields([1, 2, 3].map((n) => ({ name: `photo${n}`, maxCount: 1 })))
+
+  app.post('/api/applications', rateLimit({ max: 8, windowMs: 60 * 60 * 1000 }), upload, (req, res) => {
+    if (!isOpen()) return res.status(403).json({ error: 'closed' })
+    const result = validate(req.body ?? {}, req.files, now())
+    if (result.fields) return res.status(400).json({ error: 'validation', fields: result.fields })
+    const { values, artworks } = result
+
+    const alreadyPaid = db.prepare("SELECT 1 FROM applications WHERE phone = ? AND payment_status = 'paid'").get(values.phone)
+    if (alreadyPaid) return res.status(409).json({ error: 'duplicate' })
+
+    const token = crypto.randomBytes(24).toString('hex')
+    const insert = db.prepare(
+      `INSERT INTO applications (ref, token, created_at, lang, name, phone, email, dob, category, city, state, country, medium, bio, payment_status, amount_paise)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    let ref
+    let id
+    for (let attempt = 0; attempt < 5 && !id; attempt += 1) {
+      ref = `KP27-${Array.from({ length: 6 }, () => REF_ALPHABET[crypto.randomInt(REF_ALPHABET.length)]).join('')}`
+      try {
+        id = insert.run(
+          ref, token, now().toISOString(), values.lang, values.name, values.phone, values.email, values.dob, values.category,
+          values.city, values.state, values.country, values.medium, values.bio, 'pending', feePaise(values.category),
+        ).lastInsertRowid
+      } catch (error) {
+        if (!String(error.message).includes('UNIQUE')) throw error // a clash on the random reference: draw again
+      }
+    }
+    if (!id) throw new Error('Could not allocate an application reference')
+
+    const folder = path.join(uploadsDir, ref)
+    fs.mkdirSync(folder, { recursive: true })
+    const addArtwork = db.prepare('INSERT INTO artworks (application_id, position, title, medium, size, file, mime, bytes) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+    for (const work of artworks) {
+      const file = `${ref}/${work.position}.${work.image.ext}`
+      fs.writeFileSync(path.join(uploadsDir, file), work.buffer)
+      addArtwork.run(id, work.position, work.title, work.medium, work.size, file, work.image.mime, work.buffer.length)
+    }
+
+    res.status(201).json({ ...publicView(findByRef.get(ref)), token })
+  })
+
+  /** Loads the application named in the URL if the caller holds its token. */
+  const withToken = (req, res, next) => {
+    const row = findByRef.get(String(req.params.ref).toUpperCase())
+    const token = req.get('x-application-token') || req.body?.token
+    if (!row || !token || !safeEqual(row.token, token)) return res.status(404).json({ error: 'not_found' })
+    req.application = row
+    next()
+  }
+  const payLimit = rateLimit({ max: 40, windowMs: 15 * 60 * 1000 })
+
+  app.get('/api/applications/:ref', payLimit, withToken, (req, res) => res.json(publicView(req.application)))
+
+  app.post('/api/applications/:ref/order', payLimit, withToken, async (req, res) => {
+    const row = req.application
+    if (row.payment_status === 'paid') return res.status(409).json({ error: 'already_paid', application: publicView(row) })
+    if (row.payment_status !== 'pending' || config.paymentMode === 'off') return res.status(400).json({ error: 'not_payable' })
+
+    let orderId = row.order_id
+    if (!orderId) {
+      const order = await payments.createOrder({ amountPaise: row.amount_paise, receipt: row.ref, notes: { application: row.ref } })
+      orderId = order.id
+      db.prepare('UPDATE applications SET order_id = ? WHERE id = ?').run(orderId, row.id)
+    }
+    res.json({
+      mode: payments.mode,
+      keyId: payments.keyId,
+      orderId,
+      amount: row.amount_paise,
+      currency: 'INR',
+      prefill: { name: row.name, email: row.email, contact: row.phone },
+    })
+  })
+
+  app.post('/api/applications/:ref/verify', payLimit, withToken, (req, res) => {
+    const row = req.application
+    const { razorpay_order_id: orderId, razorpay_payment_id: paymentId, razorpay_signature: signature } = req.body ?? {}
+    if (row.payment_status !== 'paid') {
+      if (!row.order_id || orderId !== row.order_id || !payments.verifyPayment({ orderId, paymentId, signature })) {
+        return res.status(400).json({ error: 'payment_not_verified' })
+      }
+      markPaid(row.id, paymentId, 'razorpay')
+    }
+    res.json(publicView(findByRef.get(row.ref)))
+  })
+
+  // Stand-in for the payment screen while no Razorpay keys are configured. Not registered otherwise.
+  if (config.paymentMode === 'test') {
+    app.post('/api/applications/:ref/test-pay', payLimit, withToken, (req, res) => {
+      const row = req.application
+      if (row.payment_status === 'pending' && row.order_id) markPaid(row.id, `pay_test_${crypto.randomBytes(7).toString('hex')}`, 'test')
+      else if (row.payment_status !== 'paid') return res.status(400).json({ error: 'not_payable' })
+      res.json(publicView(findByRef.get(row.ref)))
+    })
+  }
+
+  // "Check my status": the reference plus the phone number given on the form.
+  app.post('/api/status', rateLimit({ max: 12, windowMs: 10 * 60 * 1000 }), (req, res) => {
+    const row = findByRef.get(clean(req.body?.ref, 20).toUpperCase())
+    const phone = String(req.body?.phone ?? '').replace(/\D/g, '')
+    if (!row || !phone || !(phone === row.phone || phone.endsWith(row.phone))) return res.status(404).json({ error: 'not_found' })
+    // An unpaid application comes back with its token so the fee can be paid from this screen.
+    res.json({ ...publicView(row), ...(row.payment_status === 'pending' ? { token: row.token } : {}) })
+  })
+
+  // ---- For organisers -------------------------------------------------------
+
+  const sign = (expires) => crypto.createHmac('sha256', config.sessionSecret).update(`admin.${expires}`).digest('hex')
+
+  app.post('/api/admin/login', rateLimit({ max: 8, windowMs: 15 * 60 * 1000 }), (req, res) => {
+    if (!config.adminPassword) return res.status(503).json({ error: 'admin_not_configured' })
+    if (!safeEqual(req.body?.password ?? '', config.adminPassword)) return res.status(401).json({ error: 'wrong_password' })
+    const expires = Date.now() + SESSION_HOURS * 60 * 60 * 1000
+    res.json({ token: `${expires}.${sign(expires)}`, expires })
+  })
+
+  const admin = express.Router()
+  admin.use((req, res, next) => {
+    const [expires, signature] = (req.get('authorization') ?? '').replace(/^Bearer\s+/i, '').split('.')
+    if (!config.adminPassword || !expires || !signature || Number(expires) < Date.now() || !safeEqual(signature, sign(expires))) {
+      return res.status(401).json({ error: 'unauthorised' })
+    }
+    next()
+  })
+
+  const adminRow = (row) => ({
+    ref: row.ref,
+    createdAt: row.created_at,
+    lang: row.lang,
+    name: row.name,
+    phone: row.phone,
+    email: row.email,
+    dob: row.dob,
+    category: row.category,
+    city: row.city,
+    state: row.state,
+    country: row.country,
+    medium: row.medium,
+    bio: row.bio,
+    status: row.status,
+    note: row.admin_note,
+    payment: {
+      status: row.payment_status,
+      amount: row.amount_paise / 100,
+      orderId: row.order_id,
+      paymentId: row.payment_id,
+      mode: row.payment_mode,
+      paidAt: row.paid_at,
+    },
+  })
+
+  admin.get('/applications', (req, res) => {
+    const rows = db.prepare('SELECT * FROM applications ORDER BY created_at DESC').all()
+    const paid = rows.filter((row) => row.payment_status === 'paid')
+    res.json({
+      applications: rows.map(adminRow),
+      totals: {
+        applications: rows.length,
+        paid: paid.length,
+        pending: rows.filter((row) => row.payment_status === 'pending').length,
+        selected: rows.filter((row) => row.status === 'selected').length,
+        // Money that actually came in through Razorpay; test and offline entries are left out.
+        collected: paid.filter((row) => row.payment_mode === 'razorpay').reduce((sum, row) => sum + row.amount_paise, 0) / 100,
+      },
+      paymentMode: config.paymentMode,
+    })
+  })
+
+  const loadApplication = (req, res, next) => {
+    req.application = findByRef.get(String(req.params.ref).toUpperCase())
+    if (!req.application) return res.status(404).json({ error: 'not_found' })
+    next()
+  }
+
+  admin.get('/applications/:ref', loadApplication, (req, res) => {
+    const artworks = artworksOf.all(req.application.id).map(({ file, ...work }) => work)
+    res.json({ ...adminRow(req.application), artworks })
+  })
+
+  admin.get('/applications/:ref/artworks/:position', loadApplication, (req, res) => {
+    const work = artworksOf.all(req.application.id).find((item) => item.position === Number(req.params.position))
+    const file = work && path.resolve(uploadsDir, work.file)
+    if (!file || !file.startsWith(uploadsDir + path.sep) || !fs.existsSync(file)) return res.status(404).json({ error: 'not_found' })
+    res.set({ 'Content-Type': work.mime, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'private, max-age=3600' })
+    fs.createReadStream(file).pipe(res)
+  })
+
+  admin.patch('/applications/:ref', loadApplication, (req, res) => {
+    const row = req.application
+    const { status, note, markPaidOffline } = req.body ?? {}
+    if (status !== undefined) {
+      if (!STATUSES.includes(status)) return res.status(400).json({ error: 'bad_status' })
+      db.prepare('UPDATE applications SET status = ? WHERE id = ?').run(status, row.id)
+    }
+    if (note !== undefined) db.prepare('UPDATE applications SET admin_note = ? WHERE id = ?').run(String(note).slice(0, 1000), row.id)
+    // For a fee the organisers received directly (cash or bank transfer).
+    if (markPaidOffline === true && row.payment_status !== 'paid') markPaid(row.id, 'received by organisers', 'offline')
+    res.json(adminRow(findByRef.get(row.ref)))
+  })
+
+  admin.get('/export.csv', (req, res) => {
+    const rows = db.prepare('SELECT * FROM applications ORDER BY created_at').all()
+    const header = ['Reference', 'Submitted', 'Name', 'Phone', 'Email', 'Date of birth', 'Category', 'City', 'State', 'Country', 'Medium', 'Artworks', 'Status', 'Payment', 'Amount (₹)', 'Payment ID', 'Paid at', 'Paid through', 'About the artist', 'Organiser note']
+    const lines = rows.map((row) => {
+      const titles = artworksOf.all(row.id).map((work) => [work.title, [work.medium, work.size].filter(Boolean).join(', ')].filter(Boolean).join(' — ')).join('; ')
+      return [row.ref, row.created_at, row.name, row.phone, row.email, row.dob, row.category, row.city, row.state, row.country, row.medium, titles, row.status, row.payment_status, row.amount_paise / 100, row.payment_id, row.paid_at, row.payment_mode, row.bio, row.admin_note]
+    })
+    res.set({ 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="kala-parba-applications.csv"' })
+    res.send(`﻿${[header, ...lines].map((line) => line.map(csvCell).join(',')).join('\r\n')}\r\n`)
+  })
+
+  app.use('/api/admin', admin)
+  app.use('/api', (req, res) => res.status(404).json({ error: 'not_found' }))
+
+  // The website itself is a separate deployment (frontend/); this server only answers /api.
+  app.get('/', (req, res) => res.json({ service: 'Kala Parba application server', ok: true }))
+
+  app.use((error, req, res, next) => {
+    if (res.headersSent) return next(error)
+    if (error instanceof multer.MulterError) {
+      return res.status(error.code === 'LIMIT_FILE_SIZE' ? 413 : 400).json({ error: error.code === 'LIMIT_FILE_SIZE' ? 'file_too_large' : 'bad_upload' })
+    }
+    if (error?.type === 'entity.parse.failed' || error?.type === 'entity.too.large') return res.status(400).json({ error: 'bad_body' })
+    console.error(error)
+    res.status(500).json({ error: 'server_error' })
+  })
+
+  return { app, db, payments }
+}

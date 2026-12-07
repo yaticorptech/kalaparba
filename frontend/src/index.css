@@ -1,0 +1,510 @@
+@import "tailwindcss";
+
+/* Stained glass: saturated panes held together by thick ink lines.
+   The palette comes from the Kala Parba emblem (red, yellow, blue, pale green). */
+@theme {
+  --color-ink: #0e0b26;
+  --color-night: #170f45;
+  --color-canvas: #fff5df;
+  --color-canvas-deep: #f6e3b8;
+  --color-mint: #c9efc0;
+  --color-flame: #ff4a2e;
+  --color-sun: #ffc61a;
+  --color-azure: #2f7bff;
+  --color-leaf: #1fbf75;
+  --color-berry: #ff3d8b;
+
+  --font-display: "Bricolage Grotesque", "Baloo Tamma 2", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", "Baloo Tamma 2", Georgia, serif;
+  --font-sans: "Figtree", "Baloo Tamma 2", system-ui, sans-serif;
+}
+
+/* The visitor picks a paint colour; it becomes the site's accent. */
+@theme inline {
+  --color-accent: var(--accent);
+}
+
+:root {
+  --accent: #ffc61a;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+  background: var(--color-ink);
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--color-ink);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+/* Kannada script sits taller than Latin: give it room, and never letter-space it. */
+:lang(kn) body,
+:lang(kn) p,
+:lang(kn) li,
+:lang(kn) dd {
+  line-height: 1.8;
+}
+:lang(kn) h1,
+:lang(kn) h2,
+:lang(kn) h3,
+:lang(kn) .kn-roomy {
+  line-height: 1.4;
+}
+:lang(kn) [class*="tracking-"] {
+  letter-spacing: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ---------- Building blocks ---------- */
+
+/* A pane: thick outline with a hard offset shadow. */
+.pane {
+  border: 2.5px solid var(--color-ink);
+  box-shadow: 6px 6px 0 0 var(--pane-shadow, var(--color-ink));
+}
+.pane-lift {
+  transition: translate 0.2s ease, box-shadow 0.2s ease;
+}
+.pane-lift:hover,
+.pane-lift:focus-visible {
+  translate: -3px -3px;
+  box-shadow: 10px 10px 0 0 var(--pane-shadow, var(--color-ink));
+}
+.pane-lift:active {
+  translate: 2px 2px;
+  box-shadow: 2px 2px 0 0 var(--pane-shadow, var(--color-ink));
+}
+
+/* A pull of the brush behind a word (the stroke's shape comes from paint-shapes.css). */
+.marker {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  padding: 0 0.12em;
+  margin: 0 -0.06em;
+}
+.marker::before {
+  content: "";
+  position: absolute;
+  inset: 46% -0.2em 0 -0.12em;
+  z-index: -1;
+  rotate: -1.2deg;
+  background: var(--marker, var(--accent));
+  -webkit-mask: var(--paint-stroke) center / 100% 100% no-repeat;
+  mask: var(--paint-stroke) center / 100% 100% no-repeat;
+}
+/* Kannada letters sit in the middle of a taller line: lift the stroke to meet them. */
+:lang(kn) .marker::before {
+  inset-block: 38% 10%;
+}
+/* The same stroke on its own: give it a size and a background colour. */
+.paint-stroke {
+  -webkit-mask: var(--paint-stroke) center / 100% 100% no-repeat;
+  mask: var(--paint-stroke) center / 100% 100% no-repeat;
+}
+
+.outline-text {
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.5px currentColor;
+}
+.group:hover .outline-fill {
+  color: var(--accent);
+  -webkit-text-fill-color: currentColor;
+}
+
+/* Small diamond, the kite tile from the poster. */
+.tile {
+  display: inline-block;
+  width: 0.65rem;
+  height: 0.65rem;
+  rotate: 45deg;
+  flex: none;
+}
+
+/* Film grain so flat colour feels printed, not digital. */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+}
+
+/* Faint kite lattice on dark sections. */
+.lattice {
+  background-image: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.04) 0 1px, transparent 1px 56px),
+    repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.04) 0 1px, transparent 1px 56px);
+}
+
+/* Dotted halftone for light sections. */
+.dots {
+  background-image: radial-gradient(rgb(14 11 38 / 0.13) 1.2px, transparent 1.2px);
+  background-size: 18px 18px;
+}
+
+/* The poster illustration is cut from the banner in Drive; the feathered mask
+   hides the banner's lettering at the top-left and softens the cut edges. */
+.hero-art {
+  -webkit-mask-image: radial-gradient(ellipse 64% 50% at 0% 0%, transparent 72%, #000 100%),
+    linear-gradient(to right, transparent 0%, #000 12%, #000 96%, transparent 100%),
+    linear-gradient(to top, transparent 0%, #000 6%, #000 96%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: radial-gradient(ellipse 64% 50% at 0% 0%, transparent 72%, #000 100%),
+    linear-gradient(to right, transparent 0%, #000 12%, #000 96%, transparent 100%),
+    linear-gradient(to top, transparent 0%, #000 6%, #000 96%, transparent 100%);
+  mask-composite: intersect;
+}
+
+/* Cards that lean towards the pointer (see useTilt). */
+.tilt {
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.25s ease-out;
+  will-change: transform;
+}
+
+/* Pieces that drift a little with the pointer (hero parallax). */
+.parallax {
+  translate: calc(var(--mx, 0) * var(--depth, 12px)) calc(var(--my, 0) * var(--depth, 12px));
+  transition: translate 0.4s ease-out;
+}
+
+/* Brochure pages held like a hand of cards (wide screens only; a swipeable
+   row below that). --d is the card's distance from the middle of the hand. */
+@media (min-width: 80rem) {
+  .fan-card {
+    transform: translateY(calc(var(--d) * var(--d) * 0.17rem)) rotate(calc(var(--d) * 3.4deg));
+    transform-origin: 50% 120%;
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .fan-card:hover,
+  .fan-card:focus-visible {
+    transform: translateY(-1.25rem) rotate(0deg) scale(1.32);
+  }
+}
+
+/* Words of the poem light up as they scroll into view. */
+.poem-word {
+  opacity: 0.16;
+  transition: opacity 0.5s ease;
+}
+.poem-word.is-lit {
+  opacity: 1;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- Motion ---------- */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(34px);
+  transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--d, 0ms);
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-100%);
+  }
+}
+.marquee-track {
+  animation: marquee var(--speed, 40s) linear infinite;
+}
+.marquee-reverse .marquee-track {
+  animation-direction: reverse;
+}
+.marquee-pausable:hover .marquee-track,
+.marquee-pausable:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em) rotate(3deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* --intro is set on the hero so its entrance waits for the opening animation. */
+.rise {
+  animation: rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--d, 0ms) + var(--intro, 0ms));
+}
+
+/* Opening: coats of paint lift off the page one after another. */
+@keyframes coat-lift {
+  to {
+    transform: translateY(-130%);
+  }
+}
+.intro-coat {
+  animation: coat-lift 0.85s cubic-bezier(0.76, 0, 0.24, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes kite-spin {
+  from {
+    transform: rotate(45deg) scale(0.4);
+  }
+  to {
+    transform: rotate(225deg) scale(1);
+  }
+}
+.intro-kite {
+  animation: kite-spin 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Title letters fall into place one by one. */
+@keyframes letter-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-0.9em) rotate(-9deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(0.07em) rotate(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.letter {
+  animation: letter-drop 0.7s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+  animation-delay: calc(var(--d, 0ms) + var(--intro, 0ms));
+}
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.pop-in {
+  animation: pop-in 0.5s ease-out both;
+  animation-delay: calc(var(--d, 0ms) + var(--intro, 0ms));
+}
+/* The Kannada wordmark is brushed in from left to right. */
+@keyframes paint-in {
+  from {
+    clip-path: inset(-20% 100% -20% -20%);
+  }
+  to {
+    clip-path: inset(-20%);
+  }
+}
+.paint-in {
+  animation: paint-in 0.9s cubic-bezier(0.6, 0, 0.2, 1) both;
+  animation-delay: calc(var(--d, 0ms) + var(--intro, 0ms));
+}
+
+/* Photos: a soft shimmer while loading, then they sharpen in from a blur. */
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+.img-wait {
+  background: linear-gradient(100deg, rgb(128 128 128 / 0.14) 30%, rgb(128 128 128 / 0.3) 50%, rgb(128 128 128 / 0.14) 70%) 0 0 / 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+@keyframes img-in {
+  from {
+    opacity: 0;
+    filter: blur(16px);
+  }
+}
+.img-in {
+  animation: img-in 0.75s ease-out;
+}
+
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(6%, -8%) scale(1.12);
+  }
+  66% {
+    transform: translate(-7%, 6%) scale(0.94);
+  }
+}
+.blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(90px);
+  pointer-events: none;
+  animation: drift 18s ease-in-out infinite;
+}
+@media (max-width: 639px) {
+  .blob {
+    filter: blur(60px);
+  }
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+.bob {
+  animation: bob 6s ease-in-out infinite;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.bulb {
+  animation: twinkle 2.4s ease-in-out infinite;
+  animation-delay: var(--d, 0ms);
+  filter: drop-shadow(0 0 5px currentColor) drop-shadow(0 0 12px currentColor);
+}
+
+@keyframes spin-slow {
+  to {
+    rotate: 360deg;
+  }
+}
+.spin-slow {
+  animation: spin-slow 22s linear infinite;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.pop {
+  animation: pop 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .poem-word {
+    opacity: 1;
+    transition: none;
+  }
+  .rise,
+  .letter,
+  .pop-in,
+  .paint-in,
+  .img-wait,
+  .img-in,
+  .pop,
+  .blob,
+  .bob,
+  .bulb,
+  .spin-slow,
+  .marquee-track {
+    animation: none;
+  }
+  .tilt,
+  .parallax,
+  .fan-card,
+  .pane-lift {
+    transition: none;
+  }
+}
+
+/* ---------- Section details ---------- */
+
+/* Kannada has no italic; keep accent words upright and heavy instead. */
+:lang(kn) .font-serif {
+  font-style: normal;
+  font-weight: 600;
+}
+:lang(kn) .accent-word {
+  font-weight: 800;
+}
+
+/* Colour wash over a photo that lifts when you hover its card. */
+.tint {
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+  transition: opacity 0.5s ease;
+}
+.group:hover .tint {
+  opacity: 0;
+}
+@media (hover: none) {
+  .tint {
+    opacity: 0.32;
+  }
+}
+
+/* One frame of film: sprocket holes above and below the photo. */
+.film-cell {
+  width: 18rem;
+  padding: 1.4rem 0.3rem;
+  background-color: #050410;
+  background-image: linear-gradient(90deg, transparent 11px, rgb(255 245 223 / 0.9) 11px 25px, transparent 25px),
+    linear-gradient(90deg, transparent 11px, rgb(255 245 223 / 0.9) 11px 25px, transparent 25px);
+  background-size: 36px 9px;
+  background-repeat: repeat-x;
+  background-position: 0 0.42rem, 0 calc(100% - 0.42rem);
+}

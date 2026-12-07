@@ -1,0 +1,59 @@
+// Core facts and settings for the site. Edit here; the pages pick it up.
+
+export const site = {
+  // Artists apply and pay on this site (see backend/). These two settings are
+  // only used when that server is not running or cannot take payments: with a
+  // Google Form link here the "Apply" buttons open the form, otherwise they
+  // dial the organisers.
+  registrationUrl: '',
+
+  // Participation fees for Indian artists, in rupees. Charged when applying.
+  // The artist's age on the day they apply decides the category.
+  applicationFee: 1000, // senior category: 18 and above
+  juniorFee: 500, // junior category: 10 to 17
+
+  phone: '9916777241',
+  phoneDisplay: '99167 77241',
+  // Shown on the contact page and under every policy page. A payment provider
+  // expects both on the site: fill them in before applying for live payments.
+  // Leave one empty and the pages simply do not show that line.
+  email: '',
+  address: { en: '', kn: '' }, // the organisers' full postal address
+
+  // Local time in Mangaluru (IST).
+  eventStart: '2027-01-08T09:30:00+05:30',
+  eventEnd: '2027-01-10T21:00:00+05:30',
+  applyDeadline: '2026-12-21T23:59:59+05:30',
+
+  mapsEmbed: 'https://www.google.com/maps?q=Kadri+Park,+Mangaluru,+Karnataka&z=16&output=embed',
+  mapsLink: 'https://www.google.com/maps/search/?api=1&query=Kadri+Park+Mangaluru',
+}
+
+// The organiser's logo, exported from 00007.PSD into public/brand/: the seal on
+// its own, and the full Kannada line "ಶರಧಿ ಪ್ರತಿಷ್ಠಾನ (ರಿ) ಮಂಗಳೂರು ಆಯೋಜಿಸುವ".
+// The lettering is dark, so the full line is always shown on white.
+export const brand = {
+  seal: '/brand/sharadhi-seal.png',
+  presents: '/brand/sharadhi-presents.png',
+  presentsSize: [960, 182],
+}
+
+// Drive file IDs of brand assets (all inside the "logo" folder on Drive).
+export const assets = {
+  emblem: '17qKmEX_KAyJ79FFFiCrap26VP8EBTEZ1', // logo=2027.PNG
+  emblemColour: '1WQCqg3Nl_XxW14rmhFs6Lvfn1EwO-I3-', // logo=2027=2.PNG
+  // kala.png holds two Kannada wordmarks stacked (orange, navy); we show one
+  // at a time by cropping in CSS. Boxes are [x0, y0, x1, y1] on a 900x450 image.
+  wordmark: {
+    id: '1me-s9xZElGMFhVidzEjSgubcgUwZ3qqb',
+    natural: [900, 450],
+    orange: [80, 40, 846, 214],
+    navy: [80, 218, 852, 394],
+  },
+  // 4x6 banner: the boat-of-paintings illustration sits on the right.
+  banner: {
+    id: '1pX2kh2naZ8qQuP2TP3KtD7vGGsVpEN9w',
+    natural: [1500, 1000],
+    art: [850, 172, 1500, 1000],
+  },
+}
