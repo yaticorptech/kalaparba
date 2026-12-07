@@ -60,8 +60,9 @@ policy.
 
 - **Wording, English and Kannada**: `frontend/src/data/policies.js`. Fees and the phone number are read from
   `frontend/src/data/site.js`. The page itself is `frontend/src/policies/PolicyPage.jsx`.
-- **Contact email and postal address**: `email` and `address` in `frontend/src/data/site.js`. They are empty
-  until the organisers supply them; the pages show the phone number and the town until then.
+- **Contact email and postal address**: `email` and `address` in `frontend/src/data/site.js`. The
+  address is filled in and also shows in the footer. The email is still empty, so the pages do
+  not show an email line yet.
 - The fee is non-refundable (decided by the organisers); the exceptions are listed on the refund page.
 - The policies are plain-language text written from how the site works, not legal advice. The
   organisers should read each page before the site goes live.

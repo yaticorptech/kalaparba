@@ -49,12 +49,12 @@ export default function Footer() {
 
         <div>
           <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-white/50">{t(footer.organisedBy)}</h2>
-          <div className="mt-4 flex items-center gap-3">
+          <div className="mt-4 flex items-start gap-3">
             <img src={brand.seal} alt="" loading="lazy" className="size-14 shrink-0 rounded-full border-2 border-white bg-white" />
-            <p>
+            <address className="not-italic">
               <span className="block font-bold">{t(common.organiser)}</span>
-              <span className="text-white/65">{t(footer.organiserAddress)}</span>
-            </p>
+              <span className="mt-1 block text-sm leading-relaxed text-white/65">{t(site.address) || t(footer.organiserAddress)}</span>
+            </address>
           </div>
           <p className="mt-5 text-white/65">{t(footer.occasion)}</p>
 

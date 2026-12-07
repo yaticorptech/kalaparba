@@ -18,7 +18,11 @@ export const site = {
   // expects both on the site: fill them in before applying for live payments.
   // Leave one empty and the pages simply do not show that line.
   email: '',
-  address: { en: '', kn: '' }, // the organisers' full postal address
+  // The organisers' full postal address.
+  address: {
+    en: 'D. No. 4-1-21/21, Punik Studio, Adithya Commercial Complex, Near KSRTC Bus Stand, Bejai, Mangaluru, Dakshina Kannada, Karnataka 575004',
+    kn: 'ಡಿ. ನಂ. 4-1-21/21, ಪುನಿಕ್ ಸ್ಟುಡಿಯೋ, ಆದಿತ್ಯ ಕಮರ್ಷಿಯಲ್ ಕಾಂಪ್ಲೆಕ್ಸ್, ಕೆಎಸ್‌ಆರ್‌ಟಿಸಿ ಬಸ್ ನಿಲ್ದಾಣದ ಹತ್ತಿರ, ಬಿಜೈ, ಮಂಗಳೂರು, ದಕ್ಷಿಣ ಕನ್ನಡ, ಕರ್ನಾಟಕ 575004',
+  },
 
   // Local time in Mangaluru (IST).
   eventStart: '2027-01-08T09:30:00+05:30',
