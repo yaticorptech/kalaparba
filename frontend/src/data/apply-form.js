@@ -17,7 +17,8 @@ export const media = {
 
 export const form = {
   title: { en: 'Artist application', kn: 'ಕಲಾವಿದರ ಅರ್ಜಿ' },
-  applyOnline: { en: 'Apply online', kn: 'ಆನ್‌ಲೈನ್ ಅರ್ಜಿ ಸಲ್ಲಿಸಿ' },
+  // The main button, wherever it is full size. The small header pill uses applyShort.
+  participate: { en: 'Participate in competition', kn: 'ಸ್ಪರ್ಧೆಯಲ್ಲಿ ಭಾಗವಹಿಸಿ' },
   applyShort: { en: 'Apply now', kn: 'ಅರ್ಜಿ ಸಲ್ಲಿಸಿ' },
   sectionNote: {
     en: (fee, juniorFee) => `Fill in the form, add your artwork photographs and pay the fee (${fee} senior, ${juniorFee} junior), all on this page.`,

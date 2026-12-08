@@ -34,7 +34,7 @@ Without the server the site still works; the Apply buttons fall back to "Call to
 
 ## Online applications and payment
 
-An artist presses **Apply online**, fills in three steps (details, three artwork photographs,
+An artist presses **Participate in competition** (or **Apply now** in the header), fills in three steps (details, three artwork photographs,
 review), and pays. They get a reference such as `KP27-GDEQLR`. With that reference and their
 mobile number they can come back through **Already applied? Check your status** to pay a fee
 they left unpaid, and later to see the jury's decision.
@@ -173,7 +173,7 @@ inside `backend/`.
 1. Put the website's address in the server's `CORS_ORIGIN` on Railway, exactly as the browser
    shows it, for example `https://kalaparba.vercel.app`. List every address the site is opened at
    (your own domain with and without `www`), separated by commas. Railway restarts the server.
-2. Open the site: the Apply buttons should say **Apply online**, and `/admin` should accept the
+2. Open the site: the small button in the header should say **Apply now** (not "Call to apply"), and `/admin` should accept the
    password. If they still say "Call to apply", check `VITE_API_URL` (and that the site was
    redeployed) and `CORS_ORIGIN` (the server prints the addresses it allows when it starts).
 3. Point the Razorpay webhook at the Railway address (see "Payment modes" above).

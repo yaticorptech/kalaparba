@@ -14,7 +14,8 @@ const STYLES = {
 const SHADOWS = { accent: 'var(--color-canvas)', ink: '#ffffff' }
 
 /**
- * The main call to action. Opens the online application form. If the
+ * The main call to action, named "Participate in competition" at full size.
+ * Opens the online application form. If the
  * application server is not there (or cannot take payments), it falls back to
  * the Google Form in `site.registrationUrl`, or to dialling the organisers.
  * `shadow` replaces the colour of the offset shadow (for a button on a white panel).
@@ -31,7 +32,7 @@ export default function ApplyButton({ variant = 'accent', shadow, className = ''
     return (
       <button type="button" onClick={openForm} {...props}>
         <Brush aria-hidden="true" className="size-4" />
-        {t(variant === 'compact' ? form.applyShort : form.applyOnline)}
+        {t(variant === 'compact' ? form.applyShort : form.participate)}
       </button>
     )
   }
@@ -46,7 +47,7 @@ export default function ApplyButton({ variant = 'accent', shadow, className = ''
   return (
     <a href={`tel:+91${site.phone}`} {...props}>
       <Phone aria-hidden="true" className="size-4" />
-      {variant === 'compact' ? t(common.callToApply) : `${t(common.callToApply)} · ${site.phoneDisplay}`}
+      {t(variant === 'compact' ? common.callToApply : form.participate)}
     </a>
   )
 }
