@@ -43,8 +43,8 @@ export const sectionPhotos = {
     '1GElPQTXrwJ3mXsmcGZVak_mv_0GD7iL-', // artists with finished works, 2026
   ],
   highlights: {
-    record: '1V6HpNNhMlLcWK2m1WEwyJKClNEQqQktU', // hundreds of children painting side by side, 2026 (EBS00424)
-    award: '1jA8dCx2MrZgNDXxc4VfJ2csGaJPA_gYQ', // a trophy and certificate being presented on the main stage, 2026 (EBS00855)
+    record: '1ZtvTEcZomqjb_uNv6OWrmzA8Mm8UVj7S', // the whole park filled with children painting, seen from above, 2026 (EBS00444)
+    award: '1C61NwPxJMr4w1SxcmL61EVKWZKrblDsM', // artists lined up on the main stage with their finished paintings, 2026 (EBS00754)
     children: '1yLgveM5vN2n_xguj5BQ6X8tjwshUlBym', // boys painting with the crowd behind them, 2026 (EBS00431)
     cartoon: '1eFBgCf799O3rO0zI_Fy70sZU8AhKWC6a', // artist sketching a seated visitor, 2026 (EBS00909)
     installation: '1HhRjteKXeh8GwLvWFtfG4X_bXvq_UIZj', // giant mask installation at dusk, 2025 (20250111_175508)

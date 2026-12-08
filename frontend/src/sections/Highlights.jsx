@@ -15,11 +15,11 @@ const SPANS = { record: 'sm:col-span-2 lg:row-span-2', installation: 'sm:col-spa
 // How each photo sits in its pane, so the subject stays clear of the caption.
 // Default: centred, with a slow zoom on hover.
 const FRAME = {
-  // Zoomed from the top edge: the rows of children fill the pane and the
-  // carrier bag in the foreground drops behind the caption.
-  record: 'origin-top scale-[1.2] group-hover:scale-[1.3]',
-  // The two people with the trophy stand left of centre; zoomed from the bottom edge so they and the trophy sit above the caption and clear of the number.
-  award: 'object-[15%_50%] origin-bottom scale-[1.3] group-hover:scale-[1.4]',
+  // The children fill the lower half of the photo; zoomed from the bottom edge (more on a
+  // phone, where the pane is short) so the crowd rises above the caption and less sky shows.
+  record: 'object-[50%_85%] origin-bottom scale-[1.5] group-hover:scale-[1.6] max-sm:scale-[1.9] max-sm:group-hover:scale-[1.9]',
+  // The row of artists and their paintings, lifted so the paintings show above the caption.
+  award: 'object-[60%_50%] origin-[50%_95%] scale-[1.5] group-hover:scale-[1.6]',
   // The artist and her sketch board, lifted clear of the caption.
   cartoon: 'object-[40%_50%] origin-bottom scale-[1.3] group-hover:scale-[1.4]',
   // The giant mask hangs at the left edge of a wide street view.
