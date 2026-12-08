@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { ChevronLeft, ChevronRight, ExternalLink, X } from 'lucide-react'
-import { driveImage, driveThumb, driveView } from '../lib/drive'
+import { ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { driveImage, driveThumb } from '../lib/drive'
 import { useLang } from '../lib/lang'
 import { common } from '../data/content'
 
@@ -79,16 +79,6 @@ export default function Lightbox({ items, index, onIndex, onClose }) {
           {index + 1} / {count}
         </p>
         <div className="flex items-center gap-1">
-          <a
-            href={driveView(item.id)}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm hover:bg-white/10"
-          >
-            <ExternalLink aria-hidden="true" className="size-4" />
-            <span className="hidden sm:inline">{t(common.openInDrive)}</span>
-            <span className="sm:hidden">Drive</span>
-          </a>
           <button
             ref={closeRef}
             type="button"

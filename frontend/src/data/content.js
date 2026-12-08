@@ -39,7 +39,6 @@ export const common = {
   callToApply: { en: 'Call to apply', kn: 'ಅರ್ಜಿಗಾಗಿ ಕರೆ ಮಾಡಿ' },
   seeProgramme: { en: 'See the programme', kn: 'ಕಾರ್ಯಕ್ರಮ ನೋಡಿ' },
   freeEntry: { en: 'Free entry, open to all', kn: 'ಉಚಿತ ಪ್ರವೇಶ, ಎಲ್ಲರಿಗೂ ಮುಕ್ತ' },
-  openInDrive: { en: 'Open in Google Drive', kn: 'ಗೂಗಲ್ ಡ್ರೈವ್‌ನಲ್ಲಿ ತೆರೆಯಿರಿ' },
   close: { en: 'Close', kn: 'ಮುಚ್ಚಿ' },
   previous: { en: 'Previous', kn: 'ಹಿಂದಿನದು' },
   next: { en: 'Next', kn: 'ಮುಂದಿನದು' },

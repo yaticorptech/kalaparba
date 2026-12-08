@@ -28,8 +28,5 @@ export const driveRegion = (id, [w, h], [x0, y0, x1, y1], width = 600) =>
 export const driveThumb = (id, width = 1200) =>
   `https://drive.google.com/thumbnail?id=${id}&sz=w${width}`
 
-/** The file's page on Google Drive (full-resolution view/download). */
-export const driveView = (id) => `https://drive.google.com/file/d/${id}/view`
-
 export const driveSrcSet = (id, widths) =>
   widths.map((w) => `${driveImage(id, w)} ${w}w`).join(', ')
