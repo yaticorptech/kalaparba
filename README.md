@@ -68,6 +68,9 @@ form (no payment, so it works even while Razorpay is switched off) and gives a n
   stop registrations when it is passed.
 - Registering twice with the same type, mobile number and name gives the earlier number back
   instead of a second entry.
+- Each card, the form and the confirmation screen show what that group receives (the participant
+  certificate with a medal / badge, the institution's certificate with a memento, the mentor and
+  guide certificate): `award` and `awardNote` under `kinds` in `frontend/src/data/record-form.js`.
 - Wording, English and Kannada: `frontend/src/data/record-form.js`. The form is
   `frontend/src/record/RecordFlow.jsx`; the block on the page is in `frontend/src/sections/Record.jsx`.
 - Links that open the form directly: `/?apply=record`, or `/?apply=record:student`,

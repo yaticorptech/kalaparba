@@ -226,8 +226,8 @@ export const policies = {
             ),
           ),
           p(
-            'This registration is free, so no payment details are taken. We ask for the mobile number of a parent, guardian, school or teacher, not of the child. We use these details only to plan the event and to tell you the reporting time and other arrangements. A parent, guardian, school or teacher who registers a student confirms that the student’s family agrees.',
-            'ಈ ನೋಂದಣಿ ಉಚಿತ; ಆದ್ದರಿಂದ ಪಾವತಿಯ ವಿವರಗಳನ್ನು ಪಡೆಯುವುದಿಲ್ಲ. ನಾವು ಕೇಳುವುದು ಮಗುವಿನ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನಲ್ಲ; ಪೋಷಕರ, ಪಾಲಕರ, ಶಾಲೆಯ ಅಥವಾ ಶಿಕ್ಷಕರ ಸಂಖ್ಯೆಯನ್ನು. ಈ ವಿವರಗಳನ್ನು ಕಾರ್ಯಕ್ರಮವನ್ನು ಯೋಜಿಸಲು ಹಾಗೂ ಹಾಜರಾಗಬೇಕಾದ ಸಮಯ ಮತ್ತು ಇತರ ವ್ಯವಸ್ಥೆಗಳನ್ನು ನಿಮಗೆ ತಿಳಿಸಲು ಮಾತ್ರ ಬಳಸುತ್ತೇವೆ. ವಿದ್ಯಾರ್ಥಿಯನ್ನು ನೋಂದಾಯಿಸುವ ಪೋಷಕರು, ಪಾಲಕರು, ಶಾಲೆ ಅಥವಾ ಶಿಕ್ಷಕರು ವಿದ್ಯಾರ್ಥಿಯ ಕುಟುಂಬದ ಒಪ್ಪಿಗೆ ಇದೆ ಎಂದು ದೃಢೀಕರಿಸುತ್ತಾರೆ.',
+            'This registration is free, so no payment details are taken. We ask for the mobile number of a parent, guardian, school or teacher, not of the child. We use these details only to plan the event, to prepare the certificates, medals and mementos, and to tell you the reporting time and other arrangements. A parent, guardian, school or teacher who registers a student confirms that the student’s family agrees.',
+            'ಈ ನೋಂದಣಿ ಉಚಿತ; ಆದ್ದರಿಂದ ಪಾವತಿಯ ವಿವರಗಳನ್ನು ಪಡೆಯುವುದಿಲ್ಲ. ನಾವು ಕೇಳುವುದು ಮಗುವಿನ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನಲ್ಲ; ಪೋಷಕರ, ಪಾಲಕರ, ಶಾಲೆಯ ಅಥವಾ ಶಿಕ್ಷಕರ ಸಂಖ್ಯೆಯನ್ನು. ಈ ವಿವರಗಳನ್ನು ಕಾರ್ಯಕ್ರಮವನ್ನು ಯೋಜಿಸಲು, ಪ್ರಮಾಣಪತ್ರ, ಮೆಡಲ್ ಮತ್ತು ಸ್ಮರಣಿಕೆಗಳನ್ನು ಸಿದ್ಧಪಡಿಸಲು ಹಾಗೂ ಹಾಜರಾಗಬೇಕಾದ ಸಮಯ ಮತ್ತು ಇತರ ವ್ಯವಸ್ಥೆಗಳನ್ನು ನಿಮಗೆ ತಿಳಿಸಲು ಮಾತ್ರ ಬಳಸುತ್ತೇವೆ. ವಿದ್ಯಾರ್ಥಿಯನ್ನು ನೋಂದಾಯಿಸುವ ಪೋಷಕರು, ಪಾಲಕರು, ಶಾಲೆ ಅಥವಾ ಶಿಕ್ಷಕರು ವಿದ್ಯಾರ್ಥಿಯ ಕುಟುಂಬದ ಒಪ್ಪಿಗೆ ಇದೆ ಎಂದು ದೃಢೀಕರಿಸುತ್ತಾರೆ.',
           ),
         ],
       },

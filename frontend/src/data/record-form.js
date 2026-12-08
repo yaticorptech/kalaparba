@@ -21,22 +21,49 @@ export const recordForm = {
     kn: `ಆನ್‌ಲೈನ್ ನೋಂದಣಿ ಸದ್ಯ ಲಭ್ಯವಿಲ್ಲ. ನೋಂದಾಯಿಸಲು ${site.phoneDisplay} ಗೆ ಕರೆ ಮಾಡಿ.`,
   },
 
-  // The three ways in. `blurb` shows on the card; `intro` at the top of the form.
+  receive: { en: 'You receive', kn: 'ನೀಡಲಾಗುವ ಗೌರವ' },
+
+  // The three ways in. `blurb` shows on the card; `award` is the certificate or honour each one
+  // receives, and `awardNote` explains it (both from the organisers' own table).
   kinds: {
     student: {
       label: { en: 'For Students', kn: 'ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ' },
       blurb: { en: 'One student of class 1 to 12. A parent or guardian fills in the form.', kn: '1ರಿಂದ 12ನೇ ತರಗತಿಯ ಒಬ್ಬ ವಿದ್ಯಾರ್ಥಿ. ಪೋಷಕರು ಅಥವಾ ಪಾಲಕರು ನಮೂನೆ ತುಂಬಬೇಕು.' },
       short: { en: 'Student', kn: 'ವಿದ್ಯಾರ್ಥಿ' },
+      award: {
+        en: 'Golden Book of World Records Official Participant Certificate, with a medal / badge',
+        kn: 'Golden Book of World Records Official Participant Certificate ಹಾಗೂ ಮೆಡಲ್ / ಬ್ಯಾಡ್ಜ್',
+      },
+      awardNote: {
+        en: 'Every child who takes part in the world record receives an official, global-level world record certificate and a participation medal / badge.',
+        kn: 'ವಿಶ್ವದಾಖಲೆಯಲ್ಲಿ ಭಾಗವಹಿಸಿದ ಪ್ರತಿಯೊಬ್ಬ ಮಗುವಿಗೂ ಗ್ಲೋಬಲ್ ಮಟ್ಟದ ಅಧಿಕೃತ ವರ್ಲ್ಡ್ ರೆಕಾರ್ಡ್ ಪ್ರಮಾಣಪತ್ರ ಹಾಗೂ ಭಾಗವಹಿಸುವಿಕೆ ಮೆಡಲ್ / ಬ್ಯಾಡ್ಜ್ ನೀಡಲಾಗುವುದು.',
+      },
     },
     institution: {
-      label: { en: 'For School / Institution', kn: 'ಶಾಲೆ / ಸಂಸ್ಥೆಗಳಿಗೆ' },
+      label: { en: 'For School / Institution', kn: 'ಶಾಲಾ ಸಂಸ್ಥೆಗೆ' },
       blurb: { en: 'Register all the students you are bringing with one form.', kn: 'ನೀವು ಕರೆತರುವ ಎಲ್ಲ ವಿದ್ಯಾರ್ಥಿಗಳನ್ನು ಒಂದೇ ನಮೂನೆಯಲ್ಲಿ ನೋಂದಾಯಿಸಿ.' },
       short: { en: 'School / Institution', kn: 'ಶಾಲೆ / ಸಂಸ್ಥೆ' },
+      award: {
+        en: 'Institutional Excellence in Art Promotion Certificate, with a memento',
+        kn: 'Institutional Excellence in Art Promotion Certificate ಹಾಗೂ ಸ್ಮರಣಿಕೆ (Memento)',
+      },
+      awardNote: {
+        en: 'Every school that supports art and sends its children to the world record receives an official world record certificate in the institution’s name and a special memento.',
+        kn: 'ಕಲೆಯನ್ನು ಬೆಂಬಲಿಸಿ ವಿಶ್ವದಾಖಲೆಗೆ ಮಕ್ಕಳನ್ನು ಕಳುಹಿಸಿಕೊಟ್ಟ ಪ್ರತಿಯೊಂದು ಶಾಲೆಗೆ ಸಂಸ್ಥೆಯ ಹೆಸರಿನಲ್ಲಿ ಅಧಿಕೃತ ವರ್ಲ್ಡ್ ರೆಕಾರ್ಡ್ ಸರ್ಟಿಫಿಕೇಟ್ ಮತ್ತು ವಿಶೇಷ ಸ್ಮರಣಿಕೆ ನೀಡಲಾಗುವುದು.',
+      },
     },
     teacher: {
-      label: { en: 'For Art Teachers', kn: 'ಚಿತ್ರಕಲಾ ಶಿಕ್ಷಕರಿಗೆ' },
+      label: { en: 'For Art Teachers', kn: 'ಕಲಾ ಶಿಕ್ಷಕರಿಗೆ' },
       blurb: { en: 'Register the students of your art class or school.', kn: 'ನಿಮ್ಮ ಚಿತ್ರಕಲಾ ತರಗತಿ ಅಥವಾ ಶಾಲೆಯ ವಿದ್ಯಾರ್ಥಿಗಳನ್ನು ನೋಂದಾಯಿಸಿ.' },
-      short: { en: 'Art Teacher', kn: 'ಚಿತ್ರಕಲಾ ಶಿಕ್ಷಕರು' },
+      short: { en: 'Art Teacher', kn: 'ಕಲಾ ಶಿಕ್ಷಕರು' },
+      award: {
+        en: 'World Record Mentor & Guide Certificate of Honor',
+        kn: 'World Record Mentor & Guide Certificate of Honor',
+      },
+      awardNote: {
+        en: 'Art teachers who guide the children, stay with them and encourage them receive the official “Mentor & Guide” certificate of honour.',
+        kn: 'ಮಕ್ಕಳಿಗೆ ಮಾರ್ಗದರ್ಶನ ನೀಡಿ, ಅವರ ಜೊತೆಯಿದ್ದು ಪ್ರೋತ್ಸಾಹಿಸಿದ ಕಲಾ ಶಿಕ್ಷಕರಿಗೆ ‘ಮೆಂಟರ್ & ಗೈಡ್’ ಅಧಿಕೃತ ಗೌರವ ಪ್ರಮಾಣಪತ್ರ ನೀಡಲಾಗುವುದು.',
+      },
     },
   },
 

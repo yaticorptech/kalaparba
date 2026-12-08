@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, Building2, Clock, GraduationCap, Palette, Trophy } from 'lucide-react'
+import { ArrowDown, ArrowRight, Award, Building2, Clock, GraduationCap, Palette, Trophy } from 'lucide-react'
 import LongCanvas from '../components/LongCanvas'
 import Reveal from '../components/Reveal'
 import { Eyebrow } from '../components/SectionHeading'
@@ -77,7 +77,16 @@ function Register() {
                   <span className="rounded-full border-2 border-ink px-3 py-0.5 text-xs font-bold uppercase tracking-[0.12em]">{t(recordForm.free)}</span>
                 </span>
                 <span className="mt-4 block font-display text-2xl font-extrabold leading-tight">{t(recordForm.kinds[kind].label)}</span>
-                <span className="mt-2 block flex-1 text-ink/75">{t(recordForm.kinds[kind].blurb)}</span>
+                <span className="mt-2 block text-ink/75">{t(recordForm.kinds[kind].blurb)}</span>
+                {/* What this group is given, from the organisers' table. */}
+                <span className="mt-4 block flex-1 rounded-2xl border-2 border-ink bg-canvas p-4">
+                  <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-ink/65">
+                    <Award aria-hidden="true" className="size-4 shrink-0" />
+                    {t(recordForm.receive)}
+                  </span>
+                  <span className="mt-1.5 block font-bold leading-snug">{t(recordForm.kinds[kind].award)}</span>
+                  <span className="mt-1.5 block text-sm text-ink/75">{t(recordForm.kinds[kind].awardNote)}</span>
+                </span>
                 <span className="mt-5 inline-flex items-center gap-2 self-start rounded-full bg-ink px-5 py-2.5 font-bold text-white">
                   {t(recordForm.register)}
                   <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-1" />

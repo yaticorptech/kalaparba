@@ -2,7 +2,7 @@
 // that changes with who is filling it in (a student, a school or institution,
 // or an art teacher), then a screen with the registration number.
 import { useRef, useState } from 'react'
-import { Building2, Check, Copy, GraduationCap, Palette, Phone } from 'lucide-react'
+import { Award, Building2, Check, Copy, GraduationCap, Palette, Phone } from 'lucide-react'
 import Stamp from '../components/Stamp'
 import { Choice, ErrorText, Field, Group, INPUT, Notice, PRIMARY, SECONDARY, tenDigits } from '../apply/ui'
 import { policies } from '../data/policies'
@@ -34,6 +34,23 @@ function check(kind, v) {
 
 // The server names a problem per box; these are the messages to show for them.
 const SERVER_CODES = { phone: 'phone', email: 'email', students: 'students', class: 'choose', agree: 'agree' }
+
+/** The certificate or honour this group is given, as the organisers have announced it. */
+function Receives({ kind, className = '' }) {
+  const { t } = useLang()
+  return (
+    <div className={`flex gap-3 rounded-2xl border-2 border-ink bg-sun/25 p-4 ${className}`}>
+      <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-ink text-sun">
+        <Award className="size-5" />
+      </span>
+      <div>
+        <p className="text-xs font-bold uppercase tracking-[0.12em] text-ink/65">{t(copy.receive)}</p>
+        <p className="mt-0.5 font-bold leading-snug">{t(copy.kinds[kind].award)}</p>
+        <p className="mt-1 text-sm text-ink/75">{t(copy.kinds[kind].awardNote)}</p>
+      </div>
+    </div>
+  )
+}
 
 function Registered({ receipt, onAnother, onClose }) {
   const { t } = useLang()
@@ -76,6 +93,8 @@ function Registered({ receipt, onAnother, onClose }) {
           {receipt.kind !== 'student' && <span className="font-sans text-base font-semibold text-ink/70"> · {t(copy.done.students)(receipt.students)}</span>}
         </p>
       </div>
+
+      <Receives kind={receipt.kind} />
 
       <div>
         <h4 className="font-display text-xl font-extrabold">{t(copy.done.next)}</h4>
@@ -181,6 +200,8 @@ export default function RecordFlow({ kind: startKind, onClose }) {
         }}
         options={RECORD_KINDS.map((value) => ({ value, label: t(copy.kinds[value].label) }))}
       />
+
+      <Receives kind={kind} />
 
       {kind === 'student' && (
         <Group icon={ICONS.student} tint="bg-sun text-ink" title={t(copy.groups.student)}>
