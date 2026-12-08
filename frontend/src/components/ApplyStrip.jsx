@@ -17,9 +17,9 @@ const STORAGE_KEY = 'kalaparba-strip-closed'
  */
 export default function ApplyStrip() {
   const { t } = useLang()
-  const { online } = useApply()
+  const { ready, online } = useApply()
   // The apply button is only there when it has a form to open; without it the strip is just the reminder.
-  const hasButton = online || Boolean(site.registrationUrl)
+  const hasButton = ready && (online || Boolean(site.registrationUrl))
   const { pastHero, nearEnd, section } = usePageScroll()
   const [closed, setClosed] = useState(() => {
     try {

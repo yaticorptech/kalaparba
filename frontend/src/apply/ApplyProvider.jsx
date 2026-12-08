@@ -4,7 +4,7 @@ import { api } from '../lib/api'
 // The form is only downloaded when someone opens it.
 const ApplyDialog = lazy(() => import('./ApplyDialog'))
 
-const ApplyContext = createContext({ online: false, hasServer: false, recordOpen: false, openForm() {}, openStatus() {}, openRecord() {} })
+const ApplyContext = createContext({ ready: false, online: false, hasServer: false, recordOpen: false, openForm() {}, openStatus() {}, openRecord() {} })
 
 // A link can open a window directly: /?apply=form, /?apply=status, or /?apply=record for the
 // record event registration (/?apply=record:institution or record:teacher to start on that tab).
@@ -34,7 +34,9 @@ export function ApplyProvider({ children }) {
 
   const value = useMemo(
     () => ({
-      // Until the server answers, assume it will, so the buttons do not flash "call to apply" first.
+      // Whether the server has answered yet. The small Apply pill waits for this, so it never shows and then vanishes.
+      ready: config !== null,
+      // Until the server answers, assume it will, so the big buttons do not change under the reader.
       online: config === null || Boolean(config?.open),
       // The status check stays available after the deadline, as long as the server is there.
       hasServer: config === null || Boolean(config),

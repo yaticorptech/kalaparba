@@ -26,7 +26,7 @@ const SHADOWS = { accent: 'var(--color-canvas)', ink: '#ffffff' }
  */
 export default function ApplyButton({ variant = 'accent', shadow, label = form.participate, to, onClick, className = '' }) {
   const { t } = useLang()
-  const { online, openForm } = useApply()
+  const { ready, online, openForm } = useApply()
   const props = {
     className: `inline-flex items-center justify-center gap-2 rounded-full font-bold ${STYLES[variant]} ${className}`,
     style: (shadow ?? SHADOWS[variant]) ? { '--pane-shadow': shadow ?? SHADOWS[variant] } : undefined,
@@ -40,6 +40,8 @@ export default function ApplyButton({ variant = 'accent', shadow, label = form.p
       </a>
     )
   }
+  // The small pill waits until the server has said whether there is a form to open.
+  if (variant === 'compact' && !ready) return null
   if (online) {
     return (
       <button type="button" onClick={openForm} {...props}>
