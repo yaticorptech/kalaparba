@@ -1,0 +1,137 @@
+// Wording for the free registration for the Golden Book of World Records
+// event (Day 1): for a student, a school or institution, or an art teacher.
+// English and Kannada side by side.
+import { site } from './site'
+
+const last = { en: '28 December 2026', kn: '28 ಡಿಸೆಂಬರ್ 2026' }
+
+export const recordForm = {
+  // The block in the record section of the page.
+  eyebrow: { en: 'Free registration', kn: 'ಉಚಿತ ನೋಂದಣಿ' },
+  heading: { en: 'Be part of the record', kn: 'ದಾಖಲೆಯ ಭಾಗವಾಗಿ' },
+  lead: {
+    en: `Students of classes 1 to 12 can take part. Register on your own, through your school or institution, or through your art teacher. There is no fee. Last date: ${last.en}.`,
+    kn: `1ರಿಂದ 12ನೇ ತರಗತಿಯ ವಿದ್ಯಾರ್ಥಿಗಳು ಭಾಗವಹಿಸಬಹುದು. ಸ್ವತಃ, ನಿಮ್ಮ ಶಾಲೆ ಅಥವಾ ಸಂಸ್ಥೆಯ ಮೂಲಕ, ಅಥವಾ ಚಿತ್ರಕಲಾ ಶಿಕ್ಷಕರ ಮೂಲಕ ನೋಂದಾಯಿಸಿ. ಯಾವುದೇ ಶುಲ್ಕವಿಲ್ಲ. ಕೊನೆಯ ದಿನ: ${last.kn}.`,
+  },
+  register: { en: 'Register', kn: 'ನೋಂದಾಯಿಸಿ' },
+  free: { en: 'Free', kn: 'ಉಚಿತ' },
+  closedNote: { en: 'Registration for the record event has closed.', kn: 'ವಿಶ್ವ ದಾಖಲೆ ಕಾರ್ಯಕ್ರಮದ ನೋಂದಣಿ ಮುಕ್ತಾಯವಾಗಿದೆ.' },
+  callNote: {
+    en: `Online registration is not available just now. Call ${site.phoneDisplay} to register.`,
+    kn: `ಆನ್‌ಲೈನ್ ನೋಂದಣಿ ಸದ್ಯ ಲಭ್ಯವಿಲ್ಲ. ನೋಂದಾಯಿಸಲು ${site.phoneDisplay} ಗೆ ಕರೆ ಮಾಡಿ.`,
+  },
+
+  // The three ways in. `blurb` shows on the card; `intro` at the top of the form.
+  kinds: {
+    student: {
+      label: { en: 'For Students', kn: 'ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ' },
+      blurb: { en: 'One student of class 1 to 12. A parent or guardian fills in the form.', kn: '1ರಿಂದ 12ನೇ ತರಗತಿಯ ಒಬ್ಬ ವಿದ್ಯಾರ್ಥಿ. ಪೋಷಕರು ಅಥವಾ ಪಾಲಕರು ನಮೂನೆ ತುಂಬಬೇಕು.' },
+      short: { en: 'Student', kn: 'ವಿದ್ಯಾರ್ಥಿ' },
+    },
+    institution: {
+      label: { en: 'For School / Institution', kn: 'ಶಾಲೆ / ಸಂಸ್ಥೆಗಳಿಗೆ' },
+      blurb: { en: 'Register all the students you are bringing with one form.', kn: 'ನೀವು ಕರೆತರುವ ಎಲ್ಲ ವಿದ್ಯಾರ್ಥಿಗಳನ್ನು ಒಂದೇ ನಮೂನೆಯಲ್ಲಿ ನೋಂದಾಯಿಸಿ.' },
+      short: { en: 'School / Institution', kn: 'ಶಾಲೆ / ಸಂಸ್ಥೆ' },
+    },
+    teacher: {
+      label: { en: 'For Art Teachers', kn: 'ಚಿತ್ರಕಲಾ ಶಿಕ್ಷಕರಿಗೆ' },
+      blurb: { en: 'Register the students of your art class or school.', kn: 'ನಿಮ್ಮ ಚಿತ್ರಕಲಾ ತರಗತಿ ಅಥವಾ ಶಾಲೆಯ ವಿದ್ಯಾರ್ಥಿಗಳನ್ನು ನೋಂದಾಯಿಸಿ.' },
+      short: { en: 'Art Teacher', kn: 'ಚಿತ್ರಕಲಾ ಶಿಕ್ಷಕರು' },
+    },
+  },
+
+  // The window.
+  title: { en: 'Record event registration', kn: 'ವಿಶ್ವ ದಾಖಲೆ ಕಾರ್ಯಕ್ರಮ ನೋಂದಣಿ' },
+  about: {
+    en: 'Golden Book of World Records attempt: the longest canvas artwork on the theme “Nature and Culture”. Friday, 8 January 2027, 4:00 PM, Kadri Park, Mangaluru. Registration is free.',
+    kn: 'ಗೋಲ್ಡನ್ ಬುಕ್ ಆಫ್ ವರ್ಲ್ಡ್ ರೆಕಾರ್ಡ್ಸ್ ಪ್ರಯತ್ನ: “ಪ್ರಕೃತಿ ಮತ್ತು ಸಂಸ್ಕೃತಿ” ವಿಷಯದ ಮೇಲೆ ಅತಿ ಉದ್ದದ ಕ್ಯಾನ್ವಾಸ್ ಕಲಾಕೃತಿ. ಶುಕ್ರವಾರ, 8 ಜನವರಿ 2027, ಸಂಜೆ 4:00, ಕದ್ರಿ ಪಾರ್ಕ್, ಮಂಗಳೂರು. ನೋಂದಣಿ ಉಚಿತ.',
+  },
+  who: { en: 'Who is registering?', kn: 'ಯಾರು ನೋಂದಾಯಿಸುತ್ತಿದ್ದೀರಿ?' },
+  groups: {
+    student: { en: 'The student', kn: 'ವಿದ್ಯಾರ್ಥಿ' },
+    institution: { en: 'The school or institution', kn: 'ಶಾಲೆ ಅಥವಾ ಸಂಸ್ಥೆ' },
+    teacher: { en: 'The teacher', kn: 'ಶಿಕ್ಷಕರು' },
+    contact: { en: 'How to reach you', kn: 'ನಿಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸುವುದು ಹೇಗೆ' },
+  },
+  fields: {
+    studentName: { en: 'Student’s full name', kn: 'ವಿದ್ಯಾರ್ಥಿಯ ಪೂರ್ಣ ಹೆಸರು' },
+    class: { en: 'Class', kn: 'ತರಗತಿ' },
+    chooseClass: { en: 'Choose a class', kn: 'ತರಗತಿ ಆಯ್ಕೆ ಮಾಡಿ' },
+    classN: { en: (n) => `Class ${n}`, kn: (n) => `${n}ನೇ ತರಗತಿ` },
+    studentSchool: { en: 'School', kn: 'ಶಾಲೆ' },
+    guardian: { en: 'Parent’s or guardian’s name', kn: 'ಪೋಷಕರ ಅಥವಾ ಪಾಲಕರ ಹೆಸರು' },
+    institutionName: { en: 'Name of the school or institution', kn: 'ಶಾಲೆ ಅಥವಾ ಸಂಸ್ಥೆಯ ಹೆಸರು' },
+    address: { en: 'Address', kn: 'ವಿಳಾಸ' },
+    inCharge: { en: 'Teacher in charge', kn: 'ಉಸ್ತುವಾರಿ ಶಿಕ್ಷಕರ ಹೆಸರು' },
+    teacherName: { en: 'Your full name', kn: 'ನಿಮ್ಮ ಪೂರ್ಣ ಹೆಸರು' },
+    teaches: { en: 'School or art class where you teach', kn: 'ನೀವು ಕಲಿಸುವ ಶಾಲೆ ಅಥವಾ ಚಿತ್ರಕಲಾ ತರಗತಿ' },
+    students: { en: 'Number of students', kn: 'ವಿದ್ಯಾರ್ಥಿಗಳ ಸಂಖ್ಯೆ' },
+    studentsHint: {
+      en: 'Students of classes 1 to 12 who will take part. Your best estimate is fine; the organisers will confirm with you.',
+      kn: 'ಭಾಗವಹಿಸುವ 1ರಿಂದ 12ನೇ ತರಗತಿಯ ವಿದ್ಯಾರ್ಥಿಗಳು. ಅಂದಾಜು ಸಂಖ್ಯೆ ಸಾಕು; ಸಂಘಟಕರು ನಿಮ್ಮೊಂದಿಗೆ ಖಚಿತಪಡಿಸಿಕೊಳ್ಳುತ್ತಾರೆ.',
+    },
+    phone: { en: 'Mobile number', kn: 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ' },
+    phoneHint: {
+      en: 'The organisers will call or message this number with the reporting time.',
+      kn: 'ಹಾಜರಾಗಬೇಕಾದ ಸಮಯವನ್ನು ಸಂಘಟಕರು ಈ ಸಂಖ್ಯೆಗೆ ಕರೆ ಅಥವಾ ಸಂದೇಶದ ಮೂಲಕ ತಿಳಿಸುತ್ತಾರೆ.',
+    },
+    email: { en: 'Email', kn: 'ಇಮೇಲ್' },
+    city: { en: 'City or town', kn: 'ನಗರ ಅಥವಾ ಊರು' },
+  },
+  agree: {
+    student: {
+      en: 'I am this student’s parent or guardian and I agree to them taking part.',
+      kn: 'ನಾನು ಈ ವಿದ್ಯಾರ್ಥಿಯ ಪೋಷಕ ಅಥವಾ ಪಾಲಕ; ಅವರು ಭಾಗವಹಿಸಲು ನನ್ನ ಒಪ್ಪಿಗೆ ಇದೆ.',
+    },
+    group: {
+      en: 'I am authorised to register these students, and their parents or guardians agree to them taking part.',
+      kn: 'ಈ ವಿದ್ಯಾರ್ಥಿಗಳನ್ನು ನೋಂದಾಯಿಸಲು ನನಗೆ ಅಧಿಕಾರವಿದೆ; ಅವರು ಭಾಗವಹಿಸಲು ಅವರ ಪೋಷಕರು ಅಥವಾ ಪಾಲಕರ ಒಪ್ಪಿಗೆ ಇದೆ.',
+    },
+    privacy: { en: 'How we use these details:', kn: 'ಈ ವಿವರಗಳನ್ನು ಹೇಗೆ ಬಳಸುತ್ತೇವೆ:' },
+  },
+  submit: { en: 'Register', kn: 'ನೋಂದಾಯಿಸಿ' },
+  sending: { en: 'Registering…', kn: 'ನೋಂದಾಯಿಸಲಾಗುತ್ತಿದೆ…' },
+  fix: { en: 'Some details are missing. Please check the boxes marked in red.', kn: 'ಕೆಲವು ವಿವರಗಳು ಬಿಟ್ಟುಹೋಗಿವೆ. ಕೆಂಪು ಬಣ್ಣದಲ್ಲಿ ಗುರುತಿಸಿದ ಜಾಗಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.' },
+  problems: {
+    closed: { en: 'Registration for the record event has closed.', kn: 'ವಿಶ್ವ ದಾಖಲೆ ಕಾರ್ಯಕ್ರಮದ ನೋಂದಣಿ ಮುಕ್ತಾಯವಾಗಿದೆ.' },
+    rate_limited: {
+      en: `Too many registrations from this connection in the last hour. Please try again later, or call ${site.phoneDisplay}.`,
+      kn: `ಕಳೆದ ಒಂದು ಗಂಟೆಯಲ್ಲಿ ಈ ಸಂಪರ್ಕದಿಂದ ಹೆಚ್ಚು ನೋಂದಣಿಗಳಾಗಿವೆ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ${site.phoneDisplay} ಗೆ ಕರೆ ಮಾಡಿ.`,
+    },
+    other: {
+      en: 'We could not register you just now. Check your internet connection and try again.',
+      kn: 'ಸದ್ಯ ನೋಂದಾಯಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ನಿಮ್ಮ ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+    },
+  },
+
+  done: {
+    stamp: { en: 'Registered', kn: 'ನೋಂದಣಿ ಆಗಿದೆ' },
+    heading: { en: 'You are registered', kn: 'ನೋಂದಣಿ ಯಶಸ್ವಿಯಾಗಿದೆ' },
+    thanks: { en: (name) => `Thank you, ${name}.`, kn: (name) => `ಧನ್ಯವಾದಗಳು, ${name}.` },
+    already: {
+      en: 'You had already registered. This is the number you were given then.',
+      kn: 'ನೀವು ಈಗಾಗಲೇ ನೋಂದಾಯಿಸಿದ್ದೀರಿ. ಆಗ ನೀಡಿದ ಸಂಖ್ಯೆ ಇದೇ.',
+    },
+    number: { en: 'Registration number', kn: 'ನೋಂದಣಿ ಸಂಖ್ಯೆ' },
+    copy: { en: 'Copy', kn: 'ನಕಲಿಸಿ' },
+    copied: { en: 'Copied', kn: 'ನಕಲಾಗಿದೆ' },
+    keep: {
+      en: 'Write this number down or take a screenshot. Quote it when you speak to the organisers.',
+      kn: 'ಈ ಸಂಖ್ಯೆಯನ್ನು ಬರೆದಿಟ್ಟುಕೊಳ್ಳಿ ಅಥವಾ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ತೆಗೆದುಕೊಳ್ಳಿ. ಸಂಘಟಕರೊಂದಿಗೆ ಮಾತನಾಡುವಾಗ ಇದನ್ನು ತಿಳಿಸಿ.',
+    },
+    students: { en: (n) => `${n.toLocaleString('en-IN')} students registered`, kn: (n) => `${n.toLocaleString('en-IN')} ವಿದ್ಯಾರ್ಥಿಗಳ ನೋಂದಣಿ` },
+    next: { en: 'What happens next', kn: 'ಮುಂದೇನು' },
+    steps: [
+      {
+        en: 'The organisers will call or message your mobile number with the reporting time and other details.',
+        kn: 'ಹಾಜರಾಗಬೇಕಾದ ಸಮಯ ಮತ್ತು ಇತರ ವಿವರಗಳನ್ನು ಸಂಘಟಕರು ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಗೆ ಕರೆ ಅಥವಾ ಸಂದೇಶದ ಮೂಲಕ ತಿಳಿಸುತ್ತಾರೆ.',
+      },
+      {
+        en: 'The event is on Friday, 8 January 2027 at 4:00 PM, at Kadri Park, Mangaluru.',
+        kn: 'ಕಾರ್ಯಕ್ರಮ ಶುಕ್ರವಾರ, 8 ಜನವರಿ 2027ರಂದು ಸಂಜೆ 4:00ಕ್ಕೆ ಮಂಗಳೂರಿನ ಕದ್ರಿ ಪಾರ್ಕ್‌ನಲ್ಲಿ ನಡೆಯಲಿದೆ.',
+      },
+    ],
+    another: { en: 'Register another', kn: 'ಇನ್ನೊಂದು ನೋಂದಣಿ' },
+    finish: { en: 'Done', kn: 'ಮುಗಿಯಿತು' },
+  },
+}

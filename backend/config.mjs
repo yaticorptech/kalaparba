@@ -34,6 +34,8 @@ export function loadConfig(env = process.env) {
     feeRupees: settings.applicationFee,
     juniorFeeRupees: settings.juniorFee,
     deadline: new Date(settings.applyDeadline),
+    recordDeadline: new Date(settings.recordDeadline),
+    recordPlaces: settings.recordPlaces,
     // Without a password the organiser pages stay locked.
     adminPassword: env.ADMIN_PASSWORD || '',
     // Signs organiser sessions. If unset, sessions end whenever the server restarts.

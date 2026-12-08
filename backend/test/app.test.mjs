@@ -22,6 +22,8 @@ async function start(overrides = {}, deps = {}) {
     feeRupees: 1000,
     juniorFeeRupees: 500,
     deadline: new Date('2026-12-21T23:59:59+05:30'),
+    recordDeadline: new Date('2026-12-21T23:59:59+05:30'),
+    recordPlaces: 1400,
     adminPassword: 'organiser-pass',
     sessionSecret: 'test-session-secret',
     razorpay: { keyId: '', keySecret: '', webhookSecret: '' },
@@ -374,5 +376,103 @@ describe('running apart from the website', () => {
     assert.equal(settings.applicationFee, site.applicationFee)
     assert.equal(settings.juniorFee, site.juniorFee)
     assert.equal(settings.applyDeadline, site.applyDeadline)
+    assert.equal(settings.recordDeadline, site.recordDeadline)
+  })
+})
+
+describe('registering for the record event', () => {
+  const student = { kind: 'student', name: 'Diya Shetty', class: '7', school: 'Canara High School', contact: 'Suma Shetty', phone: '98450 12345', city: 'Mangaluru', agree: true }
+  const institution = { kind: 'institution', name: 'St Aloysius High School', address: 'Light House Hill Road, Kodialbail', contact: 'Ravi Kumar', phone: '9900112233', email: 'office@school.example', city: 'Mangaluru', students: 60, agree: true }
+  const teacher = { kind: 'teacher', name: 'Asha Rao', school: 'Chitra Art Classes', phone: '9741000111', city: 'Udupi', students: 12, agree: true }
+
+  test('a student, an institution and an art teacher each get a registration number, with no fee', async () => {
+    // Payments switched off: the art competition is closed, the free record registration is not.
+    const { call, db } = await start({ paymentMode: 'off' })
+    const config = (await call('GET', '/api/config')).json
+    assert.equal(config.open, false)
+    assert.deepEqual(config.record, { open: true, deadline: '2026-12-21T18:29:59.000Z', places: 1400 })
+
+    const one = await call('POST', '/api/record', { body: student })
+    assert.equal(one.status, 201)
+    assert.match(one.json.ref, /^GB27-[A-Z2-9]{6}$/)
+    assert.deepEqual({ ...one.json, ref: '' }, { ref: '', kind: 'student', name: 'Diya Shetty', students: 1 })
+
+    const many = await call('POST', '/api/record', { body: institution })
+    assert.equal(many.status, 201)
+    assert.equal(many.json.students, 60)
+
+    const guide = await call('POST', '/api/record', { body: teacher })
+    assert.equal(guide.status, 201)
+    assert.equal(guide.json.students, 12)
+
+    const saved = db.prepare('SELECT * FROM record_entries WHERE ref = ?').get(one.json.ref)
+    assert.equal(saved.phone, '9845012345')
+    assert.equal(saved.class, '7')
+    assert.equal(saved.contact, 'Suma Shetty')
+  })
+
+  test('says what is missing, and what each kind does not need is not asked for', async () => {
+    const { call } = await start()
+    const empty = await call('POST', '/api/record', { body: { kind: 'student' } })
+    assert.equal(empty.status, 400)
+    assert.deepEqual(Object.keys(empty.json.fields).sort(), ['agree', 'city', 'class', 'contact', 'name', 'phone', 'school'])
+
+    const school = await call('POST', '/api/record', { body: { kind: 'institution', agree: true } })
+    assert.deepEqual(Object.keys(school.json.fields).sort(), ['address', 'city', 'contact', 'name', 'phone', 'students'])
+
+    const guide = await call('POST', '/api/record', { body: { kind: 'teacher', agree: true } })
+    assert.deepEqual(Object.keys(guide.json.fields).sort(), ['city', 'name', 'phone', 'school', 'students'])
+
+    assert.deepEqual((await call('POST', '/api/record', { body: { ...student, class: '13' } })).json.fields, { class: 'required' })
+    assert.deepEqual((await call('POST', '/api/record', { body: { ...institution, students: 5000 } })).json.fields, { students: 'invalid' })
+    assert.deepEqual((await call('POST', '/api/record', { body: { ...institution, students: 2.5 } })).json.fields, { students: 'invalid' })
+    assert.deepEqual((await call('POST', '/api/record', { body: { ...teacher, email: 'not-an-email' } })).json.fields, { email: 'invalid' })
+    assert.deepEqual((await call('POST', '/api/record', { body: { ...student, kind: 'visitor' } })).json.fields, { kind: 'required' })
+  })
+
+  test('sending the same registration twice gives back the same number', async () => {
+    const { call, db } = await start()
+    const first = (await call('POST', '/api/record', { body: student })).json
+    const again = await call('POST', '/api/record', { body: { ...student, name: 'diya shetty' } })
+    assert.equal(again.status, 200)
+    assert.equal(again.json.ref, first.ref)
+    assert.equal(again.json.already, true)
+    // A brother or sister on the same phone number is a separate registration.
+    const sibling = await call('POST', '/api/record', { body: { ...student, name: 'Arav Shetty', class: '4' } })
+    assert.equal(sibling.status, 201)
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM record_entries').get().n, 2)
+  })
+
+  test('closes after the last date', async () => {
+    const { call, clock } = await start()
+    clock.now = new Date('2026-12-22T00:00:01+05:30')
+    assert.equal((await call('GET', '/api/config')).json.record.open, false)
+    const late = await call('POST', '/api/record', { body: student })
+    assert.equal(late.status, 403)
+    assert.equal(late.json.error, 'closed')
+  })
+
+  test('organisers see everyone who registered, the totals, and a spreadsheet', async () => {
+    const { call } = await start()
+    for (const body of [student, institution, teacher]) await call('POST', '/api/record', { body })
+    assert.equal((await call('GET', '/api/admin/record')).status, 401)
+
+    const login = await call('POST', '/api/admin/login', { body: { password: 'organiser-pass' } })
+    const headers = { Authorization: `Bearer ${login.json.token}` }
+    const list = (await call('GET', '/api/admin/record', { headers })).json
+    assert.equal(list.entries.length, 3)
+    assert.deepEqual(list.totals, {
+      entries: 3,
+      students: 73,
+      places: 1400,
+      byKind: { student: { entries: 1, students: 1 }, institution: { entries: 1, students: 60 }, teacher: { entries: 1, students: 12 } },
+    })
+    assert.equal(list.entries.find((entry) => entry.kind === 'institution').address, 'Light House Hill Road, Kodialbail')
+
+    const csv = await call('GET', '/api/admin/record.csv', { headers })
+    assert.equal(csv.status, 200)
+    assert.match(csv.headers.get('content-disposition'), /kala-parba-record-event\.csv/)
+    assert.ok(csv.text.includes('St Aloysius High School'))
+    assert.ok(csv.text.includes('"Light House Hill Road, Kodialbail"'))
   })
 })

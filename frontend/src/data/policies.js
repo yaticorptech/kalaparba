@@ -213,6 +213,25 @@ export const policies = {
         ],
       },
       {
+        h: p('When you register for the Golden Book of World Records event', 'ಗೋಲ್ಡನ್ ಬುಕ್ ಆಫ್ ವರ್ಲ್ಡ್ ರೆಕಾರ್ಡ್ಸ್ ಕಾರ್ಯಕ್ರಮಕ್ಕೆ ನೋಂದಾಯಿಸುವಾಗ'),
+        body: [
+          list(
+            p(
+              'For a student: the student’s name, class and school, the name of a parent or guardian, a mobile number, the city and, if you give one, an email address.',
+              'ವಿದ್ಯಾರ್ಥಿಗೆ: ವಿದ್ಯಾರ್ಥಿಯ ಹೆಸರು, ತರಗತಿ ಮತ್ತು ಶಾಲೆ, ಪೋಷಕರ ಅಥವಾ ಪಾಲಕರ ಹೆಸರು, ಮೊಬೈಲ್ ಸಂಖ್ಯೆ, ಊರು ಮತ್ತು ನೀವು ನೀಡಿದರೆ ಇಮೇಲ್ ವಿಳಾಸ.',
+            ),
+            p(
+              'For a school, an institution or an art teacher: its name, the address or the place of teaching, the name of the person in charge, a mobile number, the city, the number of students taking part and, if you give one, an email address.',
+              'ಶಾಲೆ, ಸಂಸ್ಥೆ ಅಥವಾ ಚಿತ್ರಕಲಾ ಶಿಕ್ಷಕರಿಗೆ: ಹೆಸರು, ವಿಳಾಸ ಅಥವಾ ಕಲಿಸುವ ಸ್ಥಳ, ಜವಾಬ್ದಾರಿ ವಹಿಸಿರುವವರ ಹೆಸರು, ಮೊಬೈಲ್ ಸಂಖ್ಯೆ, ಊರು, ಭಾಗವಹಿಸುವ ವಿದ್ಯಾರ್ಥಿಗಳ ಸಂಖ್ಯೆ ಮತ್ತು ನೀವು ನೀಡಿದರೆ ಇಮೇಲ್ ವಿಳಾಸ.',
+            ),
+          ),
+          p(
+            'This registration is free, so no payment details are taken. We ask for the mobile number of a parent, guardian, school or teacher, not of the child. We use these details only to plan the event and to tell you the reporting time and other arrangements. A parent, guardian, school or teacher who registers a student confirms that the student’s family agrees.',
+            'ಈ ನೋಂದಣಿ ಉಚಿತ; ಆದ್ದರಿಂದ ಪಾವತಿಯ ವಿವರಗಳನ್ನು ಪಡೆಯುವುದಿಲ್ಲ. ನಾವು ಕೇಳುವುದು ಮಗುವಿನ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನಲ್ಲ; ಪೋಷಕರ, ಪಾಲಕರ, ಶಾಲೆಯ ಅಥವಾ ಶಿಕ್ಷಕರ ಸಂಖ್ಯೆಯನ್ನು. ಈ ವಿವರಗಳನ್ನು ಕಾರ್ಯಕ್ರಮವನ್ನು ಯೋಜಿಸಲು ಹಾಗೂ ಹಾಜರಾಗಬೇಕಾದ ಸಮಯ ಮತ್ತು ಇತರ ವ್ಯವಸ್ಥೆಗಳನ್ನು ನಿಮಗೆ ತಿಳಿಸಲು ಮಾತ್ರ ಬಳಸುತ್ತೇವೆ. ವಿದ್ಯಾರ್ಥಿಯನ್ನು ನೋಂದಾಯಿಸುವ ಪೋಷಕರು, ಪಾಲಕರು, ಶಾಲೆ ಅಥವಾ ಶಿಕ್ಷಕರು ವಿದ್ಯಾರ್ಥಿಯ ಕುಟುಂಬದ ಒಪ್ಪಿಗೆ ಇದೆ ಎಂದು ದೃಢೀಕರಿಸುತ್ತಾರೆ.',
+          ),
+        ],
+      },
+      {
         h: p('When you only visit', 'ಜಾಲತಾಣಕ್ಕೆ ಭೇಟಿ ನೀಡಿದಾಗ'),
         body: [
           list(

@@ -51,6 +51,28 @@ they left unpaid, and later to see the jury's decision.
 - Links that open the windows directly: `/?apply=form` and `/?apply=status`.
 - No email or SMS is sent. The reference is shown on screen and the artist is told to keep it.
 
+### Registering for the record event
+
+The **Be part of the record** block in the Golden Book of World Records section has three cards:
+**For Students**, **For School / Institution** and **For Art Teachers**. Each opens a short, free
+form (no payment, so it works even while Razorpay is switched off) and gives a number such as
+`GB27-NM55NT`.
+
+- A student gives their name, class (1 to 12), school, a parent or guardian's name, a mobile
+  number and the city. A school or institution gives its name, address, the teacher in charge,
+  a mobile number, the city and how many students it is bringing. An art teacher gives their
+  name, where they teach, a mobile number, the city and the number of students. Email is optional.
+- **Last date**: `recordDeadline`, written in both `frontend/src/data/site.js` and
+  `backend/settings.mjs` (the test fails while they disagree). `recordPlaces` (1,400) in
+  `backend/settings.mjs` is what the organisers' screen counts against; the server does not
+  stop registrations when it is passed.
+- Registering twice with the same type, mobile number and name gives the earlier number back
+  instead of a second entry.
+- Wording, English and Kannada: `frontend/src/data/record-form.js`. The form is
+  `frontend/src/record/RecordFlow.jsx`; the block on the page is in `frontend/src/sections/Record.jsx`.
+- Links that open the form directly: `/?apply=record`, or `/?apply=record:student`,
+  `/?apply=record:institution`, `/?apply=record:teacher`.
+
 ### Policy pages
 
 A payment provider checks that the site has these before it allows live payments. Each has its
@@ -95,7 +117,7 @@ it (order, signature check, webhook) is covered by `npm test` against a stand-in
 
 `/admin` on the website (in development `http://localhost:5200/admin`). The password is the server's
 `ADMIN_PASSWORD` setting.
-It is an admin panel with a sidebar and three screens (the address after the `#` says which,
+It is an admin panel with a sidebar and four screens (the address after the `#` says which,
 so the browser's back button works):
 
 - **Overview**: four headline numbers, applications over time (per day, running total, or as
@@ -108,6 +130,11 @@ so the browser's back button works):
   through names, references, phone numbers and cities.
 - **Payments**: money collected online and paid to the organisers directly, what is still to
   come, each payment received, and the artists yet to pay with a button to call them.
+- **Record event**: how many students are registered against the 1,400 places, the split
+  between individual students, schools and institutions, and art teachers (press a tile to see
+  only that kind), and everyone registered with a phone number to call. On this screen the
+  search box looks through these registrations and "Download spreadsheet" exports them
+  (`kala-parba-record-event.csv`).
 
 Opening an application (from any screen) shows the three artworks; records the decision (to
 review, selected, not selected), which the artist then sees in their status; keeps a private
@@ -115,12 +142,13 @@ note; and marks a fee as received directly. "Download spreadsheet" exports every
 CSV. The panel reloads its numbers by itself once a minute. Days are counted in Indian time.
 
 The code is in `frontend/src/admin/`: `Admin.jsx` (sign-in, sidebar, top bar), `Overview.jsx`,
-`Applications.jsx`, `Payments.jsx`, `Detail.jsx`, `Table.jsx`, `charts.jsx` (plain HTML, CSS
+`Applications.jsx`, `Payments.jsx`, `RecordEntries.jsx`, `Detail.jsx`, `Table.jsx`, `charts.jsx` (plain HTML, CSS
 and SVG, no chart library) and `shared.jsx` (labels, filters, button and card styles).
 
 ### Where applications are kept
 
-`backend/data/` on your own computer (ignored by git): `kalaparba.db` and
+`backend/data/` on your own computer (ignored by git): `kalaparba.db` (applications and the
+record event registrations) and
 `uploads/<reference>/1.jpg`, `2.jpg`, `3.jpg`. On Railway it is the volume that `DATA_DIR` points at.
 **Back this folder up.** Deleting it deletes every application.
 These are the applicants' own uploads; the site's photographs still come only from Google Drive.

@@ -48,6 +48,27 @@ export function openDb(file) {
       UNIQUE (application_id, position)
     );
   `)
+  // People who have put their names down for the Golden Book of World Records
+  // event: a student, a school or institution, or an art teacher. No fee.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS record_entries (
+      id         INTEGER PRIMARY KEY,
+      ref        TEXT NOT NULL UNIQUE,        -- what they quote, e.g. GB27-7QX4MB
+      created_at TEXT NOT NULL,
+      lang       TEXT NOT NULL DEFAULT 'en',
+      kind       TEXT NOT NULL,               -- student | institution | teacher
+      name       TEXT NOT NULL,               -- the student, the institution, or the teacher
+      class      TEXT NOT NULL DEFAULT '',    -- a student's class, 1 to 12
+      school     TEXT NOT NULL DEFAULT '',    -- a student's school; where a teacher teaches
+      contact    TEXT NOT NULL DEFAULT '',    -- a student's parent or guardian; an institution's teacher in charge
+      phone      TEXT NOT NULL,
+      email      TEXT NOT NULL DEFAULT '',
+      address    TEXT NOT NULL DEFAULT '',    -- an institution's address
+      city       TEXT NOT NULL,
+      students   INTEGER NOT NULL DEFAULT 1   -- how many children this entry brings
+    );
+    CREATE INDEX IF NOT EXISTS record_entries_phone ON record_entries (phone);
+  `)
   // Databases created before the junior category existed: every application in them is a senior one.
   if (!db.prepare('PRAGMA table_info(applications)').all().some((column) => column.name === 'category')) {
     db.exec("ALTER TABLE applications ADD COLUMN category TEXT NOT NULL DEFAULT 'senior'")

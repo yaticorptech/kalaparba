@@ -167,6 +167,7 @@ export const form = {
     notImage: { en: 'This file is not a JPG, PNG or WebP picture.', kn: 'ಈ ಕಡತ JPG, PNG ಅಥವಾ WebP ಚಿತ್ರವಲ್ಲ.' },
     tooLarge: { en: 'This picture is larger than 10 MB.', kn: 'ಈ ಚಿತ್ರ 10 MB ಗಿಂತ ದೊಡ್ಡದಾಗಿದೆ.' },
     agree: { en: 'Please tick this box to continue.', kn: 'ಮುಂದುವರಿಯಲು ಇದನ್ನು ಗುರುತಿಸಿ.' },
+    students: { en: 'Enter a number from 1 to 1,400.', kn: '1ರಿಂದ 1,400ರ ನಡುವಿನ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ.' },
     closed: { en: 'Applications have closed.', kn: 'ಅರ್ಜಿ ಸಲ್ಲಿಕೆ ಮುಕ್ತಾಯವಾಗಿದೆ.' },
     duplicate: {
       en: 'This mobile number already has a paid application. Use "Check your status" to see it.',

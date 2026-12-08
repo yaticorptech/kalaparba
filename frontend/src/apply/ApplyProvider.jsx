@@ -4,12 +4,13 @@ import { api } from '../lib/api'
 // The form is only downloaded when someone opens it.
 const ApplyDialog = lazy(() => import('./ApplyDialog'))
 
-const ApplyContext = createContext({ online: false, hasServer: false, openForm() {}, openStatus() {} })
+const ApplyContext = createContext({ online: false, hasServer: false, recordOpen: false, openForm() {}, openStatus() {}, openRecord() {} })
 
-// A link can open either window directly: /?apply=form or /?apply=status
+// A link can open a window directly: /?apply=form, /?apply=status, or /?apply=record for the
+// record event registration (/?apply=record:institution or record:teacher to start on that tab).
 const linkedView = () => {
-  const wanted = new URLSearchParams(window.location.search).get('apply')
-  return wanted === 'form' || wanted === 'status' ? wanted : null
+  const wanted = new URLSearchParams(window.location.search).get('apply') ?? ''
+  return wanted === 'form' || wanted === 'status' || /^record(:(student|institution|teacher))?$/.test(wanted) ? wanted : null
 }
 
 /**
@@ -18,7 +19,7 @@ const linkedView = () => {
  */
 export function ApplyProvider({ children }) {
   const [config, setConfig] = useState(null) // null: still asking. false: no server answered.
-  const [view, setView] = useState(linkedView) // 'form' | 'status' | null
+  const [view, setView] = useState(linkedView) // 'form' | 'status' | 'record' | 'record:<who>' | null
 
   useEffect(() => {
     let cancelled = false
@@ -37,8 +38,11 @@ export function ApplyProvider({ children }) {
       online: config === null || Boolean(config?.open),
       // The status check stays available after the deadline, as long as the server is there.
       hasServer: config === null || Boolean(config),
+      // Registering for the record event is free, so it is open whenever the server says so, payments or not.
+      recordOpen: config === null || Boolean(config?.record?.open),
       openForm: () => setView('form'),
       openStatus: () => setView('status'),
+      openRecord: (who) => setView(who ? `record:${who}` : 'record'),
     }),
     [config],
   )

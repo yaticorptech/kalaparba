@@ -1,8 +1,10 @@
-import { ArrowDown, Clock, Trophy } from 'lucide-react'
+import { ArrowDown, ArrowRight, Building2, Clock, GraduationCap, Palette, Trophy } from 'lucide-react'
 import LongCanvas from '../components/LongCanvas'
 import Reveal from '../components/Reveal'
 import { Eyebrow } from '../components/SectionHeading'
+import { useApply } from '../apply/ApplyProvider'
 import { record } from '../data/content'
+import { recordForm } from '../data/record-form'
 import { useDrawProgress } from '../lib/hooks'
 import { useLang } from '../lib/lang'
 
@@ -34,6 +36,60 @@ function DotField({ cols, rows, progress, className }) {
       <rect width={w} height={h} fill={`url(#${id}-off)`} />
       <rect width={w} height={h} fill={`url(#${id}-on)`} clipPath={`url(#${id}-clip)`} />
     </svg>
+  )
+}
+
+// The three ways to register for the event, each with its own look.
+const WAYS = [
+  { kind: 'student', icon: GraduationCap, tint: 'bg-sun text-ink', shadow: 'var(--color-sun)' },
+  { kind: 'institution', icon: Building2, tint: 'bg-flame text-white', shadow: 'var(--color-flame)' },
+  { kind: 'teacher', icon: Palette, tint: 'bg-berry text-white', shadow: 'var(--color-berry)' },
+]
+
+/** "Be part of the record": free registration for students, schools and institutions, and art teachers. */
+function Register() {
+  const { t } = useLang()
+  const { recordOpen, hasServer, openRecord } = useApply()
+
+  return (
+    <div id="record-register" className="mt-14 scroll-mt-6 rounded-[2rem] border-[2.5px] border-ink bg-night p-5 text-white shadow-[6px_6px_0_0_var(--color-ink)] sm:p-8 lg:p-10">
+      <Reveal>
+        <p className="inline-flex items-center gap-2 rounded-full bg-leaf px-3.5 py-1 text-xs font-bold uppercase tracking-[0.14em] text-ink">{t(recordForm.eyebrow)}</p>
+        <h3 className="mt-4 font-display text-3xl font-extrabold tracking-tight sm:text-5xl">{t(recordForm.heading)}</h3>
+        <p className="mt-3 max-w-3xl text-lg text-white/85">{t(recordForm.lead)}</p>
+      </Reveal>
+
+      {recordOpen ? (
+        <ul className="mt-8 grid gap-5 md:grid-cols-3">
+          {WAYS.map(({ kind, icon: Icon, tint, shadow }, i) => (
+            <Reveal as="li" key={kind} delay={i * 80}>
+              {/* The whole card is the button. */}
+              <button
+                type="button"
+                onClick={() => openRecord(kind)}
+                className="pane pane-lift group flex h-full w-full flex-col rounded-3xl bg-white p-5 text-left text-ink sm:p-6"
+                style={{ '--pane-shadow': shadow }}
+              >
+                <span className="flex items-center justify-between gap-3">
+                  <span className={`grid size-12 shrink-0 place-items-center rounded-2xl border-2 border-ink ${tint}`}>
+                    <Icon aria-hidden="true" className="size-6" />
+                  </span>
+                  <span className="rounded-full border-2 border-ink px-3 py-0.5 text-xs font-bold uppercase tracking-[0.12em]">{t(recordForm.free)}</span>
+                </span>
+                <span className="mt-4 block font-display text-2xl font-extrabold leading-tight">{t(recordForm.kinds[kind].label)}</span>
+                <span className="mt-2 block flex-1 text-ink/75">{t(recordForm.kinds[kind].blurb)}</span>
+                <span className="mt-5 inline-flex items-center gap-2 self-start rounded-full bg-ink px-5 py-2.5 font-bold text-white">
+                  {t(recordForm.register)}
+                  <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-1" />
+                </span>
+              </button>
+            </Reveal>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-6 rounded-2xl border-2 border-white/40 px-4 py-3 text-lg font-semibold">{t(hasServer ? recordForm.closedNote : recordForm.callNote)}</p>
+      )}
+    </div>
   )
 }
 
@@ -120,6 +176,8 @@ export default function Record() {
             </Reveal>
           </div>
         </div>
+
+        <Register />
 
         <Reveal className="mt-10 flex flex-wrap items-center justify-between gap-x-10 gap-y-6">
           <p className="flex max-w-xl items-start gap-3 text-lg font-semibold">

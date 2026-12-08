@@ -11,6 +11,9 @@ import { createPayments } from './payments.mjs'
 
 export const MEDIA = ['watercolour', 'acrylic', 'oil']
 export const STATUSES = ['submitted', 'selected', 'not_selected']
+// Who can put their name down for the Golden Book of World Records event.
+export const RECORD_KINDS = ['student', 'institution', 'teacher']
+const CLASSES = Array.from({ length: 12 }, (_, i) => String(i + 1))
 // Two age categories, decided by the artist's age on the day they apply.
 const JUNIOR_MIN_AGE = 10
 const SENIOR_MIN_AGE = 18
@@ -101,6 +104,42 @@ function validate(body, files, now) {
   return Object.keys(fields).length ? { fields } : { values, artworks }
 }
 
+/**
+ * A registration for the record event. A student gives their class, school and
+ * a parent or guardian; an institution its address, a teacher in charge and how
+ * many students it brings; an art teacher where they teach and how many students.
+ * Returns { values } or { fields } naming what is wrong with each input.
+ */
+function validateRecord(body, places) {
+  const fields = {}
+  const kind = RECORD_KINDS.includes(body.kind) ? body.kind : null
+  if (!kind) return { fields: { kind: 'required' } }
+  const values = {
+    lang: body.lang === 'kn' ? 'kn' : 'en',
+    kind,
+    name: clean(body.name, 100),
+    class: kind === 'student' ? clean(body.class, 2) : '',
+    school: kind === 'institution' ? '' : clean(body.school, 120),
+    contact: kind === 'teacher' ? '' : clean(body.contact, 80),
+    phone: normalisePhone(body.phone),
+    email: clean(body.email, 120).toLowerCase(),
+    address: kind === 'institution' ? clean(body.address, 200) : '',
+    city: clean(body.city, 60),
+    students: kind === 'student' ? 1 : Number(body.students),
+  }
+  if (values.name.length < 2) fields.name = 'required'
+  if (kind === 'student' && !CLASSES.includes(values.class)) fields.class = 'required'
+  if (kind !== 'institution' && values.school.length < 2) fields.school = 'required'
+  if (kind !== 'teacher' && values.contact.length < 2) fields.contact = 'required'
+  if (!values.phone) fields.phone = 'invalid'
+  if (values.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(values.email)) fields.email = 'invalid'
+  if (kind === 'institution' && values.address.length < 5) fields.address = 'required'
+  if (values.city.length < 2) fields.city = 'required'
+  if (!Number.isInteger(values.students) || values.students < 1 || values.students > places) fields.students = 'invalid'
+  if (body.agree !== true && body.agree !== 'yes') fields.agree = 'required'
+  return Object.keys(fields).length ? { fields } : { values }
+}
+
 /** Allows `max` requests per address in each window; enough to stop scripted abuse of a small site. */
 function rateLimit({ max, windowMs }) {
   const hits = new Map()
@@ -134,6 +173,9 @@ export function createApp(config, { now = () => new Date(), fetchImpl } = {}) {
   const payments = createPayments({ mode: config.paymentMode, ...config.razorpay, fetchImpl })
   const feePaise = (category) => (category === 'junior' ? (config.juniorFeeRupees ?? config.feeRupees) : config.feeRupees) * 100
   const isOpen = () => config.paymentMode !== 'off' && now() <= config.deadline
+  const recordOpen = () => now() <= config.recordDeadline
+  /** What someone sees after registering for the record event. */
+  const recordReceipt = (row) => ({ ref: row.ref, kind: row.kind, name: row.name, students: row.students })
 
   const findByRef = db.prepare('SELECT * FROM applications WHERE ref = ?')
   const artworksOf = db.prepare('SELECT position, title, medium, size, file, mime, bytes FROM artworks WHERE application_id = ? ORDER BY position')
@@ -212,7 +254,42 @@ export function createApp(config, { now = () => new Date(), fetchImpl } = {}) {
       deadline: config.deadline.toISOString(),
       paymentMode: config.paymentMode,
       media: MEDIA,
+      // The record event takes names without a fee, so it does not depend on payments being switched on.
+      record: { open: recordOpen(), deadline: config.recordDeadline.toISOString(), places: config.recordPlaces },
     })
+  })
+
+  // ---- The Golden Book of World Records event: free registration ---------------
+
+  app.post('/api/record', rateLimit({ max: 40, windowMs: 60 * 60 * 1000 }), (req, res) => {
+    if (!recordOpen()) return res.status(403).json({ error: 'closed' })
+    const result = validateRecord(req.body ?? {}, config.recordPlaces)
+    if (result.fields) return res.status(400).json({ error: 'validation', fields: result.fields })
+    const { values } = result
+
+    // Sent twice (a double tap, or a second try): hand back the number they already have.
+    const earlier = db.prepare('SELECT * FROM record_entries WHERE kind = ? AND phone = ? AND lower(name) = lower(?)').get(values.kind, values.phone, values.name)
+    if (earlier) return res.json({ ...recordReceipt(earlier), already: true })
+
+    const insert = db.prepare(
+      `INSERT INTO record_entries (ref, created_at, lang, kind, name, class, school, contact, phone, email, address, city, students)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    let ref
+    let id
+    for (let attempt = 0; attempt < 5 && !id; attempt += 1) {
+      ref = `GB27-${Array.from({ length: 6 }, () => REF_ALPHABET[crypto.randomInt(REF_ALPHABET.length)]).join('')}`
+      try {
+        id = insert.run(
+          ref, now().toISOString(), values.lang, values.kind, values.name, values.class, values.school, values.contact,
+          values.phone, values.email, values.address, values.city, values.students,
+        ).lastInsertRowid
+      } catch (error) {
+        if (!String(error.message).includes('UNIQUE')) throw error // a clash on the random reference: draw again
+      }
+    }
+    if (!id) throw new Error('Could not allocate a registration number')
+    res.status(201).json(recordReceipt({ ...values, ref }))
   })
 
   const upload = multer({
@@ -429,6 +506,49 @@ export function createApp(config, { now = () => new Date(), fetchImpl } = {}) {
     })
     res.set({ 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="kala-parba-applications.csv"' })
     res.send(`﻿${[header, ...lines].map((line) => line.map(csvCell).join(',')).join('\r\n')}\r\n`)
+  })
+
+  // ---- Organisers: who has registered for the record event --------------------
+
+  const recordRow = (row) => ({
+    ref: row.ref,
+    createdAt: row.created_at,
+    lang: row.lang,
+    kind: row.kind,
+    name: row.name,
+    class: row.class,
+    school: row.school,
+    contact: row.contact,
+    phone: row.phone,
+    email: row.email,
+    address: row.address,
+    city: row.city,
+    students: row.students,
+  })
+
+  admin.get('/record', (req, res) => {
+    const rows = db.prepare('SELECT * FROM record_entries ORDER BY created_at DESC').all()
+    const count = (kind) => rows.filter((row) => row.kind === kind)
+    const sum = (list) => list.reduce((total, row) => total + row.students, 0)
+    res.json({
+      entries: rows.map(recordRow),
+      totals: {
+        entries: rows.length,
+        students: sum(rows),
+        places: config.recordPlaces,
+        byKind: Object.fromEntries(RECORD_KINDS.map((kind) => [kind, { entries: count(kind).length, students: sum(count(kind)) }])),
+      },
+      open: recordOpen(),
+      deadline: config.recordDeadline.toISOString(),
+    })
+  })
+
+  admin.get('/record.csv', (req, res) => {
+    const rows = db.prepare('SELECT * FROM record_entries ORDER BY created_at').all()
+    const header = ['Registration number', 'Registered', 'Type', 'Name', 'Class', 'School / art class', 'Parent, guardian or teacher in charge', 'Phone', 'Email', 'Address', 'City', 'Students']
+    const lines = rows.map((row) => [row.ref, row.created_at, row.kind, row.name, row.class, row.school, row.contact, row.phone, row.email, row.address, row.city, row.students])
+    res.set({ 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="kala-parba-record-event.csv"' })
+    res.send(`\uFEFF${[header, ...lines].map((line) => line.map(csvCell).join(',')).join('\r\n')}\r\n`)
   })
 
   app.use('/api/admin', admin)

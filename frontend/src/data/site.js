@@ -28,6 +28,8 @@ export const site = {
   eventStart: '2027-01-08T09:30:00+05:30',
   eventEnd: '2027-01-10T21:00:00+05:30',
   applyDeadline: '2026-12-28T23:59:59+05:30',
+  // Last moment to register for the Golden Book of World Records event (free). Also in backend/settings.mjs.
+  recordDeadline: '2026-12-28T23:59:59+05:30',
 
   mapsEmbed: 'https://www.google.com/maps?q=Kadri+Park,+Mangaluru,+Karnataka&z=16&output=embed',
   mapsLink: 'https://www.google.com/maps/search/?api=1&query=Kadri+Park+Mangaluru',

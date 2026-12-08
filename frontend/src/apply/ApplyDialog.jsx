@@ -5,6 +5,8 @@ import { createPortal } from 'react-dom'
 import { ArrowLeft, ArrowRight, Check, Copy, LoaderCircle, Phone, Search, X } from 'lucide-react'
 import { BrushPot, Splat } from '../components/ArtKit'
 import DriveImage from '../components/DriveImage'
+import RecordFlow from '../record/RecordFlow'
+import { recordForm } from '../data/record-form'
 import Stamp from '../components/Stamp'
 import { apply as applyCopy } from '../data/content'
 import { form } from '../data/apply-form'
@@ -649,6 +651,14 @@ function FormWindow({ fees, onClose }) {
 
 export default function ApplyDialog({ view, config, onClose }) {
   const { t } = useLang()
+  // The record event has its own, free registration: view is 'record' or 'record:<who>'.
+  if (view.startsWith('record')) {
+    return (
+      <Shell title={t(recordForm.title)} onRequestClose={onClose}>
+        {config === null ? <Loading /> : config?.record?.open ? <RecordFlow kind={view.split(':')[1]} onClose={onClose} /> : <Notice tone="info">{t(config ? recordForm.closedNote : recordForm.callNote)}</Notice>}
+      </Shell>
+    )
+  }
   if (view === 'form' && config?.open) return <FormWindow fees={{ senior: config.fee, junior: config.juniorFee ?? config.fee }} onClose={onClose} />
   return (
     <Shell title={t(view === 'status' ? form.status.title : form.title)} onRequestClose={onClose}>

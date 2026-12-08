@@ -1,9 +1,9 @@
 // The organisers' panel, opened at /admin. English only.
-// A sidebar and a top bar around three screens (overview, applications, payments);
-// any of them can open a single application. The address after the # says where you are,
+// A sidebar and a top bar around four screens (overview, applications, payments and the
+// record event registrations); the first three can open a single application. The address after the # says where you are,
 // so the browser's back button works.
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { CalendarClock, Download, ExternalLink, FlaskConical, LayoutDashboard, LoaderCircle, LogOut, Menu, RefreshCw, Search, Users, Wallet, X } from 'lucide-react'
+import { CalendarClock, Download, ExternalLink, FlaskConical, LayoutDashboard, LoaderCircle, LogOut, Menu, RefreshCw, Search, Trophy, Users, Wallet, X } from 'lucide-react'
 import DriveImage from '../components/DriveImage'
 import { assets, site } from '../data/site'
 import { ApiError, api, apiUrl } from '../lib/api'
@@ -11,6 +11,7 @@ import Applications from './Applications'
 import Detail from './Detail'
 import Overview from './Overview'
 import Payments from './Payments'
+import RecordEntries from './RecordEntries'
 import { BTN_SUN, INPUT, NO_FILTERS, day, dayFull, dayKey, enrich } from './shared'
 
 const SESSION_KEY = 'kalaparba-admin'
@@ -18,6 +19,7 @@ const PAGES = {
   overview: { label: 'Overview', icon: LayoutDashboard },
   applications: { label: 'Applications', icon: Users },
   payments: { label: 'Payments', icon: Wallet },
+  record: { label: 'Record event', icon: Trophy },
 }
 
 function Emblem({ className }) {
@@ -110,7 +112,8 @@ function SignIn({ onSignedIn }) {
 function useRoute() {
   const read = () => {
     const [page, ref] = window.location.hash.replace(/^#\/?/, '').split('/')
-    return { page: PAGES[page] ? page : 'overview', ref: ref ? ref.toUpperCase() : null }
+    // The record event list has no single-entry screen, so anything after its name is ignored.
+    return { page: PAGES[page] ? page : 'overview', ref: ref && page !== 'record' ? ref.toUpperCase() : null }
   }
   const [route, setRoute] = useState(read)
   useEffect(() => {
@@ -207,6 +210,7 @@ export default function Admin() {
     return saved && Number(saved.split('.')[0]) > Date.now() ? saved : null
   })
   const [data, setData] = useState(null)
+  const [record, setRecord] = useState(null) // registrations for the record event
   const [problem, setProblem] = useState(null)
   const [loading, setLoading] = useState(false)
   const [filters, setFilters] = useState(NO_FILTERS) // shared by the overview and the applications table
@@ -222,6 +226,7 @@ export default function Admin() {
     sessionStorage.removeItem(SESSION_KEY)
     setToken(null)
     setData(null)
+    setRecord(null)
     setFilters(NO_FILTERS)
     setMenu(false)
   }, [])
@@ -231,7 +236,10 @@ export default function Admin() {
       if (!token) return
       if (!quiet) setLoading(true)
       try {
-        setData(await api('/admin/applications', { admin: token }))
+        // The record list is loaded beside the applications; if it alone fails, the rest still shows.
+        const [applications, registrations] = await Promise.all([api('/admin/applications', { admin: token }), api('/admin/record', { admin: token }).catch(() => null)])
+        setData(applications)
+        setRecord(registrations)
         setProblem(null)
       } catch (failure) {
         if (failure.status === 401) signOut()
@@ -253,14 +261,15 @@ export default function Admin() {
   const today = dayKey(Date.now())
   const everyone = useMemo(() => enrich(data?.applications ?? [], today), [data, today])
 
+  const onRecord = route.page === 'record'
   const exportCsv = async () => {
     setExporting(true)
     try {
-      const response = await fetch(apiUrl('/admin/export.csv'), { headers: { Authorization: `Bearer ${token}` } })
+      const response = await fetch(apiUrl(onRecord ? '/admin/record.csv' : '/admin/export.csv'), { headers: { Authorization: `Bearer ${token}` } })
       if (response.status === 401) return signOut()
       if (!response.ok) throw new Error('export')
       const url = URL.createObjectURL(await response.blob())
-      const link = Object.assign(document.createElement('a'), { href: url, download: 'kala-parba-applications.csv' })
+      const link = Object.assign(document.createElement('a'), { href: url, download: onRecord ? 'kala-parba-record-event.csv' : 'kala-parba-applications.csv' })
       document.body.append(link)
       link.click()
       link.remove()
@@ -276,7 +285,7 @@ export default function Admin() {
 
   const search = (query) => {
     setFilters((current) => ({ ...current, query }))
-    if (route.page !== 'applications' || route.ref) go('applications')
+    if (!onRecord && (route.page !== 'applications' || route.ref)) go('applications')
   }
   const open = (ref) => go(route.page, ref)
   const screen = { everyone, today, filters, setFilters, go, onOpen: open }
@@ -286,7 +295,7 @@ export default function Admin() {
       <Sidebar
         page={route.page}
         go={go}
-        counts={{ applications: data ? everyone.length : null, payments: data ? everyone.filter((item) => item.fee === 'pending').length || null : null }}
+        counts={{ record: record ? record.totals.students || null : null, applications: data ? everyone.length : null, payments: data ? everyone.filter((item) => item.fee === 'pending').length || null : null }}
         open={menu}
         onClose={() => setMenu(false)}
         onSignOut={signOut}
@@ -312,8 +321,8 @@ export default function Admin() {
             <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink/45" />
             <input
               type="search"
-              aria-label="Search applications by name, reference, phone or city"
-              placeholder="Search name, reference, phone, city"
+              aria-label={onRecord ? 'Search registrations by name, school, number, phone or city' : 'Search applications by name, reference, phone or city'}
+              placeholder={onRecord ? 'Search name, school, phone, city' : 'Search name, reference, phone, city'}
               value={filters.query}
               onChange={(event) => search(event.target.value)}
               className="w-full rounded-xl border border-ink/15 bg-[#f2f1f9] py-2 pl-9 pr-3 text-sm placeholder:text-ink/45 focus:border-azure focus:bg-white focus:outline-none focus:ring-4 focus:ring-azure/20"
@@ -362,6 +371,8 @@ export default function Admin() {
           />
         ) : !data ? (
           !problem && <LoaderCircle aria-label="Loading" className="size-8 animate-spin text-ink/50" />
+        ) : onRecord ? (
+          <RecordEntries record={record} query={filters.query} />
         ) : route.page === 'applications' ? (
           <Applications {...screen} />
         ) : route.page === 'payments' ? (
