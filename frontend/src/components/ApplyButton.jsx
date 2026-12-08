@@ -17,7 +17,8 @@ const SHADOWS = { accent: 'var(--color-canvas)', ink: '#ffffff' }
  * The main call to action, named "Participate in competition" at full size.
  * Opens the online application form. If the
  * application server is not there (or cannot take payments), it falls back to
- * the Google Form in `site.registrationUrl`, or to dialling the organisers.
+ * the Google Form in `site.registrationUrl`, or to dialling the organisers
+ * (the compact pill simply disappears in that last case).
  * `shadow` replaces the colour of the offset shadow (for a button on a white panel).
  * `label` replaces the full-size wording: a bilingual { en, kn } pair.
  * `to` turns it into a plain link down the page (for example "#competitions"),
@@ -55,10 +56,13 @@ export default function ApplyButton({ variant = 'accent', shadow, label = form.p
       </a>
     )
   }
+  // The small pill in the header and the deadline strip is left out when there is no online
+  // form to open: the organisers do not want a "Call to apply" button there.
+  if (variant === 'compact') return null
   return (
     <a href={`tel:+91${site.phone}`} {...props}>
       <Phone aria-hidden="true" className="size-4" />
-      {t(variant === 'compact' ? common.callToApply : label)}
+      {t(label)}
     </a>
   )
 }

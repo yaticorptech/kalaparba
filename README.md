@@ -30,7 +30,8 @@ Those are shortcuts; the same commands work inside each folder (`cd frontend && 
 `cd backend && npm run server`). On your own computer nothing needs to be set for the two to
 find each other: the site forwards `/api` to the server on port 8200.
 
-Without the server the site still works; the Apply buttons fall back to "Call to apply".
+Without the server the site still works; the small **Apply now** button in the header and the
+deadline strip is hidden, and the two **Register now** buttons dial the organisers.
 
 ## Online applications and payment
 
@@ -100,7 +101,7 @@ The server prints the mode when it starts.
 | --- | --- | --- |
 | `test` | No Razorpay keys, not in production | A clearly labelled practice screen. No money moves. |
 | `razorpay` | `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` are set | Razorpay Checkout (UPI, card, net banking). |
-| `off` | Production without keys | "Call to apply". The form will not accept applications. |
+| `off` | Production without keys | No **Apply now** button; **Register now** dials the organisers. The form will not accept applications. |
 
 To take real payments:
 
@@ -180,7 +181,7 @@ Do it in this order, because each part needs the other's address.
    | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | From Razorpay, when ready |
 
    Do not set `PORT`; Railway provides it. Without Razorpay keys the live server keeps payments
-   **off** and the site shows "Call to apply". To rehearse on the live site before the keys
+   **off** and the site hides **Apply now**. To rehearse on the live site before the keys
    arrive, set `PAYMENTS=test` (a clearly labelled practice screen, no money moves) and remove it afterwards.
 4. Under **Networking** generate a public address, for example
    `https://kalaparba-api.up.railway.app`. Opening it should show `{"service":"Kala Parba application server","ok":true}`.
@@ -204,8 +205,8 @@ inside `backend/`.
 1. Put the website's address in the server's `CORS_ORIGIN` on Railway, exactly as the browser
    shows it, for example `https://kalaparba.vercel.app`. List every address the site is opened at
    (your own domain with and without `www`), separated by commas. Railway restarts the server.
-2. Open the site: the small button in the header should say **Apply now** (not "Call to apply"), and `/admin` should accept the
-   password. If they still say "Call to apply", check `VITE_API_URL` (and that the site was
+2. Open the site: the small **Apply now** button should be in the header, and `/admin` should accept the
+   password. If the button is missing, check `VITE_API_URL` (and that the site was
    redeployed) and `CORS_ORIGIN` (the server prints the addresses it allows when it starts).
 3. Point the Razorpay webhook at the Railway address (see "Payment modes" above).
 
