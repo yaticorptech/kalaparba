@@ -121,7 +121,7 @@ export default function Header() {
             </div>
             {applyOpen && (
               <div className="mt-8 pr-2">
-                <ApplyButton className="w-full" />
+                <ApplyButton to="#competitions" onClick={() => setOpen(false)} className="w-full" />
               </div>
             )}
           </nav>

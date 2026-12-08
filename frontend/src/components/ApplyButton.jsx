@@ -20,8 +20,10 @@ const SHADOWS = { accent: 'var(--color-canvas)', ink: '#ffffff' }
  * the Google Form in `site.registrationUrl`, or to dialling the organisers.
  * `shadow` replaces the colour of the offset shadow (for a button on a white panel).
  * `label` replaces the full-size wording: a bilingual { en, kn } pair.
+ * `to` turns it into a plain link down the page (for example "#competitions"),
+ * for a button that should lead to the two competitions and not start anything itself.
  */
-export default function ApplyButton({ variant = 'accent', shadow, label = form.participate, className = '' }) {
+export default function ApplyButton({ variant = 'accent', shadow, label = form.participate, to, onClick, className = '' }) {
   const { t } = useLang()
   const { online, openForm } = useApply()
   const props = {
@@ -29,6 +31,14 @@ export default function ApplyButton({ variant = 'accent', shadow, label = form.p
     style: (shadow ?? SHADOWS[variant]) ? { '--pane-shadow': shadow ?? SHADOWS[variant] } : undefined,
   }
 
+  if (to) {
+    return (
+      <a href={to} onClick={onClick} {...props}>
+        <Brush aria-hidden="true" className="size-4" />
+        {t(label)}
+      </a>
+    )
+  }
   if (online) {
     return (
       <button type="button" onClick={openForm} {...props}>

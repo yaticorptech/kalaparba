@@ -153,7 +153,8 @@ function Panel({ id }) {
 /** Both competitions in full, side by side on wide screens and one after the other on phones. */
 export function CategoryPanels({ className = '' }) {
   return (
-    <div className={`relative ${className}`}>
+    // The "Participate in competition" buttons at the top of the page scroll to here.
+    <div id="competitions" className={`relative scroll-mt-4 ${className}`}>
       <Splat shape={2} className="absolute -left-14 -top-14 w-40 text-white sm:-left-20 sm:-top-16 sm:w-56" />
       <Splat shape={0} className="absolute -bottom-14 -right-12 w-40 text-white sm:-bottom-20 sm:-right-20 sm:w-56" />
       <div className="relative grid gap-8 lg:grid-cols-2 lg:gap-9">

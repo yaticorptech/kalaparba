@@ -189,7 +189,7 @@ export default function Hero() {
           </ul>
 
           <div className="rise mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 pr-2 sm:mt-8 sm:gap-y-4" style={{ '--d': '950ms' }}>
-            {applyOpen && <ApplyButton />}
+            {applyOpen && <ApplyButton to="#competitions" />}
             {/* Phones already have Programme in the bottom menu, so this button starts at tablet width. */}
             <a
               href="#programme"

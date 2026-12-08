@@ -215,9 +215,12 @@ remembered on that device).
   `frontend/src/components/paint-shapes.js`.
 - On phones there is a bottom bar (`frontend/src/components/BottomNav.jsx`) and, until the deadline, a
   "days left" strip (`frontend/src/components/ApplyStrip.jsx`). Both read the deadline from `frontend/src/data/site.js`.
-- The world-record band (`frontend/src/sections/Record.jsx`, copy in `record` in `frontend/src/data/content.js`) draws
-  its painted line and colours its 1,000 dots as the reader scrolls (`useDrawProgress` in
-  `frontend/src/lib/hooks.js`). The first highlight card links down to it.
+- The world-record band (`frontend/src/sections/Record.jsx`, copy in `record` in `frontend/src/data/content.js`) shows
+  a long illustrated canvas on "Nature and Culture" (`frontend/src/components/LongCanvas.jsx`, drawn in SVG): as the
+  reader scrolls, the sketch is painted in and the canvas slides past. Its 1,000 dots colour in the same way
+  (`useDrawProgress` in `frontend/src/lib/hooks.js`). The first highlight card links down to it.
+- The "Participate in competition" button at the top of the page and in the phone menu scrolls to the two
+  competition panels (`#competitions`); the "Register now" button in each panel opens the form.
 - Highlight photos are picked in `sectionPhotos.highlights` in `frontend/src/data/curation.js`. How each one
   sits in its card (which part shows, how far it is zoomed) is set in `FRAME` in
   `frontend/src/sections/Highlights.jsx`; adjust that when you swap a photo.
