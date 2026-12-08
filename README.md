@@ -216,8 +216,9 @@ remembered on that device).
 - On phones there is a bottom bar (`frontend/src/components/BottomNav.jsx`) and, until the deadline, a
   "days left" strip (`frontend/src/components/ApplyStrip.jsx`). Both read the deadline from `frontend/src/data/site.js`.
 - The world-record band (`frontend/src/sections/Record.jsx`, copy in `record` in `frontend/src/data/content.js`) shows
-  a long illustrated canvas on "Nature and Culture" (`frontend/src/components/LongCanvas.jsx`, drawn in SVG): as the
-  reader scrolls, the sketch is painted in and the canvas slides past. Its 1,000 dots colour in the same way
+  a long illustrated canvas on "Nature and Culture" (`frontend/src/components/LongCanvas.jsx`, drawn in SVG) that
+  flows across the full width of the screen in a wave: as the reader scrolls, the brush follows the wave, the
+  sketch is painted in and the canvas slides past. The wave is `bend` in that file. Its 1,000 dots colour in the same way
   (`useDrawProgress` in `frontend/src/lib/hooks.js`). The first highlight card links down to it.
 - The "Participate in competition" button at the top of the page and in the phone menu scrolls to the two
   competition panels (`#competitions`); the "Register now" button in each panel opens the form.
