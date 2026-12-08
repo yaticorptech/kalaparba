@@ -94,7 +94,7 @@ export const about = {
   facts: [
     { value: '3', en: 'days of art and culture', kn: 'ದಿನಗಳ ಕಲಾ ಸಂಭ್ರಮ' },
     { value: '3,000+', en: 'children in the mega art competition', kn: 'ಮಕ್ಕಳ ಬೃಹತ್ ಚಿತ್ರಕಲಾ ಸ್ಪರ್ಧೆ' },
-    { value: '1,400', en: 'children creating the longest artwork, a Golden Book of World Records attempt', kn: 'ಮಕ್ಕಳಿಂದ ಅತಿ ಉದ್ದದ ಕಲಾಕೃತಿ, ಗೋಲ್ಡನ್ ಬುಕ್ ಆಫ್ ವರ್ಲ್ಡ್ ರೆಕಾರ್ಡ್ಸ್ ಪ್ರಯತ್ನ' },
+    { value: '1,400', en: 'children creating the longest canvas artwork, a Golden Book of World Records attempt', kn: 'ಮಕ್ಕಳಿಂದ ಅತಿ ಉದ್ದದ ಕ್ಯಾನ್ವಾಸ್ ಕಲಾಕೃತಿ, ಗೋಲ್ಡನ್ ಬುಕ್ ಆಫ್ ವರ್ಲ್ಡ್ ರೆಕಾರ್ಡ್ಸ್ ಪ್ರಯತ್ನ' },
     { value: '₹1,00,000', en: 'prize pool for exhibiting artists', kn: 'ಕಲಾವಿದರಿಗೆ ಒಟ್ಟು ಬಹುಮಾನ' },
   ],
 }
@@ -106,8 +106,8 @@ export const highlights = {
   items: [
     {
       key: 'record',
-      en: { title: 'World-record art event', text: 'A Golden Book of World Records attempt on Day 1: 1,400 children create the longest artwork together.' },
-      kn: { title: 'ವಿಶ್ವ ದಾಖಲೆ ಚಿತ್ರಕಲಾ ಕಾರ್ಯಕ್ರಮ', text: 'ಗೋಲ್ಡನ್ ಬುಕ್ ಆಫ್ ವರ್ಲ್ಡ್ ರೆಕಾರ್ಡ್ಸ್ ಪ್ರಯತ್ನ: 1,400 ಮಕ್ಕಳಿಂದ ಅತಿ ಉದ್ದದ ಕಲಾಕೃತಿ ರಚನೆ.' },
+      en: { title: 'World-record art event', text: 'A Golden Book of World Records attempt on Day 1: 1,400 children create the longest canvas artwork, on the theme “Nature and Culture”.' },
+      kn: { title: 'ವಿಶ್ವ ದಾಖಲೆ ಚಿತ್ರಕಲಾ ಕಾರ್ಯಕ್ರಮ', text: 'ಗೋಲ್ಡನ್ ಬುಕ್ ಆಫ್ ವರ್ಲ್ಡ್ ರೆಕಾರ್ಡ್ಸ್ ಪ್ರಯತ್ನ: 1,400 ಮಕ್ಕಳಿಂದ “ಪ್ರಕೃತಿ ಮತ್ತು ಸಂಸ್ಕೃತಿ” ವಿಷಯದ ಮೇಲೆ ಅತಿ ಉದ್ದದ ಕ್ಯಾನ್ವಾಸ್ ಕಲಾಕೃತಿ ರಚನೆ.' },
     },
     {
       key: 'award',
@@ -155,14 +155,16 @@ export const highlights = {
 // The spotlight band for the Golden Book of World Records attempt (Day 1, 4:00 PM).
 export const record = {
   eyebrow: { en: 'Golden Book of World Records attempt', kn: 'ಗೋಲ್ಡನ್ ಬುಕ್ ಆಫ್ ವರ್ಲ್ಡ್ ರೆಕಾರ್ಡ್ಸ್ ಪ್ರಯತ್ನ' },
-  title: { en: ['One artwork.', 'The longest.'], kn: ['ಒಂದೇ ಕಲಾಕೃತಿ.', 'ಅತಿ ಉದ್ದದ್ದು.'] },
+  title: { en: ['One canvas.', 'The longest.'], kn: ['ಒಂದೇ ಕ್ಯಾನ್ವಾಸ್.', 'ಅತಿ ಉದ್ದದ್ದು.'] },
   lead: {
-    en: 'On the opening day, 1,400 children paint together to create the world’s longest artwork: a Golden Book of World Records attempt.',
-    kn: 'ಮೊದಲ ದಿನ 1,400 ಮಕ್ಕಳು ಒಟ್ಟಾಗಿ ವಿಶ್ವದ ಅತಿ ಉದ್ದದ ಕಲಾಕೃತಿಯನ್ನು ರಚಿಸಲಿದ್ದಾರೆ. ಇದು ಗೋಲ್ಡನ್ ಬುಕ್ ಆಫ್ ವರ್ಲ್ಡ್ ರೆಕಾರ್ಡ್ಸ್ ದಾಖಲೆಯ ಪ್ರಯತ್ನ.',
+    en: 'On the opening day, 1,400 children paint together to create the longest canvas artwork on the theme “Nature and Culture”: a Golden Book of World Records attempt.',
+    kn: 'ಮೊದಲ ದಿನ 1,400 ಮಕ್ಕಳು ಒಟ್ಟಾಗಿ “ಪ್ರಕೃತಿ ಮತ್ತು ಸಂಸ್ಕೃತಿ” ವಿಷಯದ ಮೇಲೆ ಅತಿ ಉದ್ದದ ಕ್ಯಾನ್ವಾಸ್ ಕಲಾಕೃತಿಯನ್ನು ರಚಿಸಲಿದ್ದಾರೆ. ಇದು ಗೋಲ್ಡನ್ ಬುಕ್ ಆಫ್ ವರ್ಲ್ಡ್ ರೆಕಾರ್ಡ್ಸ್ ದಾಖಲೆಯ ಪ್ರಯತ್ನ.',
   },
   children: { en: 'children painting together', kn: 'ಮಕ್ಕಳು ಒಟ್ಟಾಗಿ ಚಿತ್ರ ಬಿಡಿಸುತ್ತಾರೆ' },
   longest: { en: 'Longest', kn: 'ಅತಿ ಉದ್ದದ' },
-  artwork: { en: 'artwork, painted together', kn: 'ಕಲಾಕೃತಿ, ಒಟ್ಟಾಗಿ ರಚನೆ' },
+  artwork: { en: 'canvas artwork, painted together', kn: 'ಕ್ಯಾನ್ವಾಸ್ ಕಲಾಕೃತಿ, ಒಟ್ಟಾಗಿ ರಚನೆ' },
+  // The record is for the longest canvas artwork on this topic.
+  theme: { en: 'Theme: Nature and Culture', kn: 'ವಿಷಯ: ಪ್ರಕೃತಿ ಮತ್ತು ಸಂಸ್ಕೃತಿ' },
   when: {
     value: { en: '4:00 PM', kn: 'ಸಂಜೆ 4:00' },
     label: { en: 'Friday, 8 January · Day 1', kn: 'ಶುಕ್ರವಾರ, ಜನವರಿ 8 · ಮೊದಲ ದಿನ' },

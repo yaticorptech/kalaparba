@@ -151,6 +151,7 @@ export default function Record() {
               <div className="pane flex h-full flex-col justify-center rounded-3xl bg-sun p-5 sm:p-7">
                 <p className={`font-display text-5xl font-extrabold sm:text-6xl ${kn ? 'leading-[1.3]' : 'tracking-tight'}`}>{t(record.longest)}</p>
                 <p className="mt-1 text-lg font-semibold">{t(record.artwork)}</p>
+                <p className="mt-3 self-start rounded-full border-2 border-ink bg-white px-3.5 py-1 text-sm font-bold">{t(record.theme)}</p>
               </div>
             </Reveal>
             <Reveal delay={180}>

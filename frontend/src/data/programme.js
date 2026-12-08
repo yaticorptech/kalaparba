@@ -10,7 +10,7 @@ export const days = [
       { en: ['9:30 AM onwards', 'Open cartoon and caricature creation session begins for the general public (open to all)'], kn: ['ಬೆಳಿಗ್ಗೆ 9:30ರಿಂದ', 'ಸಾರ್ವಜನಿಕರಿಗಾಗಿ ಕಾರ್ಟೂನ್ ಮತ್ತು ಕ್ಯಾರಿಕೇಚರ್ ರಚನಾ ಉಚಿತ ಸೇಶನ್ ಆರಂಭ'] },
       { special: true, en: ['11:00 AM – 1:00 PM', 'Open interaction and dialogue session with renowned fine artists'], kn: ['ಬೆಳಿಗ್ಗೆ 11:00 – 1:00', 'ಪ್ರಸಿದ್ಧ ಲಲಿತಕಲಾವಿದರೊಂದಿಗೆ ವಿಶೇಷ ಸಂವಾದ ಮತ್ತು ಚರ್ಚಾಗೋಷ್ಠಿ'] },
       { en: ['2:00 – 4:00 PM', 'Rangoli competition and rangoli exhibition'], kn: ['ಮಧ್ಯಾಹ್ನ 2:00 – 4:00', 'ರಂಗೋಲಿ ಸ್ಪರ್ಧೆ ಮತ್ತು ರಂಗೋಲಿ ಪ್ರದರ್ಶನ'] },
-      { major: true, en: ['4:00 PM', 'Golden Book of World Records event: 1,400 children creating the longest artwork'], kn: ['ಸಂಜೆ 4:00', 'ಗೋಲ್ಡನ್ ಬುಕ್ ಆಫ್ ವರ್ಲ್ಡ್ ರೆಕಾರ್ಡ್ಸ್ ಸಾಧನೆ: 1,400 ಮಕ್ಕಳಿಂದ ಅತಿ ಉದ್ದದ ಕಲಾಕೃತಿ ರಚನೆ'] },
+      { major: true, en: ['4:00 PM', 'Golden Book of World Records event: 1,400 children creating the longest canvas artwork on the theme “Nature and Culture”'], kn: ['ಸಂಜೆ 4:00', 'ಗೋಲ್ಡನ್ ಬುಕ್ ಆಫ್ ವರ್ಲ್ಡ್ ರೆಕಾರ್ಡ್ಸ್ ಸಾಧನೆ: 1,400 ಮಕ್ಕಳಿಂದ “ಪ್ರಕೃತಿ ಮತ್ತು ಸಂಸ್ಕೃತಿ” ವಿಷಯದ ಮೇಲೆ ಅತಿ ಉದ್ದದ ಕ್ಯಾನ್ವಾಸ್ ಕಲಾಕೃತಿ ರಚನೆ'] },
       { major: true, en: ['5:00 PM', 'Grand inauguration ceremony of Kala Parba 2027'], kn: ['ಸಂಜೆ 5:00', '‘ಕಲಾಪರ್ಬ 2027’ರ ಭವ್ಯ ಉದ್ಘಾಟನಾ ಸಮಾರಂಭ'] },
       { en: ['5:30 PM', 'Inauguration of art stalls, sculpture displays and photo exhibitions'], kn: ['ಸಂಜೆ 5:30', 'ಕಲಾ ಮಳಿಗೆಗಳು, ಶಿಲ್ಪಕಲೆ ಹಾಗೂ ಛಾಯಾಗ್ರಹಣ ಪ್ರದರ್ಶನಗಳ ಉದ್ಘಾಟನೆ'] },
       { en: ['6:00 PM', 'Flute recital, live on the main stage'], kn: ['ಸಂಜೆ 6:00', 'ಮುಖ್ಯ ವೇದಿಕೆಯಲ್ಲಿ ಲೈವ್ ಕೊಳಲು ವಾದನ ಕಾರ್ಯಕ್ರಮ'] },
