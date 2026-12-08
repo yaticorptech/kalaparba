@@ -1,5 +1,5 @@
 // Wording for the free registration for the Golden Book of World Records
-// event (Day 1): for a student, a school or institution, or an art teacher.
+// event (Day 2): for a student, a school or institution, or an art teacher.
 // English and Kannada side by side.
 import { site } from './site'
 
@@ -70,8 +70,8 @@ export const recordForm = {
   // The window.
   title: { en: 'Record event registration', kn: 'ವಿಶ್ವ ದಾಖಲೆ ಕಾರ್ಯಕ್ರಮ ನೋಂದಣಿ' },
   about: {
-    en: 'Golden Book of World Records attempt: the longest canvas artwork on the theme “Nature and Culture”. Friday, 8 January 2027, 4:00 PM, Kadri Park, Mangaluru. Registration is free.',
-    kn: 'ಗೋಲ್ಡನ್ ಬುಕ್ ಆಫ್ ವರ್ಲ್ಡ್ ರೆಕಾರ್ಡ್ಸ್ ಪ್ರಯತ್ನ: “ಪ್ರಕೃತಿ ಮತ್ತು ಸಂಸ್ಕೃತಿ” ವಿಷಯದ ಮೇಲೆ ಅತಿ ಉದ್ದದ ಕ್ಯಾನ್ವಾಸ್ ಕಲಾಕೃತಿ. ಶುಕ್ರವಾರ, 8 ಜನವರಿ 2027, ಸಂಜೆ 4:00, ಕದ್ರಿ ಪಾರ್ಕ್, ಮಂಗಳೂರು. ನೋಂದಣಿ ಉಚಿತ.',
+    en: 'Golden Book of World Records attempt: the longest canvas artwork on the theme “Nature and Culture”. Saturday, 9 January 2027, 2:00 to 5:00 PM, Kadri Park, Mangaluru. Registration is free.',
+    kn: 'ಗೋಲ್ಡನ್ ಬುಕ್ ಆಫ್ ವರ್ಲ್ಡ್ ರೆಕಾರ್ಡ್ಸ್ ಪ್ರಯತ್ನ: “ಪ್ರಕೃತಿ ಮತ್ತು ಸಂಸ್ಕೃತಿ” ವಿಷಯದ ಮೇಲೆ ಅತಿ ಉದ್ದದ ಕ್ಯಾನ್ವಾಸ್ ಕಲಾಕೃತಿ. ಶನಿವಾರ, 9 ಜನವರಿ 2027, ಮಧ್ಯಾಹ್ನ 2:00ರಿಂದ ಸಂಜೆ 5:00, ಕದ್ರಿ ಪಾರ್ಕ್, ಮಂಗಳೂರು. ನೋಂದಣಿ ಉಚಿತ.',
   },
   who: { en: 'Who is registering?', kn: 'ಯಾರು ನೋಂದಾಯಿಸುತ್ತಿದ್ದೀರಿ?' },
   groups: {
@@ -154,8 +154,8 @@ export const recordForm = {
         kn: 'ಹಾಜರಾಗಬೇಕಾದ ಸಮಯ ಮತ್ತು ಇತರ ವಿವರಗಳನ್ನು ಸಂಘಟಕರು ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಗೆ ಕರೆ ಅಥವಾ ಸಂದೇಶದ ಮೂಲಕ ತಿಳಿಸುತ್ತಾರೆ.',
       },
       {
-        en: 'The event is on Friday, 8 January 2027 at 4:00 PM, at Kadri Park, Mangaluru.',
-        kn: 'ಕಾರ್ಯಕ್ರಮ ಶುಕ್ರವಾರ, 8 ಜನವರಿ 2027ರಂದು ಸಂಜೆ 4:00ಕ್ಕೆ ಮಂಗಳೂರಿನ ಕದ್ರಿ ಪಾರ್ಕ್‌ನಲ್ಲಿ ನಡೆಯಲಿದೆ.',
+        en: 'The event is on Saturday, 9 January 2027, from 2:00 to 5:00 PM, at Kadri Park, Mangaluru.',
+        kn: 'ಕಾರ್ಯಕ್ರಮ ಶನಿವಾರ, 9 ಜನವರಿ 2027ರಂದು ಮಧ್ಯಾಹ್ನ 2:00ರಿಂದ ಸಂಜೆ 5:00ರವರೆಗೆ ಮಂಗಳೂರಿನ ಕದ್ರಿ ಪಾರ್ಕ್‌ನಲ್ಲಿ ನಡೆಯಲಿದೆ.',
       },
     ],
     another: { en: 'Register another', kn: 'ಇನ್ನೊಂದು ನೋಂದಣಿ' },

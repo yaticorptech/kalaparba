@@ -105,7 +105,7 @@ export const highlights = {
   items: [
     {
       key: 'record',
-      en: { title: 'World-record art event', text: 'A Golden Book of World Records attempt on Day 1: 1,400 children create the longest canvas artwork, on the theme “Nature and Culture”.' },
+      en: { title: 'World-record art event', text: 'A Golden Book of World Records attempt on Day 2: 1,400 children create the longest canvas artwork, on the theme “Nature and Culture”.' },
       kn: { title: 'ವಿಶ್ವ ದಾಖಲೆ ಚಿತ್ರಕಲಾ ಕಾರ್ಯಕ್ರಮ', text: 'ಗೋಲ್ಡನ್ ಬುಕ್ ಆಫ್ ವರ್ಲ್ಡ್ ರೆಕಾರ್ಡ್ಸ್ ಪ್ರಯತ್ನ: 1,400 ಮಕ್ಕಳಿಂದ “ಪ್ರಕೃತಿ ಮತ್ತು ಸಂಸ್ಕೃತಿ” ವಿಷಯದ ಮೇಲೆ ಅತಿ ಉದ್ದದ ಕ್ಯಾನ್ವಾಸ್ ಕಲಾಕೃತಿ ರಚನೆ.' },
     },
     {
@@ -151,13 +151,13 @@ export const highlights = {
   ],
 }
 
-// The spotlight band for the Golden Book of World Records attempt (Day 1, 4:00 PM).
+// The spotlight band for the Golden Book of World Records attempt (Day 2, Saturday, 2:00 to 5:00 PM).
 export const record = {
   eyebrow: { en: 'Golden Book of World Records attempt', kn: 'ಗೋಲ್ಡನ್ ಬುಕ್ ಆಫ್ ವರ್ಲ್ಡ್ ರೆಕಾರ್ಡ್ಸ್ ಪ್ರಯತ್ನ' },
   title: { en: ['One canvas.', 'The longest.'], kn: ['ಒಂದೇ ಕ್ಯಾನ್ವಾಸ್.', 'ಅತಿ ಉದ್ದದ್ದು.'] },
   lead: {
-    en: 'On the opening day, 1,400 children paint together to create the longest canvas artwork on the theme “Nature and Culture”: a Golden Book of World Records attempt.',
-    kn: 'ಮೊದಲ ದಿನ 1,400 ಮಕ್ಕಳು ಒಟ್ಟಾಗಿ “ಪ್ರಕೃತಿ ಮತ್ತು ಸಂಸ್ಕೃತಿ” ವಿಷಯದ ಮೇಲೆ ಅತಿ ಉದ್ದದ ಕ್ಯಾನ್ವಾಸ್ ಕಲಾಕೃತಿಯನ್ನು ರಚಿಸಲಿದ್ದಾರೆ. ಇದು ಗೋಲ್ಡನ್ ಬುಕ್ ಆಫ್ ವರ್ಲ್ಡ್ ರೆಕಾರ್ಡ್ಸ್ ದಾಖಲೆಯ ಪ್ರಯತ್ನ.',
+    en: 'On Saturday, 9 January, 1,400 children paint together to create the longest canvas artwork on the theme “Nature and Culture”: a Golden Book of World Records attempt.',
+    kn: 'ಶನಿವಾರ, ಜನವರಿ 9ರಂದು 1,400 ಮಕ್ಕಳು ಒಟ್ಟಾಗಿ “ಪ್ರಕೃತಿ ಮತ್ತು ಸಂಸ್ಕೃತಿ” ವಿಷಯದ ಮೇಲೆ ಅತಿ ಉದ್ದದ ಕ್ಯಾನ್ವಾಸ್ ಕಲಾಕೃತಿಯನ್ನು ರಚಿಸಲಿದ್ದಾರೆ. ಇದು ಗೋಲ್ಡನ್ ಬುಕ್ ಆಫ್ ವರ್ಲ್ಡ್ ರೆಕಾರ್ಡ್ಸ್ ದಾಖಲೆಯ ಪ್ರಯತ್ನ.',
   },
   children: { en: 'children painting together', kn: 'ಮಕ್ಕಳು ಒಟ್ಟಾಗಿ ಚಿತ್ರ ಬಿಡಿಸುತ್ತಾರೆ' },
   longest: { en: 'Longest', kn: 'ಅತಿ ಉದ್ದದ' },
@@ -167,15 +167,16 @@ export const record = {
   // Under the illustrated canvas, so nobody takes the drawing for the children's finished work.
   canvasNote: { en: 'An illustration of the long canvas the children will paint.', kn: 'ಮಕ್ಕಳು ರಚಿಸಲಿರುವ ಉದ್ದದ ಕ್ಯಾನ್ವಾಸ್‌ನ ಕಾಲ್ಪನಿಕ ಚಿತ್ರ.' },
   when: {
-    value: { en: '4:00 PM', kn: 'ಸಂಜೆ 4:00' },
-    label: { en: 'Friday, 8 January · Day 1', kn: 'ಶುಕ್ರವಾರ, ಜನವರಿ 8 · ಮೊದಲ ದಿನ' },
+    // Short enough to stay on one line on a phone; the Kannada line below carries "afternoon".
+    value: { en: '2 – 5 PM', kn: '2 – 5' },
+    label: { en: 'Saturday, 9 January · Day 2', kn: 'ಮಧ್ಯಾಹ್ನ · ಶನಿವಾರ, ಜನವರಿ 9 · ಎರಡನೇ ದಿನ' },
   },
   dots: { en: 'Each dot is one child.', kn: 'ಪ್ರತಿ ಚುಕ್ಕೆಯೂ ಒಂದು ಮಗು.' },
   honour: {
     en: 'On Sunday evening, the young record-makers are honoured at the valedictory ceremony.',
     kn: 'ಭಾನುವಾರ ಸಂಜೆಯ ಸಮಾರೋಪ ಸಮಾರಂಭದಲ್ಲಿ ವಿಶ್ವ ದಾಖಲೆ ನಿರ್ಮಿಸಿದ ಮಕ್ಕಳಿಗೆ ಗೌರವ.',
   },
-  cta: { en: 'See the Day 1 programme', kn: 'ಮೊದಲ ದಿನದ ಕಾರ್ಯಕ್ರಮ ನೋಡಿ' },
+  cta: { en: 'See the Day 2 programme', kn: 'ಎರಡನೇ ದಿನದ ಕಾರ್ಯಕ್ರಮ ನೋಡಿ' },
   more: { en: 'See the attempt', kn: 'ವಿವರ ನೋಡಿ' },
 }
 

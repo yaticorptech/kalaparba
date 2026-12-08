@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Sparkles, Star } from 'lucide-react'
 import PaintEdge from '../components/PaintEdge'
 import Reveal from '../components/Reveal'
@@ -28,6 +28,16 @@ const MONTH = { en: 'Jan 2027', kn: 'ಜನವರಿ 2027' }
 export default function Programme() {
   const { t } = useLang()
   const [active, setActive] = useState(initialDay)
+
+  // A link elsewhere on the page can ask for one day's tab (the record band asks for Saturday).
+  useEffect(() => {
+    const show = (event) => {
+      const i = days.findIndex((d) => d.key === event.detail)
+      if (i !== -1) setActive(i)
+    }
+    window.addEventListener('programme:day', show)
+    return () => window.removeEventListener('programme:day', show)
+  }, [])
   const day = days[active]
   const look = LOOK[day.key]
 

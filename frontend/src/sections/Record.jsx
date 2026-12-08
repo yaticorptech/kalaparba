@@ -39,6 +39,7 @@ function DotField({ cols, rows, progress, className }) {
   )
 }
 
+// The event is on the Saturday; its link opens the programme on that day.
 // The three ways to register for the event, each with its own look.
 const WAYS = [
   { kind: 'student', icon: GraduationCap, tint: 'bg-sun text-ink', shadow: 'var(--color-sun)' },
@@ -178,7 +179,7 @@ export default function Record() {
               <div className="pane flex h-full flex-col justify-center rounded-3xl bg-ink p-5 text-white sm:p-7" style={{ '--pane-shadow': 'var(--color-flame)' }}>
                 <p className="flex items-center gap-3 font-display text-5xl font-extrabold tracking-tight sm:text-6xl">
                   <Clock aria-hidden="true" className="size-9 shrink-0 text-sun sm:size-11" />
-                  {t(record.when.value)}
+                  <span className="whitespace-nowrap">{t(record.when.value)}</span>
                 </p>
                 <p className="mt-1 text-lg font-semibold text-white/85">{t(record.when.label)}</p>
               </div>
@@ -197,6 +198,7 @@ export default function Record() {
           </p>
           <a
             href="#programme"
+            onClick={() => window.dispatchEvent(new CustomEvent('programme:day', { detail: 'sat' }))}
             className="pane pane-lift group inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3.5 font-bold text-white"
             style={{ '--pane-shadow': 'var(--color-sun)' }}
           >

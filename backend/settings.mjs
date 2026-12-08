@@ -10,7 +10,7 @@ export const settings = {
   // Last moment to apply, local time in Mangaluru (IST).
   applyDeadline: '2026-12-28T23:59:59+05:30',
 
-  // The Golden Book of World Records event on Day 1. Registration is free:
+  // The Golden Book of World Records event on Day 2. Registration is free:
   // students, schools and institutions, and art teachers put their names down.
   recordDeadline: '2026-12-28T23:59:59+05:30', // last moment to register
   recordPlaces: 1400, // how many children the event is planned for

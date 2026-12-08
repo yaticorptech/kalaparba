@@ -39,14 +39,18 @@ const SERVER_CODES = { phone: 'phone', email: 'email', students: 'students', cla
 function Receives({ kind, className = '' }) {
   const { t } = useLang()
   return (
-    <div className={`flex gap-3 rounded-2xl border-2 border-ink bg-sun/25 p-4 ${className}`}>
-      <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-ink text-sun">
+    <div className={`rounded-2xl border-2 border-ink bg-sun/25 p-4 sm:flex sm:gap-3 ${className}`}>
+      {/* On a phone the medal sits in the label line, so the wording gets the full width. */}
+      <span aria-hidden="true" className="hidden size-10 shrink-0 place-items-center rounded-full bg-ink text-sun sm:grid">
         <Award className="size-5" />
       </span>
-      <div>
-        <p className="text-xs font-bold uppercase tracking-[0.12em] text-ink/65">{t(copy.receive)}</p>
-        <p className="mt-0.5 font-bold leading-snug">{t(copy.kinds[kind].award)}</p>
-        <p className="mt-1 text-sm text-ink/75">{t(copy.kinds[kind].awardNote)}</p>
+      <div className="min-w-0">
+        <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-ink/65">
+          <Award aria-hidden="true" className="size-4 shrink-0 sm:hidden" />
+          {t(copy.receive)}
+        </p>
+        <p className="mt-1 font-bold leading-snug [overflow-wrap:anywhere] sm:mt-0.5">{t(copy.kinds[kind].award)}</p>
+        <p className="mt-1 text-sm text-ink/75 [overflow-wrap:anywhere]">{t(copy.kinds[kind].awardNote)}</p>
       </div>
     </div>
   )
@@ -67,7 +71,7 @@ function Registered({ receipt, onAnother, onClose }) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-5">
-        <Stamp text="GOLDEN BOOK OF WORLD RECORDS ✦ KALA PARBA 2027 ✦ " disc="#1fbf75" ink="#0e0b26" centre="bg-white text-ink text-xs" className="w-28 shrink-0 sm:w-32">
+        <Stamp text="GOLDEN BOOK OF WORLD RECORDS ✦ KALA PARBA 2027 ✦ " disc="#1fbf75" ink="#0e0b26" centre="bg-white text-ink text-[0.65rem]" className="w-32 shrink-0">
           {t(copy.done.stamp)}
         </Stamp>
         <div>
