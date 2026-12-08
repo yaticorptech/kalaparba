@@ -29,7 +29,8 @@ export function categoryOf(dob) {
 /** How many artworks a category sends: three recent works for seniors, one painting on the topic for juniors. */
 export const worksFor = (category) => (category === 'junior' ? 1 : 3)
 
-export function checkAbout(values) {
+/** `chosen` is the competition the form was opened for, if any: the date of birth must then belong to it. */
+export function checkAbout(values, chosen) {
   const errors = {}
   if (values.name.trim().length < 2) errors.name = 'required'
 
@@ -41,10 +42,11 @@ export function checkAbout(values) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(values.email.trim())) errors.email = 'email'
   if (!/^\d{4}-\d{2}-\d{2}$/.test(values.dob) || values.dob < '1900-01-01') errors.dob = 'dob'
   else if (values.dob > bornBy(JUNIOR_MIN_AGE)) errors.dob = 'underAge'
+  else if (chosen && categoryOf(values.dob) !== chosen) errors.dob = chosen === 'senior' ? 'seniorAge' : 'juniorAge'
   if (values.city.trim().length < 2) errors.city = 'required'
   if (values.state.trim().length < 2) errors.state = 'choose'
   // The medium rule is the senior category's.
-  if (!values.medium && categoryOf(values.dob) !== 'junior') errors.medium = 'choose'
+  if (!values.medium && (chosen ?? categoryOf(values.dob)) !== 'junior') errors.medium = 'choose'
   return errors
 }
 
@@ -133,13 +135,16 @@ function DobField({ label, value, onChange, error }) {
 const CATEGORY_LOOK = { senior: 'bg-ink text-white', junior: 'bg-flame text-white' }
 const sends = (key) => applyCopy.categories[key].facts.find((fact) => fact.key === (key === 'junior' ? 'painting' : 'entries'))
 
-/** Both competitions side by side; the one the date of birth leads to lights up. */
-function CategoryTiles({ category, fees }) {
+/**
+ * Both competitions side by side; the one the date of birth leads to lights up.
+ * With `only`, just that competition shows: the form was opened from its own button.
+ */
+function CategoryTiles({ category, fees, only }) {
   const { t } = useLang()
   return (
     <div>
-      <ul className="grid grid-cols-2 gap-2.5 pr-1 sm:gap-3">
-        {['senior', 'junior'].map((key) => {
+      <ul className={`grid gap-2.5 pr-1 sm:gap-3 ${only ? '' : 'grid-cols-2'}`}>
+        {(only ? [only] : ['senior', 'junior']).map((key) => {
           const copy = applyCopy.categories[key]
           const on = category === key
           return (
@@ -176,11 +181,14 @@ function CategoryTiles({ category, fees }) {
   )
 }
 
-export function AboutStep({ values, set, errors, fees }) {
+export function AboutStep({ values, set, errors, fees, chosen, onSwitch }) {
   const { t } = useLang()
   const f = form.fields
   const g = form.groups
-  const category = categoryOf(values.dob)
+  // What the date of birth says, and the competition the form is for (the chosen one, if a button chose it).
+  const byAge = categoryOf(values.dob)
+  const category = chosen ?? byAge
+  const mismatch = chosen && byAge && byAge !== chosen ? byAge : null
   const text = (key, extra = {}) => (control) => (
     <input {...control} {...extra} value={values[key]} onChange={(e) => set(key, e.target.value)} className={INPUT} />
   )
@@ -189,9 +197,19 @@ export function AboutStep({ values, set, errors, fees }) {
     <div className="space-y-6">
       <StepHeading title={t(form.about.heading)} intro={t(form.about.intro)} />
 
-      <Group icon={Cake} tint="bg-sun text-ink" title={t(g.category.title)} hint={t(g.category.hint)}>
+      <Group icon={Cake} tint="bg-sun text-ink" title={t(g.category.title)} hint={t(chosen ? g.category.chosenHint[chosen] : g.category.hint)}>
+        {chosen && <CategoryTiles category={chosen} fees={fees} only={chosen} />}
         <DobField label={t(f.dob.label)} value={values.dob} onChange={(dob) => set('dob', dob)} error={errors.dob} />
-        <CategoryTiles category={category} fees={fees} />
+        {!chosen && <CategoryTiles category={category} fees={fees} />}
+        {/* The date of birth belongs to the other competition: offer to move the form there. */}
+        {mismatch && (
+          <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-[2.5px] border-ink bg-sun/30 px-4 py-3">
+            <p className="font-semibold">{t(g.category.other[mismatch])}</p>
+            <button type="button" onClick={() => onSwitch(mismatch)} className="rounded-full border-[2.5px] border-ink bg-ink px-4 py-2 text-sm font-bold text-white hover:bg-night">
+              {t(g.category.switchTo[mismatch])}
+            </button>
+          </div>
+        )}
       </Group>
 
       <Group icon={UserRound} tint="bg-azure text-white" title={t(g.contact.title)} hint={t(g.contact.hint)}>

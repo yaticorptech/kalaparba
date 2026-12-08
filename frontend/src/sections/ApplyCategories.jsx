@@ -130,7 +130,7 @@ function Panel({ id }) {
           </ol>
         </div>
 
-        {/* Apply from here: the same form serves both competitions. Pinned to the bottom so the two buttons line up. */}
+        {/* Apply from here: the form opens set to this competition. Pinned to the bottom so the two buttons line up. */}
         <div className="mt-auto border-t-2 border-ink/10 pt-6">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold">
             <CalendarClock aria-hidden="true" className="size-4 shrink-0" />
@@ -139,7 +139,7 @@ function Panel({ id }) {
           </p>
           {open ? (
             <div className="mt-4 pb-1.5 pr-1.5">
-              <ApplyButton variant="ink" shadow={look.button} label={form.register} className="w-full" />
+              <ApplyButton variant="ink" shadow={look.button} label={form.register} category={id} className="w-full" />
             </div>
           ) : (
             <p className="mt-4 inline-block rounded-full bg-ink/10 px-4 py-1.5 font-bold">{t(apply.closed)}</p>

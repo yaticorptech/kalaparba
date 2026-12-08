@@ -6,11 +6,12 @@ const ApplyDialog = lazy(() => import('./ApplyDialog'))
 
 const ApplyContext = createContext({ ready: false, online: false, hasServer: false, recordOpen: false, openForm() {}, openStatus() {}, openRecord() {} })
 
-// A link can open a window directly: /?apply=form, /?apply=status, or /?apply=record for the
+// A link can open a window directly: /?apply=form (or form:senior, form:junior to open it for
+// one competition), /?apply=status, or /?apply=record for the
 // record event registration (/?apply=record:institution or record:teacher to start on that tab).
 const linkedView = () => {
   const wanted = new URLSearchParams(window.location.search).get('apply') ?? ''
-  return wanted === 'form' || wanted === 'status' || /^record(:(student|institution|teacher))?$/.test(wanted) ? wanted : null
+  return wanted === 'status' || /^form(:(senior|junior))?$/.test(wanted) || /^record(:(student|institution|teacher))?$/.test(wanted) ? wanted : null
 }
 
 /**
@@ -19,7 +20,7 @@ const linkedView = () => {
  */
 export function ApplyProvider({ children }) {
   const [config, setConfig] = useState(null) // null: still asking. false: no server answered.
-  const [view, setView] = useState(linkedView) // 'form' | 'status' | 'record' | 'record:<who>' | null
+  const [view, setView] = useState(linkedView) // 'form' | 'form:<category>' | 'status' | 'record' | 'record:<who>' | null
 
   useEffect(() => {
     let cancelled = false
@@ -42,7 +43,9 @@ export function ApplyProvider({ children }) {
       hasServer: config === null || Boolean(config),
       // Registering for the record event is free, so it is open whenever the server says so, payments or not.
       recordOpen: config === null || Boolean(config?.record?.open),
-      openForm: () => setView('form'),
+      // With 'senior' or 'junior' the form opens for that competition; without, the date of birth decides.
+      // (Buttons also call this with their click event, which is ignored.)
+      openForm: (category) => setView(category === 'senior' || category === 'junior' ? `form:${category}` : 'form'),
       openStatus: () => setView('status'),
       openRecord: (who) => setView(who ? `record:${who}` : 'record'),
     }),

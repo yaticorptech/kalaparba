@@ -59,6 +59,20 @@ export const form = {
         kn: 'ನಿಮ್ಮ ಜನ್ಮ ದಿನಾಂಕದ ಆಧಾರದಲ್ಲಿ ಹಿರಿಯರ ಅಥವಾ ಕಿರಿಯರ ಸ್ಪರ್ಧೆ ಮತ್ತು ಶುಲ್ಕ ನಿರ್ಧಾರವಾಗುತ್ತದೆ.',
       },
       yours: { en: 'Yours', kn: 'ನಿಮ್ಮದು' },
+      // When the form was opened from one competition's own button.
+      chosenHint: {
+        senior: { en: 'You are registering for the senior competition. Enter your date of birth to confirm your age.', kn: 'ನೀವು ಹಿರಿಯರ ಸ್ಪರ್ಧೆಗೆ ನೋಂದಾಯಿಸುತ್ತಿದ್ದೀರಿ. ವಯಸ್ಸನ್ನು ಖಚಿತಪಡಿಸಲು ನಿಮ್ಮ ಜನ್ಮ ದಿನಾಂಕ ನಮೂದಿಸಿ.' },
+        junior: { en: 'You are registering for the junior competition. Enter your date of birth to confirm your age.', kn: 'ನೀವು ಕಿರಿಯರ ಸ್ಪರ್ಧೆಗೆ ನೋಂದಾಯಿಸುತ್ತಿದ್ದೀರಿ. ವಯಸ್ಸನ್ನು ಖಚಿತಪಡಿಸಲು ನಿಮ್ಮ ಜನ್ಮ ದಿನಾಂಕ ನಮೂದಿಸಿ.' },
+      },
+      // The date of birth belongs to the other competition.
+      other: {
+        senior: { en: 'Your date of birth puts you in the senior category (ages 18 and above).', kn: 'ನಿಮ್ಮ ಜನ್ಮ ದಿನಾಂಕದ ಪ್ರಕಾರ ನೀವು ಹಿರಿಯರ ವಿಭಾಗಕ್ಕೆ (18 ವರ್ಷ ಮತ್ತು ಮೇಲ್ಪಟ್ಟವರು) ಸೇರುತ್ತೀರಿ.' },
+        junior: { en: 'Your date of birth puts you in the junior category (ages 10 to 17).', kn: 'ನಿಮ್ಮ ಜನ್ಮ ದಿನಾಂಕದ ಪ್ರಕಾರ ನೀವು ಕಿರಿಯರ ವಿಭಾಗಕ್ಕೆ (10ರಿಂದ 17 ವರ್ಷ) ಸೇರುತ್ತೀರಿ.' },
+      },
+      switchTo: {
+        senior: { en: 'Switch to the senior category', kn: 'ಹಿರಿಯರ ವಿಭಾಗಕ್ಕೆ ಬದಲಿಸಿ' },
+        junior: { en: 'Switch to the junior category', kn: 'ಕಿರಿಯರ ವಿಭಾಗಕ್ಕೆ ಬದಲಿಸಿ' },
+      },
     },
     contact: {
       title: { en: 'Name and contact', kn: 'ಹೆಸರು ಮತ್ತು ಸಂಪರ್ಕ' },
@@ -163,6 +177,8 @@ export const form = {
     email: { en: 'Enter a valid email address.', kn: 'ಸರಿಯಾದ ಇಮೇಲ್ ವಿಳಾಸ ನಮೂದಿಸಿ.' },
     dob: { en: 'Enter your date of birth.', kn: 'ನಿಮ್ಮ ಜನ್ಮ ದಿನಾಂಕ ನಮೂದಿಸಿ.' },
     underAge: { en: 'You must be at least 10 years old to apply.', kn: 'ಅರ್ಜಿ ಸಲ್ಲಿಸಲು ಕನಿಷ್ಠ 10 ವರ್ಷ ತುಂಬಿರಬೇಕು.' },
+    seniorAge: { en: 'The senior category is for ages 18 and above. Switch to the junior category below.', kn: 'ಹಿರಿಯರ ವಿಭಾಗ 18 ವರ್ಷ ಮತ್ತು ಮೇಲ್ಪಟ್ಟವರಿಗೆ. ಕೆಳಗೆ ಕಿರಿಯರ ವಿಭಾಗಕ್ಕೆ ಬದಲಿಸಿ.' },
+    juniorAge: { en: 'The junior category is for ages 10 to 17. Switch to the senior category below.', kn: 'ಕಿರಿಯರ ವಿಭಾಗ 10ರಿಂದ 17 ವರ್ಷದವರಿಗೆ. ಕೆಳಗೆ ಹಿರಿಯರ ವಿಭಾಗಕ್ಕೆ ಬದಲಿಸಿ.' },
     photo: { en: 'Add a photograph of this artwork.', kn: 'ಈ ಕಲಾಕೃತಿಯ ಛಾಯಾಚಿತ್ರ ಸೇರಿಸಿ.' },
     notImage: { en: 'This file is not a JPG, PNG or WebP picture.', kn: 'ಈ ಕಡತ JPG, PNG ಅಥವಾ WebP ಚಿತ್ರವಲ್ಲ.' },
     tooLarge: { en: 'This picture is larger than 10 MB.', kn: 'ಈ ಚಿತ್ರ 10 MB ಗಿಂತ ದೊಡ್ಡದಾಗಿದೆ.' },

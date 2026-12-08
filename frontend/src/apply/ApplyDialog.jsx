@@ -13,6 +13,7 @@ import { form } from '../data/apply-form'
 import { assets, site } from '../data/site'
 import { ApiError, api, submitApplication } from '../lib/api'
 import { useLang } from '../lib/lang'
+import { useApply } from './ApplyProvider'
 import { AboutStep, EMPTY_ABOUT, ReviewStep, WorksStep, categoryOf, checkAbout, checkWorks, emptyWork, worksFor } from './FormSteps'
 import PayPanel from './PayPanel'
 import { prepareImage } from './image'
@@ -292,15 +293,17 @@ function Done({ application, onClose }) {
   )
 }
 
-function useFormFlow({ fees, onClose, registerGuard }) {
+function useFormFlow({ fees, chosen, onClose, registerGuard }) {
   const { lang, t } = useLang()
   const draft = useRef(store.read(sessionStorage, DRAFT_KEY)).current
   // Only the answers the form still asks for are taken from a saved draft.
   const [about, setAbout] = useState(() => Object.fromEntries(Object.keys(EMPTY_ABOUT).map((key) => [key, draft?.about?.[key] ?? EMPTY_ABOUT[key]])))
   const [works, setWorks] = useState(() => [0, 1, 2].map((i) => ({ ...emptyWork(), ...draft?.works?.[i] })))
   const [agree, setAgree] = useState(false)
-  // The date of birth decides the category, and the category decides the fee.
-  const category = categoryOf(about.dob) ?? 'senior'
+  // The button that opened the form may have chosen the competition; otherwise the date of birth
+  // decides it. The category decides the fee.
+  const { openForm } = useApply()
+  const category = chosen ?? categoryOf(about.dob) ?? 'senior'
   const fee = fees[category]
   const [step, setStep] = useState(0)
   const [errors, setErrors] = useState({})
@@ -383,7 +386,7 @@ function useFormFlow({ fees, onClose, registerGuard }) {
     settle.current = 'error'
   }
   const advance = () => {
-    const found = step === 0 ? checkAbout(about) : checkWorks(works, errors, category)
+    const found = step === 0 ? checkAbout(about, chosen) : checkWorks(works, errors, category)
     if (Object.keys(found).length) return showErrors(found)
     setErrors({})
     goTo(step + 1)
@@ -470,7 +473,7 @@ function useFormFlow({ fees, onClose, registerGuard }) {
   const showProblem = problem && (problem !== t(form.fixErrors) || Object.values(errors).some(Boolean))
   return {
     step,
-    category: categoryOf(about.dob), // null until the date of birth settles it
+    category: chosen ?? categoryOf(about.dob), // null until the date of birth settles it, unless a button chose it
     bodyRef: body,
     content: (
       <form
@@ -483,7 +486,19 @@ function useFormFlow({ fees, onClose, registerGuard }) {
         className="space-y-6"
       >
         {showProblem && <Notice>{problem}</Notice>}
-        {step === 0 && <AboutStep values={about} set={set} errors={errors} fees={fees} />}
+        {step === 0 && (
+          <AboutStep
+            values={about}
+            set={set}
+            errors={errors}
+            fees={fees}
+            chosen={chosen}
+            onSwitch={(next) => {
+              setErrors((prev) => ({ ...prev, dob: undefined }))
+              openForm(next)
+            }}
+          />
+        )}
         {step === 1 && <WorksStep works={works} setWork={setWork} pickPhoto={pickPhoto} errors={errors} category={category} />}
         {step === 2 && (
           <ReviewStep
@@ -623,11 +638,11 @@ function StatusFlow() {
 }
 
 /** The form runs as a hook so the frame around it can show its step markers and buttons. */
-function FormWindow({ fees, onClose }) {
+function FormWindow({ fees, chosen, onClose }) {
   const { t } = useLang()
   const guard = useRef(() => true)
   const requestClose = () => guard.current() && onClose()
-  const view = useFormFlow({ fees, onClose: requestClose, registerGuard: (check) => (guard.current = check) })
+  const view = useFormFlow({ fees, chosen, onClose: requestClose, registerGuard: (check) => (guard.current = check) })
   return (
     <Shell
       title={t(form.title)}
@@ -659,7 +674,8 @@ export default function ApplyDialog({ view, config, onClose }) {
       </Shell>
     )
   }
-  if (view === 'form' && config?.open) return <FormWindow fees={{ senior: config.fee, junior: config.juniorFee ?? config.fee }} onClose={onClose} />
+  // 'form' lets the date of birth pick the competition; 'form:senior' and 'form:junior' open it for that one.
+  if (view.startsWith('form') && config?.open) return <FormWindow fees={{ senior: config.fee, junior: config.juniorFee ?? config.fee }} chosen={view.split(':')[1]} onClose={onClose} />
   return (
     <Shell title={t(view === 'status' ? form.status.title : form.title)} onRequestClose={onClose}>
       {config === null ? <Loading /> : view === 'status' && config ? <StatusFlow /> : <Unavailable />}

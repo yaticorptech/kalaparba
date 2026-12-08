@@ -23,8 +23,9 @@ const SHADOWS = { accent: 'var(--color-canvas)', ink: '#ffffff' }
  * `label` replaces the full-size wording: a bilingual { en, kn } pair.
  * `to` turns it into a plain link down the page (for example "#competitions"),
  * for a button that should lead to the two competitions and not start anything itself.
+ * `category` ('senior' or 'junior') opens the form already set to that competition.
  */
-export default function ApplyButton({ variant = 'accent', shadow, label = form.participate, to, onClick, className = '' }) {
+export default function ApplyButton({ variant = 'accent', shadow, label = form.participate, to, category, onClick, className = '' }) {
   const { t } = useLang()
   const { ready, online, openForm } = useApply()
   const props = {
@@ -44,7 +45,7 @@ export default function ApplyButton({ variant = 'accent', shadow, label = form.p
   if (variant === 'compact' && !ready) return null
   if (online) {
     return (
-      <button type="button" onClick={openForm} {...props}>
+      <button type="button" onClick={() => openForm(category)} {...props}>
         <Brush aria-hidden="true" className="size-4" />
         {t(variant === 'compact' ? form.applyShort : label)}
       </button>

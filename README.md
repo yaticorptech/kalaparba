@@ -49,7 +49,12 @@ they left unpaid, and later to see the jury's decision.
 - **Rules the server enforces**: 10 or older (the date of birth sets the category and the fee:
   junior for 10 to 17, senior for 18 and above), JPG/PNG/WebP photographs of up to 10 MB
   each (three and a medium for seniors, one painting in any medium for juniors), an Indian mobile number, one paid application per mobile number. Photographs are shrunk in the browser before upload.
-- Links that open the windows directly: `/?apply=form` and `/?apply=status`.
+- **Which competition the form opens for**: each competition's own **Register now** button opens
+  the form already set to that competition (senior or junior), showing its fee from the start. The
+  date of birth is still asked, to confirm the age: if it belongs to the other competition the form
+  says so and offers a button to switch. **Apply now** in the header opens the form without a
+  choice, and the date of birth decides.
+- Links that open the windows directly: `/?apply=form` (or `/?apply=form:senior`, `/?apply=form:junior`) and `/?apply=status`.
 - No email or SMS is sent. The reference is shown on screen and the artist is told to keep it.
 
 ### Registering for the record event
