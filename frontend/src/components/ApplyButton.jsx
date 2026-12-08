@@ -19,8 +19,9 @@ const SHADOWS = { accent: 'var(--color-canvas)', ink: '#ffffff' }
  * application server is not there (or cannot take payments), it falls back to
  * the Google Form in `site.registrationUrl`, or to dialling the organisers.
  * `shadow` replaces the colour of the offset shadow (for a button on a white panel).
+ * `label` replaces the full-size wording: a bilingual { en, kn } pair.
  */
-export default function ApplyButton({ variant = 'accent', shadow, className = '' }) {
+export default function ApplyButton({ variant = 'accent', shadow, label = form.participate, className = '' }) {
   const { t } = useLang()
   const { online, openForm } = useApply()
   const props = {
@@ -32,7 +33,7 @@ export default function ApplyButton({ variant = 'accent', shadow, className = ''
     return (
       <button type="button" onClick={openForm} {...props}>
         <Brush aria-hidden="true" className="size-4" />
-        {t(variant === 'compact' ? form.applyShort : form.participate)}
+        {t(variant === 'compact' ? form.applyShort : label)}
       </button>
     )
   }
@@ -47,7 +48,7 @@ export default function ApplyButton({ variant = 'accent', shadow, className = ''
   return (
     <a href={`tel:+91${site.phone}`} {...props}>
       <Phone aria-hidden="true" className="size-4" />
-      {t(variant === 'compact' ? common.callToApply : form.participate)}
+      {t(variant === 'compact' ? common.callToApply : label)}
     </a>
   )
 }

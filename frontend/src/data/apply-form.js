@@ -19,6 +19,8 @@ export const form = {
   title: { en: 'Artist application', kn: 'ಕಲಾವಿದರ ಅರ್ಜಿ' },
   // The main button, wherever it is full size. The small header pill uses applyShort.
   participate: { en: 'Participate in competition', kn: 'ಸ್ಪರ್ಧೆಯಲ್ಲಿ ಭಾಗವಹಿಸಿ' },
+  // The button inside each of the two competition panels.
+  register: { en: 'Register now', kn: 'ಈಗಲೇ ನೋಂದಾಯಿಸಿ' },
   applyShort: { en: 'Apply now', kn: 'ಅರ್ಜಿ ಸಲ್ಲಿಸಿ' },
   sectionNote: {
     en: (fee, juniorFee) => `Fill in the form, add your artwork photographs and pay the fee (${fee} senior, ${juniorFee} junior), all on this page.`,

@@ -4,6 +4,7 @@ import Reveal from '../components/Reveal'
 import { BrushPot, Splat } from '../components/ArtKit'
 import { site } from '../data/site'
 import { apply } from '../data/content'
+import { form } from '../data/apply-form'
 import { useLang } from '../lib/lang'
 
 const KEYS = ['senior', 'junior']
@@ -138,7 +139,7 @@ function Panel({ id }) {
           </p>
           {open ? (
             <div className="mt-4 pb-1.5 pr-1.5">
-              <ApplyButton variant="ink" shadow={look.button} className="w-full" />
+              <ApplyButton variant="ink" shadow={look.button} label={form.register} className="w-full" />
             </div>
           ) : (
             <p className="mt-4 inline-block rounded-full bg-ink/10 px-4 py-1.5 font-bold">{t(apply.closed)}</p>
