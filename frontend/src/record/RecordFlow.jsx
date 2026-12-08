@@ -2,7 +2,7 @@
 // that changes with who is filling it in (a student, a school or institution,
 // or an art teacher), then a screen with the registration number.
 import { useRef, useState } from 'react'
-import { Award, Building2, Check, Copy, GraduationCap, Palette, Phone } from 'lucide-react'
+import { Award, Building2, Check, Copy, GraduationCap, Paintbrush, Palette, Phone } from 'lucide-react'
 import Stamp from '../components/Stamp'
 import { Choice, ErrorText, Field, Group, INPUT, Notice, PRIMARY, SECONDARY, tenDigits } from '../apply/ui'
 import { policies } from '../data/policies'
@@ -206,6 +206,15 @@ export default function RecordFlow({ kind: startKind, onClose }) {
       />
 
       <Receives kind={kind} />
+
+      {/* What to bring on the day. */}
+      <p className="flex items-start gap-2.5 rounded-2xl border-2 border-ink bg-white px-4 py-3">
+        <Paintbrush aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+        <span>
+          <span className="block text-xs font-bold uppercase tracking-[0.12em] text-ink/65">{t(copy.bringLabel)}</span>
+          <span className="block font-medium">{t(copy.bring)}</span>
+        </span>
+      </p>
 
       {kind === 'student' && (
         <Group icon={ICONS.student} tint="bg-sun text-ink" title={t(copy.groups.student)}>

@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, Award, Building2, Clock, GraduationCap, Palette, Trophy } from 'lucide-react'
+import { ArrowDown, ArrowRight, Award, Building2, Clock, GraduationCap, Paintbrush, Palette, Trophy } from 'lucide-react'
 import LongCanvas from '../components/LongCanvas'
 import Reveal from '../components/Reveal'
 import { Eyebrow } from '../components/SectionHeading'
@@ -99,6 +99,17 @@ function Register() {
       ) : (
         <p className="mt-6 rounded-2xl border-2 border-white/40 px-4 py-3 text-lg font-semibold">{t(hasServer ? recordForm.closedNote : recordForm.callNote)}</p>
       )}
+
+      {/* What to bring on the day. */}
+      <p className="mt-6 flex items-start gap-3 rounded-2xl border-2 border-white/30 bg-white/10 px-4 py-3.5">
+        <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-sun text-ink">
+          <Paintbrush className="size-5" />
+        </span>
+        <span>
+          <span className="block text-xs font-bold uppercase tracking-[0.12em] text-sun">{t(recordForm.bringLabel)}</span>
+          <span className="mt-0.5 block text-lg font-medium text-white/95">{t(recordForm.bring)}</span>
+        </span>
+      </p>
     </div>
   )
 }

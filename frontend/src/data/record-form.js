@@ -22,6 +22,12 @@ export const recordForm = {
   },
 
   receive: { en: 'You receive', kn: 'ನೀಡಲಾಗುವ ಗೌರವ' },
+  // What to bring on the day: shown under the cards, in the form and after registering.
+  bringLabel: { en: 'What to bring', kn: 'ಏನು ತರಬೇಕು' },
+  bring: {
+    en: 'Students should bring their own colours and brushes if they have them. Those who do not have them will be given colours and brushes at the venue.',
+    kn: 'ವಿದ್ಯಾರ್ಥಿಗಳು ತಮ್ಮಲ್ಲಿ ಬಣ್ಣ ಮತ್ತು ಕುಂಚ (ಬ್ರಷ್) ಇದ್ದರೆ ತರಬೇಕು. ಇಲ್ಲದವರಿಗೆ ಸ್ಥಳದಲ್ಲೇ ಬಣ್ಣ ಮತ್ತು ಕುಂಚ ಒದಗಿಸಲಾಗುವುದು.',
+  },
 
   // The three ways in. `blurb` shows on the card; `award` is the certificate or honour each one
   // receives, and `awardNote` explains it (both from the organisers' own table).
@@ -156,6 +162,10 @@ export const recordForm = {
       {
         en: 'The event is on Saturday, 9 January 2027, from 2:00 to 5:00 PM, at Kadri Park, Mangaluru.',
         kn: 'ಕಾರ್ಯಕ್ರಮ ಶನಿವಾರ, 9 ಜನವರಿ 2027ರಂದು ಮಧ್ಯಾಹ್ನ 2:00ರಿಂದ ಸಂಜೆ 5:00ರವರೆಗೆ ಮಂಗಳೂರಿನ ಕದ್ರಿ ಪಾರ್ಕ್‌ನಲ್ಲಿ ನಡೆಯಲಿದೆ.',
+      },
+      {
+        en: 'Bring your own colours and brushes if you have them. If you do not, they will be given to you at the venue.',
+        kn: 'ನಿಮ್ಮಲ್ಲಿ ಬಣ್ಣ ಮತ್ತು ಕುಂಚ (ಬ್ರಷ್) ಇದ್ದರೆ ತನ್ನಿ. ಇಲ್ಲದಿದ್ದರೆ ಸ್ಥಳದಲ್ಲೇ ಒದಗಿಸಲಾಗುವುದು.',
       },
     ],
     another: { en: 'Register another', kn: 'ಇನ್ನೊಂದು ನೋಂದಣಿ' },
