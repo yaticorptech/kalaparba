@@ -120,24 +120,19 @@ export const highlights = {
       kn: { title: 'ಮಕ್ಕಳ ಬೃಹತ್ ಚಿತ್ರಕಲಾ ಸ್ಪರ್ಧೆ', text: 'ಶನಿವಾರ ಮಧ್ಯಾಹ್ನ 3,000ಕ್ಕೂ ಹೆಚ್ಚು ಮಕ್ಕಳಿಗೆ ಅವಕಾಶ.' },
     },
     {
-      key: 'photography',
-      en: { title: 'National photography competition', text: 'Open to photographers nationwide, with free entry.' },
-      kn: { title: 'ರಾಷ್ಟ್ರಮಟ್ಟದ ಛಾಯಾಗ್ರಹಣ ಸ್ಪರ್ಧೆ', text: 'ದೇಶದ ಎಲ್ಲ ಛಾಯಾಗ್ರಾಹಕರಿಗೆ ಮುಕ್ತ; ಪ್ರವೇಶ ಉಚಿತ.' },
-    },
-    {
       key: 'cartoon',
       en: { title: 'Cartoon and caricature, open to all', text: 'From Friday 9:30 AM to Sunday 3:00 PM, anyone can sit down and draw live cartoons and caricatures.' },
       kn: { title: 'ಕಾರ್ಟೂನ್ ಮತ್ತು ಕ್ಯಾರಿಕೇಚರ್', text: 'ಶುಕ್ರವಾರ ಬೆಳಿಗ್ಗೆ 9:30ರಿಂದ ಭಾನುವಾರ ಮಧ್ಯಾಹ್ನ 3:00ರವರೆಗೆ ಸಾರ್ವಜನಿಕರಿಗೆ ಕಾರ್ಟೂನ್ ಬಿಡಿಸಲು ಮುಕ್ತ ಅವಕಾಶ.' },
     },
     {
-      key: 'installation',
-      en: { title: 'Installation art', text: 'A grand installation and open-air exhibition on display throughout the festival.' },
-      kn: { title: 'ಇನ್‌ಸ್ಟಾಲೇಶನ್ ಕಲೆ', text: 'ಮೇಳದುದ್ದಕ್ಕೂ ವಿಶೇಷ ಇನ್‌ಸ್ಟಾಲೇಶನ್ ಕಲಾ ಪ್ರದರ್ಶನ ಮತ್ತು ಬಯಲು ಪ್ರದರ್ಶನ.' },
-    },
-    {
       key: 'rangoli',
       en: { title: 'Rangoli competition', text: 'Rangoli competition and exhibition on Friday, 2:00 to 4:00 PM.' },
       kn: { title: 'ರಂಗೋಲಿ ಸ್ಪರ್ಧೆ', text: 'ಶುಕ್ರವಾರ ಮಧ್ಯಾಹ್ನ 2:00ರಿಂದ 4:00ರವರೆಗೆ ರಂಗೋಲಿ ಸ್ಪರ್ಧೆ ಮತ್ತು ಪ್ರದರ್ಶನ.' },
+    },
+    {
+      key: 'installation',
+      en: { title: 'Installation art', text: 'A grand installation and open-air exhibition on display throughout the festival.' },
+      kn: { title: 'ಇನ್‌ಸ್ಟಾಲೇಶನ್ ಕಲೆ', text: 'ಮೇಳದುದ್ದಕ್ಕೂ ವಿಶೇಷ ಇನ್‌ಸ್ಟಾಲೇಶನ್ ಕಲಾ ಪ್ರದರ್ಶನ ಮತ್ತು ಬಯಲು ಪ್ರದರ್ಶನ.' },
     },
     {
       key: 'yakshagana',
@@ -326,7 +321,7 @@ export const visit = {
     { key: 'when', en: { label: 'When', value: 'Friday 8 to Sunday 10 January 2027' }, kn: { label: 'ಯಾವಾಗ', value: 'ಶುಕ್ರವಾರ 8ರಿಂದ ಭಾನುವಾರ 10 ಜನವರಿ 2027' } },
     { key: 'where', en: { label: 'Where', value: 'Kadri Park, Mangaluru, Karnataka' }, kn: { label: 'ಎಲ್ಲಿ', value: 'ಕದ್ರಿ ಪಾರ್ಕ್, ಮಂಗಳೂರು, ಕರ್ನಾಟಕ' } },
     { key: 'entry', en: { label: 'Entry', value: 'Free and open to the public and all art lovers' }, kn: { label: 'ಪ್ರವೇಶ', value: 'ಸಾರ್ವಜನಿಕರಿಗೆ ಮತ್ತು ಕಲಾಸಕ್ತರಿಗೆ ಉಚಿತ' } },
-    { key: 'compete', en: { label: 'Competitions', value: 'Rangoli, photography, children’s mega painting, open caricature' }, kn: { label: 'ಸ್ಪರ್ಧೆಗಳು', value: 'ರಂಗೋಲಿ, ಛಾಯಾಗ್ರಹಣ, ಮಕ್ಕಳ ಬೃಹತ್ ಚಿತ್ರಕಲೆ, ಮುಕ್ತ ಕ್ಯಾರಿಕೇಚರ್' } },
+    { key: 'compete', en: { label: 'Competitions', value: 'Rangoli, children’s mega painting, open caricature' }, kn: { label: 'ಸ್ಪರ್ಧೆಗಳು', value: 'ರಂಗೋಲಿ, ಮಕ್ಕಳ ಬೃಹತ್ ಚಿತ್ರಕಲೆ, ಮುಕ್ತ ಕ್ಯಾರಿಕೇಚರ್' } },
     { key: 'help', en: { label: 'Enquiries', value: 'Information counter at Kadri Park during event hours' }, kn: { label: 'ಮಾಹಿತಿಗೆ', value: 'ಕಾರ್ಯಕ್ರಮ ಸಮಯದಲ್ಲಿ ಕದ್ರಿ ಪಾರ್ಕ್‌ನ ಮಾಹಿತಿ ಕೌಂಟರ್' } },
   ],
   directions: { en: 'Get directions', kn: 'ದಾರಿ ತೋರಿಸಿ' },

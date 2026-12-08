@@ -9,8 +9,9 @@ import { sectionPhotos } from '../data/curation'
 import { useLang } from '../lib/lang'
 
 const TINTS = ['bg-flame', 'bg-azure', 'bg-leaf', 'bg-berry', 'bg-sun', 'bg-azure', 'bg-flame', 'bg-berry', 'bg-sun', 'bg-leaf']
-// The bento: one big pane, three wide panes (the last two fill the bottom row), the rest single squares.
-const SPANS = { record: 'sm:col-span-2 lg:row-span-2', installation: 'sm:col-span-2', daily: 'sm:col-span-2', swachh: 'sm:col-span-2' }
+// The bento: one big pane, four wide panes, the rest single squares. On a wide screen that is
+// 16 cells, four full rows; add or remove a highlight and a wide pane has to change to keep it full.
+const SPANS = { record: 'sm:col-span-2 lg:row-span-2', installation: 'sm:col-span-2', yakshagana: 'sm:col-span-2', daily: 'sm:col-span-2', swachh: 'sm:col-span-2' }
 // How each photo sits in its pane, so the subject stays clear of the caption.
 // Default: centred, with a slow zoom on hover.
 const FRAME = {
@@ -19,8 +20,6 @@ const FRAME = {
   record: 'origin-top scale-[1.2] group-hover:scale-[1.3]',
   // The two people with the trophy stand left of centre; zoomed from the bottom edge so they and the trophy sit above the caption and clear of the number.
   award: 'object-[15%_50%] origin-bottom scale-[1.3] group-hover:scale-[1.4]',
-  // Keep the man holding up his phone in the frame.
-  photography: 'object-[22%_50%] group-hover:scale-110',
   // The artist and her sketch board, lifted clear of the caption.
   cartoon: 'object-[40%_50%] origin-bottom scale-[1.3] group-hover:scale-[1.4]',
   // The giant mask hangs at the left edge of a wide street view.
