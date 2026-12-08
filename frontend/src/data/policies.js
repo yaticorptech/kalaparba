@@ -126,8 +126,8 @@ export const policies = {
         body: [
           list(
             p(
-              'Senior category: a jury of national-level painters reviews the entries. Selected artists are invited to compete and exhibit at Kadri Park from 8 to 10 January 2027. Prizes: two awards of ₹20,000 each, and five medals with certificates.',
-              'ಹಿರಿಯರ ವಿಭಾಗ: ರಾಷ್ಟ್ರಮಟ್ಟದ ಚಿತ್ರಕಲಾವಿದರ ಆಯ್ಕೆ ಸಮಿತಿ ಅರ್ಜಿಗಳನ್ನು ಪರಿಶೀಲಿಸುತ್ತದೆ. ಆಯ್ಕೆಯಾದ ಕಲಾವಿದರನ್ನು 2027ರ ಜನವರಿ 8ರಿಂದ 10ರವರೆಗೆ ಕದ್ರಿ ಪಾರ್ಕ್‌ನಲ್ಲಿ ಸ್ಪರ್ಧೆ ಮತ್ತು ಪ್ರದರ್ಶನಕ್ಕೆ ಆಹ್ವಾನಿಸಲಾಗುತ್ತದೆ. ಬಹುಮಾನಗಳು: ತಲಾ ₹20,000ದ ಎರಡು ಪ್ರಶಸ್ತಿಗಳು ಮತ್ತು ಐದು ಪದಕ ಹಾಗೂ ಪ್ರಮಾಣಪತ್ರಗಳು.',
+              'Senior category: a jury of national-level painters reviews the entries. Selected artists are invited to compete and exhibit at Kadri Park from 8 to 10 January 2027. Prizes: two awards of ₹20,000 each, and ten medals with certificates.',
+              'ಹಿರಿಯರ ವಿಭಾಗ: ರಾಷ್ಟ್ರಮಟ್ಟದ ಚಿತ್ರಕಲಾವಿದರ ಆಯ್ಕೆ ಸಮಿತಿ ಅರ್ಜಿಗಳನ್ನು ಪರಿಶೀಲಿಸುತ್ತದೆ. ಆಯ್ಕೆಯಾದ ಕಲಾವಿದರನ್ನು 2027ರ ಜನವರಿ 8ರಿಂದ 10ರವರೆಗೆ ಕದ್ರಿ ಪಾರ್ಕ್‌ನಲ್ಲಿ ಸ್ಪರ್ಧೆ ಮತ್ತು ಪ್ರದರ್ಶನಕ್ಕೆ ಆಹ್ವಾನಿಸಲಾಗುತ್ತದೆ. ಬಹುಮಾನಗಳು: ತಲಾ ₹20,000ದ ಎರಡು ಪ್ರಶಸ್ತಿಗಳು ಮತ್ತು ಹತ್ತು ಪದಕ ಹಾಗೂ ಪ್ರಮಾಣಪತ್ರಗಳು.',
             ),
             p(
               'Junior category: the jury reviews the entries online. Prizes, each with a certificate: ₹20,000, ₹15,000, ₹10,000, ₹5,000, and five prizes of ₹2,000 each.',

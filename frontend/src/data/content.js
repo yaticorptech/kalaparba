@@ -208,7 +208,7 @@ export const apply = {
       prizes: [
         { value: '₹20,000', en: 'Award', kn: 'ಪ್ರಶಸ್ತಿ' },
         { value: '₹20,000', en: 'Award', kn: 'ಪ್ರಶಸ್ತಿ' },
-        { value: '5', en: 'Medals with certificates', kn: 'ಪದಕ ಮತ್ತು ಪ್ರಮಾಣಪತ್ರಗಳು', span: 'col-span-2' },
+        { value: '10', en: 'Medals with certificates', kn: 'ಪದಕ ಮತ್ತು ಪ್ರಮಾಣಪತ್ರಗಳು', span: 'col-span-2' },
       ],
       prizeGrid: 'grid-cols-2',
       steps: [
