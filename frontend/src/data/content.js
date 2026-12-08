@@ -165,6 +165,8 @@ export const record = {
   artwork: { en: 'canvas artwork, painted together', kn: 'ಕ್ಯಾನ್ವಾಸ್ ಕಲಾಕೃತಿ, ಒಟ್ಟಾಗಿ ರಚನೆ' },
   // The record is for the longest canvas artwork on this topic.
   theme: { en: 'Theme: Nature and Culture', kn: 'ವಿಷಯ: ಪ್ರಕೃತಿ ಮತ್ತು ಸಂಸ್ಕೃತಿ' },
+  // Under the illustrated canvas, so nobody takes the drawing for the children's finished work.
+  canvasNote: { en: 'An illustration of the long canvas the children will paint.', kn: 'ಮಕ್ಕಳು ರಚಿಸಲಿರುವ ಉದ್ದದ ಕ್ಯಾನ್ವಾಸ್‌ನ ಕಾಲ್ಪನಿಕ ಚಿತ್ರ.' },
   when: {
     value: { en: '4:00 PM', kn: 'ಸಂಜೆ 4:00' },
     label: { en: 'Friday, 8 January · Day 1', kn: 'ಶುಕ್ರವಾರ, ಜನವರಿ 8 · ಮೊದಲ ದಿನ' },

@@ -1,4 +1,5 @@
-import { ArrowDown, Brush, Clock, Trophy } from 'lucide-react'
+import { ArrowDown, Clock, Trophy } from 'lucide-react'
+import LongCanvas from '../components/LongCanvas'
 import Reveal from '../components/Reveal'
 import { Eyebrow } from '../components/SectionHeading'
 import { record } from '../data/content'
@@ -6,23 +7,6 @@ import { useDrawProgress } from '../lib/hooks'
 import { useLang } from '../lib/lang'
 
 const CHILDREN = 1400
-
-// The painted line is drawn in a 1200 × 100 box that stretches to the page width.
-const VIEW = [1200, 100]
-const INSET = 12 // keeps the round ends of the stroke inside the box
-/** Height of the line (0 = top of the box, 1 = bottom) at a point along it (0 → 1). */
-const wave = (u) => 0.5 + 0.27 * Math.sin(u * Math.PI * 5 + 0.5) + 0.07 * Math.sin(u * Math.PI * 13 + 1)
-const lineX = (u) => INSET + u * (VIEW[0] - INSET * 2)
-const PATH = Array.from({ length: 121 }, (_, i) => {
-  const u = i / 120
-  return `${i ? 'L' : 'M'}${lineX(u).toFixed(1)} ${(wave(u) * VIEW[1]).toFixed(1)}`
-}).join(' ')
-// Three coats of paint, one on top of the other.
-const COATS = [
-  { dy: 12, width: 6, stroke: 'var(--color-flame)' },
-  { dy: 0, width: 15, stroke: 'var(--color-sun)' },
-  { dy: -9, width: 3, stroke: '#fff' },
-]
 
 const DOT_COLOURS = ['var(--color-flame)', 'var(--color-azure)', 'var(--color-sun)', 'var(--color-leaf)', 'var(--color-berry)']
 
@@ -54,15 +38,14 @@ function DotField({ cols, rows, progress, className }) {
 }
 
 /**
- * Spotlight for the Golden Book of World Records attempt: a line of paint that
- * draws itself across the page as you scroll, and 1,400 dots that colour in.
+ * Spotlight for the Golden Book of World Records attempt: a long canvas that
+ * is painted in and slides past as you scroll, and 1,400 dots that colour in.
  */
 export default function Record() {
   const { lang, t } = useLang()
   const [lineRef, drawn] = useDrawProgress()
   const [dotsRef, counted] = useDrawProgress({ from: 0.95, to: 0.5 })
   const [first, second] = t(record.title)
-  const tipX = (lineX(drawn) / VIEW[0]) * 100
   const kn = lang === 'kn'
 
   return (
@@ -86,42 +69,10 @@ export default function Record() {
           <p className="mt-7 max-w-2xl text-lg font-medium">{t(record.lead)}</p>
         </Reveal>
 
-        {/* The line. Purely decorative. */}
-        <div aria-hidden="true" className="mt-14 px-3 sm:mt-16 sm:px-0">
-          <div ref={lineRef} className="relative h-20 sm:h-28">
-            <svg viewBox={`0 0 ${VIEW[0]} ${VIEW[1]}`} preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible">
-              <path d={PATH} fill="none" stroke="rgb(255 255 255 / 0.5)" strokeWidth="3" strokeDasharray="2 9" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-            </svg>
-            <svg
-              viewBox={`0 0 ${VIEW[0]} ${VIEW[1]}`}
-              preserveAspectRatio="none"
-              className="absolute inset-0 size-full overflow-visible transition-[clip-path] duration-150 ease-linear"
-              style={{ clipPath: `inset(-40px ${100 - tipX}% -40px -40px)` }}
-            >
-              {COATS.map((coat) => (
-                <path
-                  key={coat.stroke}
-                  d={PATH}
-                  transform={`translate(0 ${coat.dy})`}
-                  fill="none"
-                  stroke={coat.stroke}
-                  strokeWidth={coat.width}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  vectorEffect="non-scaling-stroke"
-                />
-              ))}
-            </svg>
-            {/* The brush rides the tip of the line. */}
-            <div
-              className="absolute -translate-x-1/2 -translate-y-1/2 transition-[left,top] duration-150 ease-linear"
-              style={{ left: `${tipX}%`, top: `${wave(drawn) * 100}%` }}
-            >
-              <span className="grid size-11 -rotate-12 place-items-center rounded-full border-[2.5px] border-ink bg-white shadow-[3px_3px_0_0_var(--color-ink)]">
-                <Brush className="size-5" />
-              </span>
-            </div>
-          </div>
+        {/* The canvas. An illustration, so it is hidden from screen readers; the caption says what it is. */}
+        <div ref={lineRef} className="mt-12 sm:mt-14">
+          <LongCanvas progress={drawn} />
+          <p className="mt-4 text-sm font-semibold text-ink/75">{t(record.canvasNote)}</p>
         </div>
 
         <div className="mt-14 grid gap-5 lg:grid-cols-[1.65fr_1fr]">
