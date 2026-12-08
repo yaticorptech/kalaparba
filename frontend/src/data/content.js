@@ -111,8 +111,8 @@ export const highlights = {
     },
     {
       key: 'award',
-      en: { title: 'National Award honour', text: 'National Awards for eminent artists in two major categories, each with a cash prize of ₹10,000.' },
-      kn: { title: 'ರಾಷ್ಟ್ರೀಯ ಪ್ರಶಸ್ತಿ ಗೌರವ', text: '2 ಪ್ರಮುಖ ವಿಭಾಗಗಳಲ್ಲಿ ಸಾಧಕ ಹಿರಿಯ ಕಲಾವಿದರಿಗೆ ರಾಷ್ಟ್ರೀಯ ಪ್ರಶಸ್ತಿ ಹಾಗೂ ತಲಾ ₹10,000 ನಗದು ಪುರಸ್ಕಾರ.' },
+      en: { title: 'National Award honour', text: 'National Awards for eminent artists in two major categories.' },
+      kn: { title: 'ರಾಷ್ಟ್ರೀಯ ಪ್ರಶಸ್ತಿ ಗೌರವ', text: '2 ಪ್ರಮುಖ ವಿಭಾಗಗಳಲ್ಲಿ ಸಾಧಕ ಹಿರಿಯ ಕಲಾವಿದರಿಗೆ ರಾಷ್ಟ್ರೀಯ ಪ್ರಶಸ್ತಿ.' },
     },
     {
       key: 'children',

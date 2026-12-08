@@ -28,7 +28,7 @@ export const days = [
       { special: true, en: ['11:00 AM – 1:00 PM', 'Experience sharing and dialogue with participating visual artists'], kn: ['ಬೆಳಿಗ್ಗೆ 11:00 – 1:00', 'ಭಾಗವಹಿಸಿದ ದೃಶ್ಯಕಲಾವಿದರೊಂದಿಗೆ ಅನುಭವ ಹಂಚಿಕೆ ಮತ್ತು ಮುಕ್ತ ಸಂವಾದ'] },
       { major: true, en: ['2:00 PM onwards', 'Children’s mega art competition: a grand competition for over 3,000 children'], kn: ['ಮಧ್ಯಾಹ್ನ 2:00ರಿಂದ', 'ಮಕ್ಕಳ ಬೃಹತ್ ಚಿತ್ರಕಲಾ ಸ್ಪರ್ಧೆ (3,000ಕ್ಕೂ ಹೆಚ್ಚು ಮಕ್ಕಳಿಗೆ ಅವಕಾಶ)'] },
       { en: ['5:00 PM onwards', 'Collective live painting by artists of Vishwakarma Kala Parishat'], kn: ['ಸಂಜೆ 5:00ರಿಂದ', 'ವಿಶ್ವಕರ್ಮ ಕಲಾ ಪರಿಷತ್ ಕಲಾವಿದರಿಂದ ಲೈವ್ ಸಮೂಹ ಚಿತ್ರಕಲಾ ರಚನೆ'] },
-      { major: true, en: ['6:00 PM onwards', 'Honouring achievers and National Award ceremony (cash prize of ₹10,000 each)'], kn: ['ಸಂಜೆ 6:00ರಿಂದ', 'ಸಾಧಕರಿಗೆ ಸನ್ಮಾನ ಹಾಗೂ ರಾಷ್ಟ್ರೀಯ ಪ್ರಶಸ್ತಿ ಪ್ರದಾನ ಸಮಾರಂಭ (ತಲಾ ₹10,000 ನಗದು ಪುರಸ್ಕಾರ)'] },
+      { major: true, en: ['6:00 PM onwards', 'Honouring achievers and National Award ceremony'], kn: ['ಸಂಜೆ 6:00ರಿಂದ', 'ಸಾಧಕರಿಗೆ ಸನ್ಮಾನ ಹಾಗೂ ರಾಷ್ಟ್ರೀಯ ಪ್ರಶಸ್ತಿ ಪ್ರದಾನ ಸಮಾರಂಭ'] },
     ],
   },
   {
