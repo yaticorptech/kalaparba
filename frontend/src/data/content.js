@@ -212,7 +212,7 @@ export const apply = {
       ],
       prizeGrid: 'grid-cols-2',
       steps: [
-        { en: 'Submit your details and three artwork photographs by 21 December 2026.', kn: '21 ಡಿಸೆಂಬರ್ 2026ರೊಳಗೆ ನಿಮ್ಮ ವಿವರ ಮತ್ತು ಮೂರು ಕಲಾಕೃತಿಗಳ ಛಾಯಾಚಿತ್ರ ಸಲ್ಲಿಸಿ.' },
+        { en: 'Submit your details and three artwork photographs by 28 December 2026.', kn: '28 ಡಿಸೆಂಬರ್ 2026ರೊಳಗೆ ನಿಮ್ಮ ವಿವರ ಮತ್ತು ಮೂರು ಕಲಾಕೃತಿಗಳ ಛಾಯಾಚಿತ್ರ ಸಲ್ಲಿಸಿ.' },
         { en: 'The jury of national-level painters reviews the entries.', kn: 'ರಾಷ್ಟ್ರಮಟ್ಟದ ಚಿತ್ರಕಲಾವಿದರ ಆಯ್ಕೆ ಸಮಿತಿ ಅರ್ಜಿಗಳನ್ನು ಪರಿಶೀಲಿಸುತ್ತದೆ.' },
         { en: 'Selected artists are invited to compete and exhibit at Kadri Park, 8 to 10 January 2027.', kn: 'ಆಯ್ಕೆಯಾದ ಕಲಾವಿದರಿಗೆ 2027ರ ಜನವರಿ 8ರಿಂದ 10ರವರೆಗೆ ಕದ್ರಿ ಪಾರ್ಕ್‌ನಲ್ಲಿ ಸ್ಪರ್ಧೆ ಮತ್ತು ಪ್ರದರ್ಶನಕ್ಕೆ ಆಹ್ವಾನ.' },
       ],
@@ -238,7 +238,7 @@ export const apply = {
       prizeNote: { en: 'Every prize is cash with a certificate.', kn: 'ಪ್ರತಿ ಬಹುಮಾನಕ್ಕೂ ನಗದು ಮತ್ತು ಪ್ರಮಾಣಪತ್ರ.' },
       steps: [
         { en: 'Make your painting on the topic “Vision India 2047”.', kn: '‘ವಿಷನ್ ಇಂಡಿಯಾ 2047’ ವಿಷಯದ ಮೇಲೆ ನಿಮ್ಮ ಚಿತ್ರ ರಚಿಸಿ.' },
-        { en: 'Submit your details and one photograph of the finished painting by 21 December 2026.', kn: '21 ಡಿಸೆಂಬರ್ 2026ರೊಳಗೆ ನಿಮ್ಮ ವಿವರ ಮತ್ತು ಪೂರ್ಣಗೊಂಡ ಚಿತ್ರದ ಒಂದು ಛಾಯಾಚಿತ್ರ ಸಲ್ಲಿಸಿ.' },
+        { en: 'Submit your details and one photograph of the finished painting by 28 December 2026.', kn: '28 ಡಿಸೆಂಬರ್ 2026ರೊಳಗೆ ನಿಮ್ಮ ವಿವರ ಮತ್ತು ಪೂರ್ಣಗೊಂಡ ಚಿತ್ರದ ಒಂದು ಛಾಯಾಚಿತ್ರ ಸಲ್ಲಿಸಿ.' },
         { en: 'The jury reviews the junior entries online.', kn: 'ಆಯ್ಕೆ ಸಮಿತಿ ಕಿರಿಯರ ವಿಭಾಗದ ಚಿತ್ರಗಳನ್ನು ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಪರಿಶೀಲಿಸುತ್ತದೆ.' },
       ],
     },
@@ -248,7 +248,7 @@ export const apply = {
     },
   },
   deadlineLabel: { en: 'Last date to apply', kn: 'ಅರ್ಜಿ ಸಲ್ಲಿಸಲು ಕೊನೆಯ ದಿನ' },
-  deadline: { en: '21 December 2026', kn: '21 ಡಿಸೆಂಬರ್ 2026' },
+  deadline: { en: '28 December 2026', kn: '28 ಡಿಸೆಂಬರ್ 2026' },
   daysLeft: { en: (n) => (n === 1 ? '1 day left' : `${n} days left`), kn: (n) => `ಇನ್ನು ${n} ದಿನ ಬಾಕಿ` },
   lastDay: { en: 'Closes today', kn: 'ಇಂದೇ ಕೊನೆಯ ದಿನ' },
   closed: { en: 'Applications have closed', kn: 'ಅರ್ಜಿ ಸಲ್ಲಿಕೆ ಮುಕ್ತಾಯವಾಗಿದೆ' },

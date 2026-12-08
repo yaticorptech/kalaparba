@@ -11,7 +11,7 @@ const SENIOR = rupees(site.applicationFee)
 const JUNIOR = rupees(site.juniorFee)
 const PHONE = site.phoneDisplay
 
-export const UPDATED = { en: '7 December 2026', kn: '7 ಡಿಸೆಂಬರ್ 2026' }
+export const UPDATED = { en: '8 December 2026', kn: '8 ಡಿಸೆಂಬರ್ 2026' }
 
 export const policyCopy = {
   group: { en: 'Policies', kn: 'ನೀತಿಗಳು' },
@@ -116,8 +116,8 @@ export const policies = {
         h: p('Last date', 'ಕೊನೆಯ ದಿನ'),
         body: [
           p(
-            'The last date to apply and pay is 21 December 2026 (Indian time). Applications are not accepted after that.',
-            'ಅರ್ಜಿ ಸಲ್ಲಿಸಿ ಶುಲ್ಕ ಪಾವತಿಸಲು ಕೊನೆಯ ದಿನ 21 ಡಿಸೆಂಬರ್ 2026 (ಭಾರತೀಯ ಕಾಲಮಾನ). ಆ ನಂತರ ಅರ್ಜಿಗಳನ್ನು ಸ್ವೀಕರಿಸಲಾಗುವುದಿಲ್ಲ.',
+            'The last date to apply and pay is 28 December 2026 (Indian time). Applications are not accepted after that.',
+            'ಅರ್ಜಿ ಸಲ್ಲಿಸಿ ಶುಲ್ಕ ಪಾವತಿಸಲು ಕೊನೆಯ ದಿನ 28 ಡಿಸೆಂಬರ್ 2026 (ಭಾರತೀಯ ಕಾಲಮಾನ). ಆ ನಂತರ ಅರ್ಜಿಗಳನ್ನು ಸ್ವೀಕರಿಸಲಾಗುವುದಿಲ್ಲ.',
           ),
         ],
       },

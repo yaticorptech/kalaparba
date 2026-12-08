@@ -8,5 +8,5 @@ export const settings = {
   applicationFee: 1000, // senior category: 18 and above
   juniorFee: 500, // junior category: 10 to 17
   // Last moment to apply, local time in Mangaluru (IST).
-  applyDeadline: '2026-12-21T23:59:59+05:30',
+  applyDeadline: '2026-12-28T23:59:59+05:30',
 }
