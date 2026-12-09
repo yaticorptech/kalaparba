@@ -10,8 +10,8 @@ export const recordForm = {
   eyebrow: { en: 'Free registration', kn: 'ಉಚಿತ ನೋಂದಣಿ' },
   heading: { en: 'Be part of the record', kn: 'ದಾಖಲೆಯ ಭಾಗವಾಗಿ' },
   lead: {
-    en: `Students of classes 1 to 12 can take part. Register on your own, through your school or institution, or through your art teacher. There is no fee. Last date: ${last.en}.`,
-    kn: `1ರಿಂದ 12ನೇ ತರಗತಿಯ ವಿದ್ಯಾರ್ಥಿಗಳು ಭಾಗವಹಿಸಬಹುದು. ಸ್ವತಃ, ನಿಮ್ಮ ಶಾಲೆ ಅಥವಾ ಸಂಸ್ಥೆಯ ಮೂಲಕ, ಅಥವಾ ಚಿತ್ರಕಲಾ ಶಿಕ್ಷಕರ ಮೂಲಕ ನೋಂದಾಯಿಸಿ. ಯಾವುದೇ ಶುಲ್ಕವಿಲ್ಲ. ಕೊನೆಯ ದಿನ: ${last.kn}.`,
+    en: `Students of classes 5 to 12 can take part. Register on your own, through your school or institution, or through your art teacher. There is no fee. Last date: ${last.en}.`,
+    kn: `5ರಿಂದ 12ನೇ ತರಗತಿಯ ವಿದ್ಯಾರ್ಥಿಗಳು ಭಾಗವಹಿಸಬಹುದು. ಸ್ವತಃ, ನಿಮ್ಮ ಶಾಲೆ ಅಥವಾ ಸಂಸ್ಥೆಯ ಮೂಲಕ, ಅಥವಾ ಚಿತ್ರಕಲಾ ಶಿಕ್ಷಕರ ಮೂಲಕ ನೋಂದಾಯಿಸಿ. ಯಾವುದೇ ಶುಲ್ಕವಿಲ್ಲ. ಕೊನೆಯ ದಿನ: ${last.kn}.`,
   },
   register: { en: 'Register', kn: 'ನೋಂದಾಯಿಸಿ' },
   free: { en: 'Free', kn: 'ಉಚಿತ' },
@@ -34,7 +34,7 @@ export const recordForm = {
   kinds: {
     student: {
       label: { en: 'For Students', kn: 'ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ' },
-      blurb: { en: 'One student of class 1 to 12. A parent or guardian fills in the form.', kn: '1ರಿಂದ 12ನೇ ತರಗತಿಯ ಒಬ್ಬ ವಿದ್ಯಾರ್ಥಿ. ಪೋಷಕರು ಅಥವಾ ಪಾಲಕರು ನಮೂನೆ ತುಂಬಬೇಕು.' },
+      blurb: { en: 'One student of class 5 to 12. A parent or guardian fills in the form.', kn: '5ರಿಂದ 12ನೇ ತರಗತಿಯ ಒಬ್ಬ ವಿದ್ಯಾರ್ಥಿ. ಪೋಷಕರು ಅಥವಾ ಪಾಲಕರು ನಮೂನೆ ತುಂಬಬೇಕು.' },
       short: { en: 'Student', kn: 'ವಿದ್ಯಾರ್ಥಿ' },
       award: {
         en: 'Golden Book of World Records Official Participant Certificate, with a medal / badge',
@@ -100,8 +100,8 @@ export const recordForm = {
     teaches: { en: 'School or art class where you teach', kn: 'ನೀವು ಕಲಿಸುವ ಶಾಲೆ ಅಥವಾ ಚಿತ್ರಕಲಾ ತರಗತಿ' },
     students: { en: 'Number of students', kn: 'ವಿದ್ಯಾರ್ಥಿಗಳ ಸಂಖ್ಯೆ' },
     studentsHint: {
-      en: 'Students of classes 1 to 12 who will take part. Your best estimate is fine; the organisers will confirm with you.',
-      kn: 'ಭಾಗವಹಿಸುವ 1ರಿಂದ 12ನೇ ತರಗತಿಯ ವಿದ್ಯಾರ್ಥಿಗಳು. ಅಂದಾಜು ಸಂಖ್ಯೆ ಸಾಕು; ಸಂಘಟಕರು ನಿಮ್ಮೊಂದಿಗೆ ಖಚಿತಪಡಿಸಿಕೊಳ್ಳುತ್ತಾರೆ.',
+      en: 'Students of classes 5 to 12 who will take part. Your best estimate is fine; the organisers will confirm with you.',
+      kn: 'ಭಾಗವಹಿಸುವ 5ರಿಂದ 12ನೇ ತರಗತಿಯ ವಿದ್ಯಾರ್ಥಿಗಳು. ಅಂದಾಜು ಸಂಖ್ಯೆ ಸಾಕು; ಸಂಘಟಕರು ನಿಮ್ಮೊಂದಿಗೆ ಖಚಿತಪಡಿಸಿಕೊಳ್ಳುತ್ತಾರೆ.',
     },
     // Who brings their own colours and brushes, so the organisers know how many sets to keep ready:
     // a student answers yes or no, a school or teacher says how many of their students do.

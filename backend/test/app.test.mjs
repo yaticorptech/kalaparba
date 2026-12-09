@@ -834,6 +834,8 @@ describe('registering for the record event', () => {
     assert.deepEqual(Object.keys(guide.json.fields).sort(), ['city', 'name', 'phone', 'school', 'students'])
 
     assert.deepEqual((await call('POST', '/api/record', { body: { ...student, class: '13' } })).json.fields, { class: 'required' })
+    // Classes 1 to 4 are too young for the record event.
+    assert.deepEqual((await call('POST', '/api/record', { body: { ...student, class: '4' } })).json.fields, { class: 'required' })
     assert.deepEqual((await call('POST', '/api/record', { body: { ...institution, students: 5000 } })).json.fields, { students: 'invalid' })
     assert.deepEqual((await call('POST', '/api/record', { body: { ...institution, students: 2.5 } })).json.fields, { students: 'invalid' })
     assert.deepEqual((await call('POST', '/api/record', { body: { ...teacher, email: 'not-an-email' } })).json.fields, { email: 'invalid' })
@@ -848,7 +850,7 @@ describe('registering for the record event', () => {
     assert.equal(again.json.ref, first.ref)
     assert.equal(again.json.already, true)
     // A brother or sister on the same phone number is a separate registration.
-    const sibling = await call('POST', '/api/record', { body: { ...student, name: 'Arav Shetty', class: '4' } })
+    const sibling = await call('POST', '/api/record', { body: { ...student, name: 'Arav Shetty', class: '6' } })
     assert.equal(sibling.status, 201)
     assert.equal(await store.records.count(), 2)
   })

@@ -62,7 +62,7 @@ export function openDb(file) {
       lang       TEXT NOT NULL DEFAULT 'en',
       kind       TEXT NOT NULL,               -- student | institution | teacher
       name       TEXT NOT NULL,               -- the student, the institution, or the teacher
-      class      TEXT NOT NULL DEFAULT '',    -- a student's class, 1 to 12
+      class      TEXT NOT NULL DEFAULT '',    -- a student's class, 5 to 12
       school     TEXT NOT NULL DEFAULT '',    -- a student's school; where a teacher teaches
       contact    TEXT NOT NULL DEFAULT '',    -- a student's parent or guardian; an institution's teacher in charge
       phone      TEXT NOT NULL,

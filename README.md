@@ -99,9 +99,11 @@ application (including one the organisers marked as paid by hand).
 The **Be part of the record** block in the Golden Book of World Records section has three cards:
 **For Students**, **For School / Institution** and **For Art Teachers**. Each opens a short, free
 form (no payment, so it works even while Razorpay is switched off) and gives a number such as
-`GB27-NM55NT`.
+`GB27-NM55NT`. The registration has an address of its own for posters and shared links,
+`/record`; only students of classes 5 to 12 take part (the form offers those classes and the
+server checks the same).
 
-- A student gives their name, class (1 to 12), school, a parent or guardian's name, a mobile
+- A student gives their name, class (5 to 12), school, a parent or guardian's name, a mobile
   number and the city. A school or institution gives its name, address, the teacher in charge,
   a mobile number, the city and how many students it is bringing. An art teacher gives their
   name, where they teach, a mobile number, the city and the number of students. Email is optional.
@@ -394,7 +396,7 @@ People search for the name as one word (`kalaparba`, like the address) and as tw
 so the home page carries both, and the Kannada `ಕಲಾಪರ್ಬ`:
 
 - `frontend/index.html`: the title and description, the one address for the page
-  (`rel="canonical"`, so `www`, `/senior`, `/junior` and `?lang=kn` all count as `https://kalaparba.com/`),
+  (`rel="canonical"`, so `www`, `/senior`, `/junior`, `/record` and `?lang=kn` all count as `https://kalaparba.com/`),
   the picture and words shown when the link is shared, and the fair's facts in the form search
   engines read (schema.org: the site's names, the organiser, the event with its dates and place).
   **When the dates, the venue or the deadline change in `src/data/site.js`, change them here too.**

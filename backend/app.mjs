@@ -16,7 +16,8 @@ export const MEDIA = ['watercolour', 'acrylic', 'oil']
 export const STATUSES = ['submitted', 'selected', 'not_selected']
 // Who can put their name down for the Golden Book of World Records event.
 export const RECORD_KINDS = ['student', 'institution', 'teacher']
-const CLASSES = Array.from({ length: 12 }, (_, i) => String(i + 1))
+// The record event is for students of classes 5 to 12.
+const CLASSES = Array.from({ length: 8 }, (_, i) => String(i + 5))
 // Two age categories, decided by the artist's age on the day they apply.
 const JUNIOR_MIN_AGE = 10
 const SENIOR_MIN_AGE = 18

@@ -10,6 +10,8 @@ const ApplyContext = createContext({ ready: false, online: false, hasServer: fal
 // /senior and /junior. The address bar shows it whenever that form is open and goes back to /
 // when it closes. Anything after a "?" (an advertisement's tracking tags, say) is kept.
 const pathCategory = () => window.location.pathname.match(/^\/(senior|junior)\/?$/)?.[1] ?? null
+// The record event's registration has one too: /record.
+const pathRecord = () => /^\/record\/?$/.test(window.location.pathname)
 const TITLES = { senior: 'Senior category · Apply · Kala Parba 2027', junior: 'Junior category · Apply · Kala Parba 2027' }
 const showAddress = (path) => {
   const query = new URLSearchParams(window.location.search)
@@ -25,6 +27,7 @@ const showAddress = (path) => {
 const linkedView = () => {
   const category = pathCategory()
   if (category) return `form:${category}`
+  if (pathRecord()) return 'record'
   const wanted = new URLSearchParams(window.location.search).get('apply') ?? ''
   return wanted === 'status' || /^form(:(senior|junior))?$/.test(wanted) || /^record(:(student|institution|teacher))?$/.test(wanted) ? wanted : null
 }
@@ -52,7 +55,14 @@ export function ApplyProvider({ children }) {
 
   const close = () => {
     const category = pathCategory()
+    const record = pathRecord()
     setView(null)
+    // Someone who came in by /record is left at the record event's part of the page.
+    if (record) {
+      showAddress('/')
+      requestAnimationFrame(() => document.getElementById('record')?.scrollIntoView())
+      return
+    }
     if (!category) return
     showAddress('/')
     // Someone who came in by a competition's address is left at that competition's details.
