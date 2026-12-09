@@ -31,8 +31,11 @@ export const site = {
   // Last moment to register for the Golden Book of World Records event (free). Also in backend/settings.mjs.
   recordDeadline: '2026-12-28T23:59:59+05:30',
 
-  mapsEmbed: 'https://www.google.com/maps?q=Kadri+Park,+Mangaluru,+Karnataka&z=16&output=embed',
-  mapsLink: 'https://www.google.com/maps/search/?api=1&query=Kadri+Park+Mangaluru',
+  // The venue on Google Maps: Kadri Park, Main Gate. The link is the organisers' own (it opens the
+  // place in the Maps app, for directions); the embed is the same spot shown inside the page, in
+  // the Visit section and in the footer.
+  mapsEmbed: 'https://www.google.com/maps?q=Kadri+Park,+Main+Gate,+Mangaluru&ll=12.8882071,74.8559049&z=17&output=embed',
+  mapsLink: 'https://maps.app.goo.gl/Gaw8ecQKWLt1Pw8v7',
 }
 
 // The organiser's logo, exported from 00007.PSD into public/brand/: the seal on

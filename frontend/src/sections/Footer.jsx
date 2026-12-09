@@ -1,9 +1,9 @@
-import { ArrowUp, Phone } from 'lucide-react'
+import { ArrowUp, Navigation, Phone } from 'lucide-react'
 import DriveImage from '../components/DriveImage'
 import Marquee from '../components/Marquee'
 import { Swatches } from '../components/ArtKit'
 import { assets, brand, site } from '../data/site'
-import { common, footer } from '../data/content'
+import { common, footer, visit } from '../data/content'
 import { POLICY_ORDER, policies, policyCopy } from '../data/policies'
 import { useLang } from '../lib/lang'
 
@@ -80,6 +80,28 @@ export default function Footer() {
               </li>
             ))}
           </ul>
+        </div>
+
+        {/* Where the fair is: the venue on a map, right across the foot of the page, with a button that opens it in Google Maps. */}
+        <div className="md:col-span-2 lg:col-span-3">
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+            <div>
+              <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-white/50">{t(footer.findUs)}</h2>
+              <p className="mt-2 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">{t(common.venue)}</p>
+            </div>
+            <a
+              href={site.mapsLink}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-full border-[2.5px] border-ink bg-accent px-5 py-2.5 font-bold text-ink shadow-[4px_4px_0_0_#ffffff] transition-transform hover:-translate-y-0.5"
+            >
+              <Navigation aria-hidden="true" className="size-4" />
+              {t(visit.directions)}
+            </a>
+          </div>
+          <div className="mt-5 overflow-hidden rounded-3xl border-[3px] border-white/25 bg-white/5">
+            <iframe title={t(visit.mapTitle)} src={site.mapsEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="block h-64 w-full border-0 sm:h-80" />
+          </div>
         </div>
       </div>
 

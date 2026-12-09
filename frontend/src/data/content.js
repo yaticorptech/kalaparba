@@ -345,4 +345,6 @@ export const footer = {
     { en: 'Mahalasa College', kn: 'ಮಹಾಲಸಾ ಕಾಲೇಜ್' },
   ],
   contact: { en: 'For more information', kn: 'ಹೆಚ್ಚಿನ ಮಾಹಿತಿಗಾಗಿ' },
+  // Over the map at the foot of the page.
+  findUs: { en: 'Find us', kn: 'ಸ್ಥಳ' },
 }
