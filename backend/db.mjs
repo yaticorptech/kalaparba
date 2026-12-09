@@ -1,4 +1,5 @@
-// Applications live in one SQLite file (Node's built-in driver, nothing to install).
+// The SQLite file: where applications live on your own computer, and where the live server kept
+// them before it moved to MongoDB (store.mjs). Node's built-in driver, nothing to install.
 import { DatabaseSync } from 'node:sqlite'
 
 export function openDb(file) {

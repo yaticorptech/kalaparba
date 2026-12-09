@@ -1,5 +1,5 @@
 # The application server, as Railway builds it.
-# Node 22.13 or newer is needed for the built-in SQLite database.
+# Node 22.13 or newer is needed for the built-in SQLite driver (used when MONGO_URI is not set, and for the one-time copy into MongoDB).
 FROM node:22-slim
 WORKDIR /app
 

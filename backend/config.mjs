@@ -27,6 +27,9 @@ export function loadConfig(env = process.env) {
     production,
     port: Number(env.PORT) || 8200,
     dataDir: path.resolve(ROOT, env.DATA_DIR || 'data'),
+    // Production keeps its applications in MongoDB: the connection string, database name included.
+    // Left unset (as on your own computer), they are kept in a SQLite file in the data folder.
+    mongoUri: env.MONGO_URI?.trim() || '',
     // The website runs on another address (Vercel), so browsers must be told it may call this server.
     // A comma-separated list, for example: https://kalaparba.vercel.app,https://www.example.in
     corsOrigins: (env.CORS_ORIGIN || '').split(',').map((origin) => origin.trim().replace(/\/$/, '')).filter(Boolean),

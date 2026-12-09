@@ -1,4 +1,6 @@
 // Run with:  npm test
+// The same tests run against MongoDB when TEST_MONGO_URI names a server (never the production one):
+// each test then works in a database of its own, which is removed afterwards.
 import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
@@ -7,10 +9,20 @@ import path from 'node:path'
 import { after, describe, test } from 'node:test'
 import { createApp } from '../app.mjs'
 import { createDrive } from '../drive.mjs'
+import { mongoStore, sqliteStore } from '../store.mjs'
 
 const JPEG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(64, 1)])
 const tempDirs = []
 const servers = []
+const stores = []
+const MONGO = process.env.TEST_MONGO_URI
+/** The store a test server uses: the data folder's own SQLite file, or its own MongoDB database. */
+async function openTestStore(dataDir) {
+  fs.mkdirSync(dataDir, { recursive: true })
+  const store = MONGO ? await mongoStore(MONGO, { dbName: path.basename(dataDir) }) : sqliteStore(path.join(dataDir, 'kalaparba.db'))
+  stores.push(store)
+  return store
+}
 
 async function start(overrides = {}, deps = {}) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kalaparba-test-'))
@@ -32,7 +44,8 @@ async function start(overrides = {}, deps = {}) {
     ...overrides,
   }
   const clock = { now: new Date('2026-12-03T10:00:00+05:30') }
-  const { app, db, driveSync } = createApp(config, { now: () => clock.now, ...deps })
+  const store = deps.store ?? (await openTestStore(config.dataDir))
+  const { app, driveSync } = createApp(config, { now: () => clock.now, ...deps, store })
   const server = await new Promise((resolve) => {
     const s = app.listen(0, () => resolve(s))
   })
@@ -55,7 +68,7 @@ async function start(overrides = {}, deps = {}) {
     return { status: response.status, json, text, headers: response.headers }
   }
   call.base = base
-  return { call, db, clock, config, dataDir: config.dataDir, driveSync }
+  return { call, store, clock, config, dataDir: config.dataDir, driveSync }
 }
 
 function form(overrides = {}, { photos = [JPEG, JPEG, JPEG] } = {}) {
@@ -87,8 +100,12 @@ const adminLogin = async (call) => {
   return { Authorization: `Bearer ${json.token}` }
 }
 
-after(() => {
+after(async () => {
   for (const server of servers) server.close()
+  for (const store of stores) {
+    await store.drop?.().catch(() => {})
+    await store.close().catch(() => {})
+  }
   for (const dir of tempDirs) fs.rmSync(dir, { recursive: true, force: true })
 })
 
@@ -252,15 +269,15 @@ describe('paying through Razorpay', () => {
   const signPayment = (orderId, paymentId) => crypto.createHmac('sha256', razorpay.keySecret).update(`${orderId}|${paymentId}`).digest('hex')
 
   test('an order left by the practice screen or by other keys is replaced with one Razorpay knows', async () => {
-    const { call, db } = await start({ paymentMode: 'razorpay', razorpay }, { fetchImpl })
+    const { call, store } = await start({ paymentMode: 'razorpay', razorpay }, { fetchImpl })
     const created = (await call('POST', '/api/applications', { body: form() })).json
     const headers = { 'x-application-token': created.token }
     const ask = async () => (await call('POST', `/api/applications/${created.ref}/order`, { headers })).json.orderId
-    const leave = (orderId, key) => db.prepare('UPDATE applications SET order_id = ?, order_key = ? WHERE ref = ?').run(orderId, key, created.ref)
+    const leave = (orderId, key) => store.applications.setOrder(created.ref, orderId, key)
 
     // Started while the server had no keys: the practice screen left a pretend order behind.
     for (const key of ['', null]) {
-      leave('order_test_0123456789abcdef', key)
+      await leave('order_test_0123456789abcdef', key)
       const before = orders.length
       const fresh = await ask()
       assert.equal(orders.length, before + 1, 'Razorpay is asked for a real order')
@@ -269,11 +286,11 @@ describe('paying through Razorpay', () => {
     }
 
     // Made with test keys that have since been swapped for other ones.
-    leave('order_fromOtherKeys', 'rzp_test_previous')
+    await leave('order_fromOtherKeys', 'rzp_test_previous')
     assert.notEqual(await ask(), 'order_fromOtherKeys')
 
     // From before the key was recorded, and not a practice one: still good.
-    leave('order_olderReal', null)
+    await leave('order_olderReal', null)
     const before = orders.length
     assert.equal(await ask(), 'order_olderReal')
     assert.equal(orders.length, before)
@@ -540,9 +557,9 @@ describe('keeping the photographs in Google Drive', () => {
     assert.equal((await call('GET', `/api/admin/applications/${created.json.ref}/artworks/1`, { headers })).status, 200, 'shown from the server meanwhile')
 
     // Tried again by itself: once more in vain, then it goes through.
-    for (let tries = 0; tries < 200 && driveSync.status().waiting; tries += 1) await new Promise((resolve) => setTimeout(resolve, 10))
+    for (let tries = 0; tries < 200 && (await driveSync.status()).waiting; tries += 1) await new Promise((resolve) => setTimeout(resolve, 10))
     await driveSync.settled()
-    assert.deepEqual(driveSync.status(), { configured: true, folder: 'https://drive.google.com/drive/folders/top-folder', copied: 3, waiting: 0, error: null, errorAt: null })
+    assert.deepEqual(await driveSync.status(), { configured: true, folder: 'https://drive.google.com/drive/folders/top-folder', copied: 3, waiting: 0, error: null, errorAt: null })
     assert.equal(drive.folders.length, 1, 'the folder made on the first try is used again')
     assert.deepEqual(drive.files.map((file) => file.parent), ['folder-1', 'folder-1', 'folder-1'])
     assert.deepEqual(onServer(dataDir), [])
@@ -556,7 +573,7 @@ describe('keeping the photographs in Google Drive', () => {
     await driveSync.settled()
     assert.equal(onServer(dataDir).length, 1, 'the server keeps its copy')
     assert.deepEqual(drive.kept(), [], 'the damaged one is taken out of Drive')
-    assert.equal(driveSync.status().waiting, 1)
+    assert.equal((await driveSync.status()).waiting, 1)
 
     await driveSync.kick()
     assert.deepEqual(drive.kept().map((file) => file.stored), [JPEG])
@@ -588,7 +605,7 @@ describe('keeping the photographs in Google Drive', () => {
     await driveSync.settled()
     assert.deepEqual(onServer(first.dataDir), [])
     assert.deepEqual(drive.kept().map((file) => [file.id, file.name]), [['file-1', '1 Monsoon at Malpe.jpg'], ['file-3', '2 Paddy fields.jpg']])
-    assert.equal(driveSync.status().copied, 2)
+    assert.equal((await driveSync.status()).copied, 2)
   })
 })
 
@@ -685,7 +702,7 @@ describe('the launch screen', () => {
     assert.equal((await call('GET', '/api/admin/launch', { headers })).json.enabled, true, 'the setting is kept; only the time has passed')
   })
 
-  test('with no time set it waits for Launch now, which opens the website fifteen seconds later', async () => {
+  test('with no time set it waits for Launch now, which opens the website a minute later', async () => {
     const { call, clock } = await start()
     const headers = await adminLogin(call)
     assert.equal((await call('POST', '/api/admin/launch/now', { headers })).status, 409, 'nothing to launch while the screen is off')
@@ -693,9 +710,9 @@ describe('the launch screen', () => {
     assert.deepEqual((await call('GET', '/api/launch')).json, { active: true, at: null, sound: true, now: '2026-12-03T04:30:00.000Z' })
 
     const launched = await call('POST', '/api/admin/launch/now', { headers })
-    assert.equal(launched.json.at, '2026-12-03T04:30:15.000Z')
+    assert.equal(launched.json.at, '2026-12-03T04:31:00.000Z')
     assert.equal((await call('GET', '/api/launch')).json.active, true)
-    clock.now = new Date(clock.now.getTime() + 15000)
+    clock.now = new Date(clock.now.getTime() + 60000)
     assert.equal((await call('GET', '/api/launch')).json.active, false)
 
     // Switching it off, or a date that is not a date, behave as expected.
@@ -757,7 +774,7 @@ describe('registering for the record event', () => {
 
   test('a student, an institution and an art teacher each get a registration number, with no fee', async () => {
     // Payments switched off: the art competition is closed, the free record registration is not.
-    const { call, db } = await start({ paymentMode: 'off' })
+    const { call, store } = await start({ paymentMode: 'off' })
     const config = (await call('GET', '/api/config')).json
     assert.equal(config.open, false)
     assert.deepEqual(config.record, { open: true, deadline: '2026-12-21T18:29:59.000Z', places: 1400 })
@@ -775,7 +792,7 @@ describe('registering for the record event', () => {
     assert.equal(guide.status, 201)
     assert.equal(guide.json.students, 12)
 
-    const saved = db.prepare('SELECT * FROM record_entries WHERE ref = ?').get(one.json.ref)
+    const saved = await store.records.byRef(one.json.ref)
     assert.equal(saved.phone, '9845012345')
     assert.equal(saved.class, '7')
     assert.equal(saved.contact, 'Suma Shetty')
@@ -801,7 +818,7 @@ describe('registering for the record event', () => {
   })
 
   test('sending the same registration twice gives back the same number', async () => {
-    const { call, db } = await start()
+    const { call, store } = await start()
     const first = (await call('POST', '/api/record', { body: student })).json
     const again = await call('POST', '/api/record', { body: { ...student, name: 'diya shetty' } })
     assert.equal(again.status, 200)
@@ -810,7 +827,7 @@ describe('registering for the record event', () => {
     // A brother or sister on the same phone number is a separate registration.
     const sibling = await call('POST', '/api/record', { body: { ...student, name: 'Arav Shetty', class: '4' } })
     assert.equal(sibling.status, 201)
-    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM record_entries').get().n, 2)
+    assert.equal(await store.records.count(), 2)
   })
 
   test('closes after the last date', async () => {
@@ -844,5 +861,54 @@ describe('registering for the record event', () => {
     assert.match(csv.headers.get('content-disposition'), /kala-parba-record-event\.csv/)
     assert.ok(csv.text.includes('St Aloysius High School'))
     assert.ok(csv.text.includes('"Light House Hill Road, Kodialbail"'))
+  })
+})
+
+describe('moving from the SQLite file to MongoDB', { skip: !MONGO && 'needs TEST_MONGO_URI' }, () => {
+  test('the first start on MongoDB brings everything over from the file, once, and nothing is lost', async () => {
+    const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kalaparba-test-'))
+    tempDirs.push(dataDir)
+    const file = path.join(dataDir, 'kalaparba.db')
+    const quietly = { log() {}, error() {} }
+
+    // The server as it ran before: everything in the SQLite file.
+    const old = sqliteStore(file)
+    stores.push(old)
+    const before = await start({ dataDir }, { store: old })
+    const paid = (await before.call('POST', '/api/applications', { body: form() })).json
+    const tokenHeader = { 'x-application-token': paid.token }
+    await before.call('POST', `/api/applications/${paid.ref}/order`, { headers: tokenHeader })
+    await before.call('POST', `/api/applications/${paid.ref}/test-pay`, { headers: tokenHeader })
+    const unpaid = (await before.call('POST', '/api/applications', { body: form({ name: 'Second Artist', phone: '9876500002' }) })).json
+    const entry = (await before.call('POST', '/api/record', { body: { kind: 'teacher', name: 'Asha Rao', school: 'Chitra Art Classes', phone: '9741000111', city: 'Udupi', students: 12, agree: true } })).json
+    const oldAdmin = await adminLogin(before.call)
+    await before.call('PUT', '/api/admin/launch', { headers: oldAdmin, body: { enabled: true, at: '2027-01-01T04:30:00.000Z' } })
+    await before.call('PATCH', `/api/admin/applications/${paid.ref}`, { headers: oldAdmin, body: { status: 'selected', note: 'Strong work' } })
+    const listedBefore = (await before.call('GET', '/api/admin/applications', { headers: oldAdmin })).json
+    const detailBefore = (await before.call('GET', `/api/admin/applications/${paid.ref}`, { headers: oldAdmin })).json
+
+    // The same server started with MONGO_URI set.
+    const open = async () => {
+      const store = await mongoStore(MONGO, { dbName: path.basename(dataDir), importFrom: file, log: quietly })
+      stores.push(store)
+      return store
+    }
+    const { call } = await start({ dataDir }, { store: await open() })
+    const admin = await adminLogin(call)
+    const listed = (await call('GET', '/api/admin/applications', { headers: admin })).json
+    assert.deepEqual(listed.applications, listedBefore.applications)
+    assert.deepEqual(listed.totals, listedBefore.totals)
+    assert.deepEqual((await call('GET', `/api/admin/applications/${paid.ref}`, { headers: admin })).json, detailBefore)
+    assert.equal((await call('GET', `/api/admin/applications/${paid.ref}/artworks/2`, { headers: admin })).status, 200, 'the photographs are still served')
+    assert.equal((await call('GET', `/api/applications/${unpaid.ref}`, { headers: { 'x-application-token': unpaid.token } })).json.payment.status, 'pending', 'an artist can still come back and pay')
+    assert.equal((await call('POST', '/api/status', { body: { ref: paid.ref, phone: '9845012345' } })).status, 200)
+    assert.deepEqual((await call('GET', '/api/admin/record', { headers: admin })).json.entries.map((row) => row.ref), [entry.ref])
+    assert.equal((await call('GET', '/api/launch')).json.at, '2027-01-01T04:30:00.000Z')
+
+    // Life goes on in MongoDB; a later restart does not copy the file again.
+    await call('POST', '/api/record', { body: { kind: 'teacher', name: 'Ravi Kumar', school: 'Kala Kendra', phone: '9741000222', city: 'Udupi', students: 5, agree: true } })
+    const again = await open()
+    assert.equal(await again.records.count(), 2)
+    assert.equal((await again.applications.list()).length, 2)
   })
 })

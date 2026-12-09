@@ -20,7 +20,7 @@ Needs Node 22.13 or newer.
 ```bash
 npm run setup                          # installs both folders (once)
 cp backend/.env.example backend/.env   # then set ADMIN_USER, ADMIN_PASSWORD and SESSION_SECRET
-npm run server                         # application server, http://localhost:8200
+npm run server                         # application server, http://localhost:8200 (restarts itself when its code changes)
 npm run dev                            # the site, http://localhost:5200 (in a second terminal)
 npm test                               # server tests
 npm run build                          # builds the site into frontend/dist
@@ -179,8 +179,16 @@ controlled from **Launch screen** in the organisers' page:
 - **Show the launch screen** switches it on and off.
 - **Launch date and time**: the clock counts down to that moment and the website opens by itself.
   Left empty, the screen says "Launching soon" until someone presses Launch now.
-- **Launch now** is for a launch ceremony: every launch screen that is open counts down the last
-  seconds together and the website opens about fifteen seconds after the press.
+- **Launch now** is for a launch ceremony: every launch screen that is open plays the last minute
+  together and the website opens one minute after the press.
+- **The last minute** (after Launch now, or before a set time): until then the dial is a plain
+  clock. Then the second hand goes round once from 12 and uncovers five of the fair's events, the
+  National Art Competition first, an equal slice of the dial each: a photograph cut like a slice
+  of pie with the event's name written round its outer edge. As each one's turn begins its name
+  also appears in large letters beside the clock, with a soft ding. The last ten seconds are
+  counted in the middle, and "We are live!" is shown with the fair's dates and venue. The events and their names are `events` in `frontend/src/data/launch.js` (add or
+  remove one and the dial divides itself again); their photographs are the highlights'
+  photographs in `frontend/src/data/curation.js`.
 - **Open the guest's button** fills the screen with one big Launch button for the guest of honour
   (`/admin.html#/launch/guest`, signed-in organisers only). The press does what Launch now does,
   and the countdown and then the website follow on that same screen. Because the press is a tap,
@@ -190,7 +198,7 @@ controlled from **Launch screen** in the organisers' page:
   silent until the page has been tapped or clicked once, so the screen asks for that tap; at a
   ceremony, tap the big screen once beforehand.
 - Three links let the organisers look first: the launch screen (`/?launch=preview`), a rehearsal
-  of the last ten seconds (`/?launch=final`), and the website behind the screen.
+  of the last minute (`/?launch=final`), and the website behind the screen.
 
 Open pages ask the server every five seconds, so a change reaches them without a refresh. The
 setting is kept in the database (`site_settings`), not in `.env`. The screen is a curtain over the
@@ -201,10 +209,34 @@ While the website waits for the server's answer on a first visit it shows a dark
 
 ### Where applications are kept
 
-`backend/data/` on your own computer (ignored by git): `kalaparba.db` (applications and the
-record event registrations) and
-`uploads/<reference>/1.jpg`, `2.jpg`, `3.jpg`. On Railway it is the volume that `DATA_DIR` points at.
-**Back this folder up.** Deleting it deletes every application.
+**On the live server: MongoDB.** When `MONGO_URI` is set (it is, on Railway), applications,
+record event registrations and the launch settings are kept in the MongoDB database that
+connection string names (`kalaparba` on the Atlas cluster), in the collections `applications`
+(each with its photographs' details inside it), `record_entries` and `site_settings`.
+
+- The first time the server starts with `MONGO_URI` and finds MongoDB empty, it copies
+  everything from the SQLite file it used before (`kalaparba.db` in the data folder) and says so
+  in its start-up lines. It does this once; the file is left as it was, as a backup.
+- If MongoDB cannot be reached, the server refuses to start instead of quietly writing to the
+  file again, so applications are never split between two places. In MongoDB Atlas, **Network
+  Access** must allow connections from anywhere (`0.0.0.0/0`), because Railway's address changes.
+- The connection string contains the database password: it is a secret, like the Razorpay keys.
+  It lives in Railway's Variables only. Do not put it in `backend/.env` on your own computer,
+  or your practice applications would go into the live database.
+
+**On your own computer: a file.** `backend/data/` (ignored by git) holds `kalaparba.db`, a
+SQLite file with the same things in it, so nothing needs installing or signing up for.
+
+**The photographs** are not in either database: they are files in
+`uploads/<reference>/1.jpg`, `2.jpg`, `3.jpg` in the data folder. On Railway that folder is the
+volume that `DATA_DIR` points at, so the volume is still needed.
+**Back the data folder up** (and use Atlas's own backups for MongoDB).
+
+`backend/store.mjs` holds both ways of storing; the rest of the server does not know which one
+it is using. `npm test` runs on the SQLite file; `TEST_MONGO_URI=mongodb://localhost:27017 npm test`
+runs the very same tests against a MongoDB of your choice (each test in a throwaway database of
+its own; never point it at the live cluster).
+
 These are the applicants' own uploads; the site's photographs still come only from Google Drive.
 Once "Photographs in Google Drive" (below) is set up, the uploads are moved to Drive and this
 folder holds only the database and the photographs still waiting to go.
@@ -234,8 +266,8 @@ need more than that.
 - The folder is private to the Google account that set it up. Share it with the jury from Drive
   (as viewers, so nothing is deleted by accident). You may rename or move it.
 - **Drive holds the only copy.** A photograph deleted there is gone from the organisers' page too;
-  Drive keeps deleted files in its bin for 30 days. The database (`kalaparba.db`) stays on the
-  server and still needs backing up.
+  Drive keeps deleted files in its bin for 30 days. The applications themselves are in the
+  database (MongoDB on the live server), which has its own backups.
 
 To set it up (once, about ten minutes):
 
@@ -263,17 +295,19 @@ Do it in this order, because each part needs the other's address.
 
 ### 1. The server on Railway (`backend/`)
 
-1. Create a Railway project from this repository and set the service's **Root Directory** to
-   `backend`. Railway builds it from `backend/Dockerfile`. (`backend/railway.json` adds a health
-   check on `/health`; if Railway does not pick it up, give its path as `/backend/railway.json`
-   in the service settings, or simply set the health check path to `/health` there.)
-2. Add a **volume** to the service, mounted at `/data`. Without it every deployment starts with
-   an empty database and the applications are lost.
+1. The Railway service is connected to the GitHub repository, branch `main`, with **Root
+   Directory** `backend`. Railway builds it from `backend/Dockerfile`. Every push to `main` that
+   changes something under `backend/` deploys the server (watch path `/backend/**`, so a change to
+   the website alone does not restart it). The health check (`/health`) and the restart policy are
+   set in the service's settings; Railway no longer reads `backend/railway.json`.
+2. Add a **volume** to the service, mounted at `/data`. The artists' photographs wait there
+   until they are moved to Google Drive; without it every deployment would lose them.
 3. In **Variables** set:
 
    | Variable | Value |
    | --- | --- |
    | `DATA_DIR` | `/data` (the volume) |
+   | `MONGO_URI` | The MongoDB connection string, database name included (`mongodb+srv://user:password@cluster.../kalaparba`). See "Where applications are kept". |
    | `ADMIN_USER`, `ADMIN_PASSWORD` | The organisers' user ID and password |
    | `SESSION_SECRET` | Any long random text |
    | `TRUST_PROXY` | `1` |
@@ -286,7 +320,7 @@ Do it in this order, because each part needs the other's address.
    arrive, set `PAYMENTS=test` (a clearly labelled practice screen, no money moves) and remove it afterwards.
 4. Under **Networking** generate a public address, for example
    `https://kalaparba-api.up.railway.app`. Opening it should show `{"service":"Kala Parba application server","ok":true}`.
-5. Keep it to one instance. The database is a single file on the volume and cannot be shared between copies.
+5. Keep it to one instance: the photographs waiting on the volume cannot be shared between copies.
 
 ### 2. The website on Vercel (`frontend/`)
 
@@ -298,8 +332,9 @@ Do it in this order, because each part needs the other's address.
 3. To publish by hand instead of pushing, run `npx vercel deploy --prod` from the project's top
    folder (not from inside `frontend/`, because Vercel adds the root directory itself).
 
-The server on Railway is **not** connected to GitHub: after changing `backend/`, run `railway up`
-inside `backend/`.
+Both are connected to GitHub, so nothing is published by hand: push to `main` and Vercel
+publishes the website while Railway deploys the server if `backend/` changed. Do not use
+`railway up` any more: the service expects the whole repository, not the `backend/` folder alone.
 
 ### 3. Join them up
 

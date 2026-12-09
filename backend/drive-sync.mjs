@@ -25,18 +25,10 @@ export const fileName = (work) => `${[work.position, tidy(work.title, 100)].filt
 const FIRST_RETRY_MS = 60_000
 const LONGEST_RETRY_MS = 15 * 60_000
 
-export function createDriveSync({ db, drive, uploadsDir, now = () => new Date(), log = console, retryMs = FIRST_RETRY_MS }) {
-  const waiting = db.prepare(
-    `SELECT artworks.id, artworks.position, artworks.title, artworks.file, artworks.mime,
-            applications.id AS application_id, applications.ref, applications.name, applications.category, applications.drive_folder
-       FROM artworks JOIN applications ON applications.id = artworks.application_id
-      WHERE artworks.drive_id IS NULL
-      ORDER BY artworks.id`,
-  )
-  const inDrive = db.prepare('SELECT id, file, drive_id FROM artworks WHERE drive_id IS NOT NULL ORDER BY id')
-  const counts = db.prepare('SELECT COUNT(drive_id) AS copied, COUNT(*) - COUNT(drive_id) AS waiting FROM artworks')
-  const setFolder = db.prepare('UPDATE applications SET drive_folder = ? WHERE id = ?')
-  const setFile = db.prepare('UPDATE artworks SET drive_id = ? WHERE id = ?')
+export function createDriveSync({ store, drive, uploadsDir, now = () => new Date(), log = console, retryMs = FIRST_RETRY_MS }) {
+  const { applications } = store
+  /** A photograph is known by its application's reference and its place among that application's photographs. */
+  const key = (work) => `${work.ref}/${work.position}`
 
   let running = null // the work in progress, if any
   let timer = null // the next try after a failure
@@ -66,7 +58,7 @@ export function createDriveSync({ db, drive, uploadsDir, now = () => new Date(),
    * not, it is sent again.
    */
   async function clearLeftovers() {
-    for (const work of inDrive.all()) {
+    for (const work of await applications.copiedArtworks()) {
       const file = path.join(uploadsDir, work.file)
       if (!fs.existsSync(file)) continue
       let safe = false
@@ -76,7 +68,7 @@ export function createDriveSync({ db, drive, uploadsDir, now = () => new Date(),
         if (error.status !== 404) throw error
       }
       if (safe) release(file)
-      else setFile.run(null, work.id)
+      else await applications.setDriveFile(work.ref, work.position, null)
     }
     checkedLeftovers = true
   }
@@ -86,18 +78,18 @@ export function createDriveSync({ db, drive, uploadsDir, now = () => new Date(),
     const lost = new Set() // photographs whose file is no longer on this server
     for (;;) {
       // Asked afresh each time round: applications keep arriving while earlier ones are moved.
-      const work = waiting.all().find((item) => !lost.has(item.id))
+      const work = (await applications.waitingArtworks()).find((item) => !lost.has(key(item)))
       if (!work) break
       const file = path.join(uploadsDir, work.file)
       if (!fs.existsSync(file)) {
-        lost.add(work.id)
+        lost.add(key(work))
         continue
       }
       try {
         let folder = work.drive_folder
         if (!folder) {
           folder = await drive.createFolder(folderName(work))
-          setFolder.run(folder, work.application_id)
+          await applications.setDriveFolder(work.ref, folder)
         }
         const buffer = fs.readFileSync(file)
         const id = await drive.upload({ name: fileName(work), mime: work.mime, buffer, parent: folder })
@@ -106,11 +98,11 @@ export function createDriveSync({ db, drive, uploadsDir, now = () => new Date(),
           throw new Error(`The copy of ${work.ref} photograph ${work.position} that reached Drive is not the same as the one here. It is kept on the server and sent again.`)
         }
         // Recorded first, removed second: if the server stops between the two, the file is merely left over (see clearLeftovers).
-        setFile.run(id, work.id)
+        await applications.setDriveFile(work.ref, work.position, id)
         release(file)
       } catch (error) {
         // The application's folder was deleted in Drive: forget it, so the next try makes a new one.
-        if (error.status === 404 && work.drive_folder) setFolder.run(null, work.application_id)
+        if (error.status === 404 && work.drive_folder) await applications.setDriveFolder(work.ref, null)
         throw error
       }
     }
@@ -144,9 +136,9 @@ export function createDriveSync({ db, drive, uploadsDir, now = () => new Date(),
   }
 
   /** What the organisers' page shows: how many photographs are in Drive and how many still wait on the server. */
-  function status() {
+  async function status() {
     if (!drive.configured) return { configured: false, folder: null, copied: 0, waiting: 0, error: null, errorAt: null }
-    const { copied, waiting: left } = counts.get()
+    const { copied, waiting: left } = await applications.driveCounts()
     return { configured: true, folder: folderUrl(drive.folderId), copied, waiting: left, error: left ? (problem?.message ?? null) : null, errorAt: left ? (problem?.at ?? null) : null }
   }
 
