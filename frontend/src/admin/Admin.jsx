@@ -3,7 +3,7 @@
 // record event registrations and the launch screen's controls); the first three can open a single application. The address after the # says where you are,
 // so the browser's back button works.
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react'
-import { CalendarClock, CloudUpload, Download, ExternalLink, FlaskConical, LayoutDashboard, LoaderCircle, LogOut, Menu, RefreshCw, Rocket, Search, Trophy, Users, Wallet, X } from 'lucide-react'
+import { CalendarClock, CloudUpload, Download, ExternalLink, Eye, EyeOff, FlaskConical, LayoutDashboard, LoaderCircle, LogOut, Menu, RefreshCw, Rocket, Search, Trophy, Users, Wallet, X } from 'lucide-react'
 import DriveImage from '../components/DriveImage'
 import { assets, site } from '../data/site'
 import { ApiError, api, apiUrl } from '../lib/api'
@@ -38,6 +38,7 @@ function Emblem({ className }) {
 function SignIn({ onSignedIn }) {
   const [user, setUser] = useState('')
   const [password, setPassword] = useState('')
+  const [shown, setShown] = useState(false) // the eye in the password box
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
 
@@ -105,16 +106,31 @@ function SignIn({ onSignedIn }) {
           <label htmlFor="password" className="mt-4 block text-sm font-bold">
             Password
           </label>
-          <input
-            id="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            aria-describedby={error ? 'sign-in-error' : undefined}
-            className={`${INPUT} mt-1.5`}
-          />
+          <div className="relative mt-1.5">
+            <input
+              id="password"
+              type={shown ? 'text' : 'password'}
+              autoComplete="current-password"
+              autoCapitalize="none"
+              spellCheck={false}
+              required
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              aria-describedby={error ? 'sign-in-error' : undefined}
+              className={`${INPUT} pr-12`}
+            />
+            {/* The eye: look at what was typed before sending it. A button of its own kind, so Enter still signs in. */}
+            <button
+              type="button"
+              onClick={() => setShown((now) => !now)}
+              aria-label={shown ? 'Hide password' : 'Show password'}
+              aria-pressed={shown}
+              title={shown ? 'Hide password' : 'Show password'}
+              className="absolute inset-y-0 right-0 grid w-12 place-items-center rounded-r-xl text-ink/55 transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-azure/20"
+            >
+              {shown ? <EyeOff aria-hidden="true" className="size-5" /> : <Eye aria-hidden="true" className="size-5" />}
+            </button>
+          </div>
           {error && (
             <p id="sign-in-error" role="alert" className="mt-3 rounded-xl bg-flame px-3.5 py-2.5 text-sm font-semibold text-white">
               {error}

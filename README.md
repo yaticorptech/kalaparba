@@ -175,7 +175,8 @@ own computer; it is covered by `npm test` against a stand-in, like the rest.
 
 `/admin` on the website (in development `http://localhost:5200/admin`). The user ID and password are the server's
 `ADMIN_USER` and `ADMIN_PASSWORD` settings (capitals in the user ID do not matter). Without `ADMIN_USER` the
-password alone signs in; without `ADMIN_PASSWORD` the page stays locked.
+password alone signs in; without `ADMIN_PASSWORD` the page stays locked. The eye in the password
+box shows what was typed.
 It is an admin panel with a sidebar and five screens (the address after the `#` says which,
 so the browser's back button works):
 
@@ -386,6 +387,26 @@ publishes the website while Railway deploys the server if `backend/` changed. Do
 
 Vercel preview deployments get a different address each time, so they cannot reach the server
 unless that address is added to `CORS_ORIGIN`.
+
+## Being found in search
+
+People search for the name as one word (`kalaparba`, like the address) and as two (`Kala Parba`),
+so the home page carries both, and the Kannada `ಕಲಾಪರ್ಬ`:
+
+- `frontend/index.html`: the title and description, the one address for the page
+  (`rel="canonical"`, so `www`, `/senior`, `/junior` and `?lang=kn` all count as `https://kalaparba.com/`),
+  the picture and words shown when the link is shared, and the fair's facts in the form search
+  engines read (schema.org: the site's names, the organiser, the event with its dates and place).
+  **When the dates, the venue or the deadline change in `src/data/site.js`, change them here too.**
+- The few lines inside `<div id="root">` are what a reader that does not run scripts sees (some
+  search engines, link previews); the site replaces them as soon as it loads.
+- `frontend/public/robots.txt` and `frontend/public/sitemap.xml`: the sitemap lists the home page
+  and the policy pages. Its address, `https://kalaparba.com/sitemap.xml`, is the one to give Google
+  Search Console. Add a line for any new page.
+- `frontend/public/share.jpg` (1200×630, the banner), `favicon.ico`, `icon-192.png` and
+  `apple-touch-icon.png` (the emblem) are kept on the site itself, so they do not depend on Google Drive.
+- `frontend/vercel.json` sends `www.kalaparba.com` to `kalaparba.com`, so there is one site, not two.
+- The organisers' page says `noindex`: it is never listed.
 
 ## Photos stay in Google Drive
 

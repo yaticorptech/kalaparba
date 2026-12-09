@@ -333,6 +333,8 @@ export const footer = {
   organisedBy: { en: 'Organised by', kn: 'ಆಯೋಜಕರು' },
   organiserAddress: { en: 'Mangaluru 575004', kn: 'ಮಂಗಳೂರು 575004' },
   occasion: { en: 'Held as part of Karavali Utsava', kn: 'ಕರಾವಳಿ ಉತ್ಸವ ಪ್ರಯುಕ್ತ' },
+  // The name as one word, as in the address kalaparba.com: people search for it both ways.
+  alsoWritten: { en: 'Also written Kalaparba · ಕಲಾಪರ್ಬ', kn: 'ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ Kala Parba · Kalaparba' },
   support: { en: 'With the support of', kn: 'ಸಹಕಾರ' },
   productOf: { en: 'A product of', kn: 'ಉತ್ಪನ್ನ:' },
   supporters: [

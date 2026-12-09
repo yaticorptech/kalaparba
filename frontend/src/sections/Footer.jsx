@@ -38,6 +38,7 @@ export default function Footer() {
                 {t(common.name)} <span className="text-accent">2027</span>
               </p>
               <p className="text-white/65">{t(common.descriptor)}</p>
+              <p className="mt-0.5 text-sm text-white/45">{t(footer.alsoWritten)}</p>
             </div>
           </div>
           <p className="mt-7 font-serif text-3xl italic text-accent">{t(common.tagline)}</p>

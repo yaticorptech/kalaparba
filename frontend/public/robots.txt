@@ -1,0 +1,5 @@
+# kalaparba.com: everything on the public site may be read.
+User-agent: *
+Allow: /
+
+Sitemap: https://kalaparba.com/sitemap.xml
