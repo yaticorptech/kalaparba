@@ -81,7 +81,7 @@ function validate(body, files, now) {
   }
   if (values.city.length < 2) fields.city = 'required'
   if (values.state.length < 2) fields.state = 'required'
-  // The medium and size rules belong to the senior category, which sends one to three artworks.
+  // The medium rule belongs to the senior category, which sends one to three artworks (of any size).
   // A junior sends one finished painting on the set topic, in any medium.
   // A senior names one or more main media; they are stored together, as 'watercolour,oil'.
   if (!junior) {

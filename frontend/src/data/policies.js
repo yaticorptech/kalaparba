@@ -84,8 +84,8 @@ export const policies = {
         body: [
           list(
             p(
-              'Senior category: photographs of one to three recent artworks in watercolour, acrylic or oil. Artwork size: 14" × 21" minimum, 24" × 30" maximum.',
-              'ಹಿರಿಯರ ವಿಭಾಗ: ಜಲವರ್ಣ, ಆಕ್ರಿಲಿಕ್ ಅಥವಾ ತೈಲವರ್ಣದ ಇತ್ತೀಚಿನ ಒಂದರಿಂದ ಮೂರು ಕಲಾಕೃತಿಗಳ ಛಾಯಾಚಿತ್ರಗಳು. ಕಲಾಕೃತಿಯ ಅಳತೆ: ಕನಿಷ್ಠ 14" × 21", ಗರಿಷ್ಠ 24" × 30".',
+              'Senior category: photographs of one to three recent artworks in watercolour, acrylic or oil. Artworks of any size are accepted.',
+              'ಹಿರಿಯರ ವಿಭಾಗ: ಜಲವರ್ಣ, ಆಕ್ರಿಲಿಕ್ ಅಥವಾ ತೈಲವರ್ಣದ ಇತ್ತೀಚಿನ ಒಂದರಿಂದ ಮೂರು ಕಲಾಕೃತಿಗಳ ಛಾಯಾಚಿತ್ರಗಳು. ಯಾವುದೇ ಅಳತೆಯ ಕಲಾಕೃತಿಗಳನ್ನು ಸ್ವೀಕರಿಸಲಾಗುತ್ತದೆ.',
             ),
             p(
               'Junior category: a photograph of one finished painting on the topic “Vision India 2047”. Record a video of yourself making the painting and keep it: you must send it if the jury asks for it.',

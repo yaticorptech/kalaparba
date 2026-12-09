@@ -191,10 +191,10 @@ export const apply = {
     senior: {
       name: { en: 'Senior category', kn: 'ಹಿರಿಯರ ವಿಭಾಗ' },
       age: { en: 'Ages 18 and above', kn: '18 ವರ್ಷ ಮೇಲ್ಪಟ್ಟವರು' },
-      // Medium, size and up to three artworks are the senior category's rules only.
+      // Medium and up to three artworks are the senior category's rules only. Any size of artwork is allowed.
       facts: [
         { key: 'medium', en: { label: 'Medium', value: 'Watercolour, acrylic or oil' }, kn: { label: 'ಮಾಧ್ಯಮ', value: 'ಜಲವರ್ಣ, ಆಕ್ರಿಲಿಕ್ ಅಥವಾ ತೈಲವರ್ಣ' } },
-        { key: 'size', en: { label: 'Artwork size', value: '14" × 21" minimum, 24" × 30" maximum' }, kn: { label: 'ಕಲಾಕೃತಿಯ ಅಳತೆ', value: 'ಕನಿಷ್ಠ 14" × 21", ಗರಿಷ್ಠ 24" × 30"' } },
+        { key: 'size', en: { label: 'Artwork size', value: 'Any size' }, kn: { label: 'ಕಲಾಕೃತಿಯ ಅಳತೆ', value: 'ಯಾವುದೇ ಅಳತೆ' } },
         { key: 'entries', en: { label: 'What to send', value: 'Photographs of one to three recent artworks' }, kn: { label: 'ಏನು ಕಳುಹಿಸಬೇಕು', value: 'ಇತ್ತೀಚಿನ ಒಂದರಿಂದ ಮೂರು ಕಲಾಕೃತಿಗಳ ಛಾಯಾಚಿತ್ರಗಳು' } },
         { key: 'gift', en: { label: 'For every participant', value: 'An e-certificate, online, as soon as the fee is paid' }, kn: { label: 'ಎಲ್ಲ ಭಾಗವಹಿಸುವವರಿಗೆ', value: 'ಶುಲ್ಕ ಪಾವತಿಸಿದ ತಕ್ಷಣ ಆನ್‌ಲೈನ್ ಇ-ಪ್ರಮಾಣಪತ್ರ' } },
       ],
