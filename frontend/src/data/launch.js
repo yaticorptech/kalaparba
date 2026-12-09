@@ -31,8 +31,7 @@ export const launch = {
     seconds: { en: 'Seconds', kn: 'ಸೆಕೆಂಡ್' },
   },
   sound: {
-    // A browser stays silent until the visitor touches the page, so the screen asks.
-    ask: { en: 'Tap for the ticking sound', kn: 'ಟಿಕ್ ಟಿಕ್ ಶಬ್ದಕ್ಕಾಗಿ ಒತ್ತಿ' },
+    // The speaker button in the corner.
     off: { en: 'Turn the sound off', kn: 'ಶಬ್ದ ನಿಲ್ಲಿಸಿ' },
     on: { en: 'Turn the sound on', kn: 'ಶಬ್ದ ಹಾಕಿ' },
   },

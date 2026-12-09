@@ -194,9 +194,13 @@ controlled from **Launch screen** in the organisers' page:
   and the countdown and then the website follow on that same screen. Because the press is a tap,
   the sound plays there without asking. It needs the launch screen switched on; the Organisers
   button in the corner leaves it.
-- **Ticking sound** adds the tick, a drum under the last ten seconds and a chime. A browser stays
-  silent until the page has been tapped or clicked once, so the screen asks for that tap; at a
-  ceremony, tap the big screen once beforehand.
+- **Ticking sound** adds the tick, a ding as each event is uncovered, a drum under the last ten seconds and a
+  fanfare as the website opens. It plays by itself:
+  nothing on the screen asks for it. A browser stays silent until the page has been touched once
+  (that is the browser's rule, not ours), so where it is not allowed straight away the sound begins
+  at the first tap, click or key press anywhere. At a ceremony the guest's press of the Launch
+  button is that touch; on any other big screen, click it once beforehand. The speaker button in
+  the corner shows whether the sound is on.
 - Three links let the organisers look first: the launch screen (`/?launch=preview`), a rehearsal
   of the last minute (`/?launch=final`), and the website behind the screen.
 

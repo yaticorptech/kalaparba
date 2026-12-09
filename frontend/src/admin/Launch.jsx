@@ -198,7 +198,7 @@ export default function Launch({ token, onSignedOut }) {
           <Switch
             icon={Volume2}
             label="Ticking sound"
-            hint="The clock ticks, and the last ten seconds get a drum beat. A browser stays silent until the page is tapped once, so the screen asks for that tap."
+            hint="The clock ticks, and the last ten seconds get a drum beat. It plays by itself. A browser stays silent until the page has been touched once, so on a screen nobody has touched the sound begins at the first tap, click or key press (the guest's Launch button counts)."
             checked={draft.sound}
             onChange={(sound) => setDraft((current) => ({ ...current, sound }))}
           />

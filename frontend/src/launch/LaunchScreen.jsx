@@ -366,7 +366,9 @@ export default function LaunchScreen({ at, offset = 0, wantSound = true, preview
   // Which of the fair's events the second hand is uncovering: announced in large letters beside the clock, for those too far away to read the dial.
   const current = running ? Math.min(copy.events.length - 1, Math.floor(((REVEAL_SECONDS - left) / REVEAL_SECONDS) * copy.events.length)) : null
 
-  // ---- Sound. The browser allows it only after the visitor has touched the page.
+  // ---- Sound. It ticks without being asked for. A browser lets a page make sound only once the visitor has
+  // touched it, so it is started straight away where the browser allows that, and otherwise at the first
+  // tap, click or key press anywhere on the screen. Nothing on the screen asks for that touch.
   const sound = useRef(null)
   const [audible, setAudible] = useState(false)
   const [muted, setMuted] = useState(false)
@@ -377,12 +379,11 @@ export default function LaunchScreen({ at, offset = 0, wantSound = true, preview
     let gone = false
     const allow = () => made.unlock().then((ok) => !gone && setAudible(ok))
     allow() // a few browsers allow it straight away
-    window.addEventListener('pointerdown', allow)
-    window.addEventListener('keydown', allow)
+    const touches = ['pointerdown', 'touchend', 'click', 'keydown'] // between them, every browser counts one of these as a touch
+    for (const touch of touches) window.addEventListener(touch, allow)
     return () => {
       gone = true
-      window.removeEventListener('pointerdown', allow)
-      window.removeEventListener('keydown', allow)
+      for (const touch of touches) window.removeEventListener(touch, allow)
       if (!given) made.close() // a sound that was handed in is closed by whoever made it
       sound.current = null
     }
@@ -403,12 +404,12 @@ export default function LaunchScreen({ at, offset = 0, wantSound = true, preview
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current])
 
-  // ---- The launch itself: the chime, the burst, then the website.
+  // ---- The launch itself: the fanfare, the burst, then the website.
   const done = useRef(onDone)
   done.current = onDone
   useEffect(() => {
     if (phase !== 'live') return undefined
-    if (playing) sound.current?.chime()
+    if (playing) sound.current?.fanfare()
     const timer = setTimeout(() => done.current?.(), still ? 1200 : 2700)
     return () => clearTimeout(timer)
     // Only the moment of launch starts this.
@@ -457,15 +458,16 @@ export default function LaunchScreen({ at, offset = 0, wantSound = true, preview
                 </button>
               ))}
             </div>
-            {wantSound && audible && (
+            {wantSound && (
+              // Shows whether the sound is on. Before the browser has allowed it, pressing this (like any touch of the page) starts it.
               <button
                 type="button"
-                aria-label={t(muted ? copy.sound.on : copy.sound.off)}
-                title={t(muted ? copy.sound.on : copy.sound.off)}
-                onClick={() => setMuted((value) => !value)}
+                aria-label={t(!audible || muted ? copy.sound.on : copy.sound.off)}
+                title={t(!audible || muted ? copy.sound.on : copy.sound.off)}
+                onClick={() => audible && setMuted((value) => !value)}
                 className="grid size-10 place-items-center rounded-full border-2 border-white/30 bg-ink/60 transition-colors hover:bg-white hover:text-ink"
               >
-                {muted ? <VolumeX aria-hidden="true" className="size-5" /> : <Volume2 aria-hidden="true" className="size-5" />}
+                {!audible || muted ? <VolumeX aria-hidden="true" className="size-5" /> : <Volume2 aria-hidden="true" className="size-5" />}
               </button>
             )}
           </div>
@@ -481,15 +483,6 @@ export default function LaunchScreen({ at, offset = 0, wantSound = true, preview
             <Paintbrush paint="var(--color-berry)" handle="var(--color-sun)" className="launch-brush absolute left-1/2 top-1/2 h-[132%] lg:h-[124%]" style={{ '--turn': '-31deg', '--d': '-2.5s' }} />
             <Clock now={now} left={left} live={phase === 'live'} label={t(copy.clock)} className="relative w-full" />
           </div>
-
-          {wantSound && !audible && (
-            <p className={`launch-ask flex justify-center lg:col-start-1 lg:row-start-6 lg:mt-3 lg:self-start lg:justify-self-center ${running ? 'max-lg:col-span-2' : ''}`}>
-              <span className="launch-ask-pill inline-flex items-center gap-2 rounded-full border-[2.5px] border-ink bg-sun px-4 py-2 font-bold text-ink shadow-[4px_4px_0_0_#ffffff] max-lg:whitespace-nowrap lg:max-xl:rounded-2xl lg:max-xl:text-sm">
-                <Volume2 aria-hidden="true" className="size-5 shrink-0" />
-                {t(copy.sound.ask)}
-              </span>
-            </p>
-          )}
 
           {phase !== 'live' && <LaunchTitle side className="hidden lg:col-start-1 lg:row-start-2 lg:block" />}
 
