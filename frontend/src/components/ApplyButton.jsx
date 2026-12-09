@@ -33,21 +33,25 @@ export default function ApplyButton({ variant = 'accent', shadow, label = form.p
     style: (shadow ?? SHADOWS[variant]) ? { '--pane-shadow': shadow ?? SHADOWS[variant] } : undefined,
   }
 
+  // The small pill in the header and the deadline strip waits until the server has said whether
+  // there is a form to open, and is left out when there is none: the organisers do not want a
+  // "Call to apply" button there.
+  const compact = variant === 'compact'
+  if (compact && (!ready || !(online || site.registrationUrl))) return null
+
   if (to) {
     return (
       <a href={to} onClick={onClick} {...props}>
         <Brush aria-hidden="true" className="size-4" />
-        {t(label)}
+        {t(compact ? form.applyShort : label)}
       </a>
     )
   }
-  // The small pill waits until the server has said whether there is a form to open.
-  if (variant === 'compact' && !ready) return null
   if (online) {
     return (
       <button type="button" onClick={() => openForm(category)} {...props}>
         <Brush aria-hidden="true" className="size-4" />
-        {t(variant === 'compact' ? form.applyShort : label)}
+        {t(compact ? form.applyShort : label)}
       </button>
     )
   }
@@ -59,9 +63,6 @@ export default function ApplyButton({ variant = 'accent', shadow, label = form.p
       </a>
     )
   }
-  // The small pill in the header and the deadline strip is left out when there is no online
-  // form to open: the organisers do not want a "Call to apply" button there.
-  if (variant === 'compact') return null
   return (
     <a href={`tel:+91${site.phone}`} {...props}>
       <Phone aria-hidden="true" className="size-4" />

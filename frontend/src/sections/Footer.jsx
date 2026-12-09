@@ -99,8 +99,11 @@ export default function Footer() {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 pb-28 pt-5 text-sm text-white/55 sm:px-6 md:pb-5 lg:px-8">
           <p>© 2027 {t(common.organiser)}</p>
           <p className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <span>
-              {t(footer.developedBy)} <span className="font-bold text-white">Yaticorp</span>
+            <span className="inline-flex items-center gap-2.5">
+              {t(footer.productOf)}
+              <a href={brand.yaticorpUrl} target="_blank" rel="noopener" className="rounded-sm opacity-90 transition-opacity hover:opacity-100">
+                <img src={brand.yaticorp} alt="Yaticorp" width={brand.yaticorpSize[0]} height={brand.yaticorpSize[1]} loading="lazy" className="h-4 w-auto" />
+              </a>
             </span>
             <a href="#top" aria-label={t(common.name)} className="grid size-9 place-items-center rounded-full border-2 border-white/30 text-white transition-colors hover:border-accent hover:bg-accent hover:text-ink">
               <ArrowUp aria-hidden="true" className="size-4" />

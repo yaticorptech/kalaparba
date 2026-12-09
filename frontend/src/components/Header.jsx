@@ -2,9 +2,8 @@ import { useEffect, useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import DriveImage from './DriveImage'
 import ApplyButton from './ApplyButton'
-import { Swatches } from './Palette'
 import { assets, site } from '../data/site'
-import { common, nav, paletteCopy } from '../data/content'
+import { common, nav } from '../data/content'
 import { useLang } from '../lib/lang'
 
 export function LangToggle() {
@@ -79,7 +78,7 @@ export default function Header() {
             <LangToggle />
             {applyOpen && (
               <span className="hidden md:block">
-                <ApplyButton variant="compact" />
+                <ApplyButton variant="compact" to="#competitions" />
               </span>
             )}
             <button
@@ -115,10 +114,6 @@ export default function Header() {
                 </li>
               ))}
             </ul>
-            <div className="mt-8 flex items-center gap-4">
-              <span className="text-sm font-bold uppercase tracking-[0.16em] text-white/60">{t(paletteCopy.label)}</span>
-              <Swatches />
-            </div>
             {applyOpen && (
               <div className="mt-8 pr-2">
                 <ApplyButton to="#competitions" onClick={() => setOpen(false)} className="w-full" />

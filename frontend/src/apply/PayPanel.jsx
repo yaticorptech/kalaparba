@@ -8,11 +8,12 @@ import { payWithRazorpay } from './razorpay'
 import { Notice, PRIMARY, SECONDARY, rupees } from './ui'
 
 /**
- * Collects the fee for a saved application. `autoStart` opens the payment
- * window straight away (used right after the form is submitted). `compact`
- * leaves out the reference card, for screens that already show it.
+ * Collects the fee for an application that has been sent but is not complete
+ * until the fee is paid. The artist is given the reference only afterwards.
+ * `autoStart` opens the payment window straight away (used right after the
+ * form is submitted).
  */
-export default function PayPanel({ application, token, autoStart = false, compact = false, onPaid }) {
+export default function PayPanel({ application, token, autoStart = false, onPaid }) {
   const { t } = useLang()
   const [busy, setBusy] = useState(null) // 'opening' | 'confirming'
   const [error, setError] = useState(null)
@@ -79,13 +80,10 @@ export default function PayPanel({ application, token, autoStart = false, compac
 
   return (
     <div className="space-y-5">
-      {!compact && (
-        <div className="pane rounded-3xl bg-white p-5 sm:p-7">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-ink/60">{t(form.done.reference)}</p>
-          <p className="mt-1 font-display text-4xl font-extrabold tracking-tight sm:text-5xl">{ref}</p>
-          <p className="mt-4 text-lg font-medium">{t(form.pay.pending)}</p>
-        </div>
-      )}
+      <div className="pane rounded-3xl bg-white p-5 sm:p-7">
+        <p className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{fee}</p>
+        <p className="mt-2 text-lg font-medium">{t(form.pay.pending)}</p>
+      </div>
 
       {error && <Notice>{error}</Notice>}
 
@@ -114,13 +112,10 @@ export default function PayPanel({ application, token, autoStart = false, compac
           </div>
         </div>
       ) : (
-        <>
-          <button type="button" onClick={pay} disabled={Boolean(busy)} className={`${PRIMARY} w-full sm:w-auto`}>
-            {busy ? <LoaderCircle aria-hidden="true" className="size-5 animate-spin" /> : <IndianRupee aria-hidden="true" className="size-5" />}
-            {busy ? t(form.progress[busy]) : t(form.pay.payNow)(fee)}
-          </button>
-          {!compact && <p className="text-ink/70">{t(form.pay.later)}</p>}
-        </>
+        <button type="button" onClick={pay} disabled={Boolean(busy)} className={`${PRIMARY} w-full sm:w-auto`}>
+          {busy ? <LoaderCircle aria-hidden="true" className="size-5 animate-spin" /> : <IndianRupee aria-hidden="true" className="size-5" />}
+          {busy ? t(form.progress[busy]) : t(form.pay.payNow)(fee)}
+        </button>
       )}
     </div>
   )

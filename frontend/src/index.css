@@ -508,3 +508,303 @@ h3 {
   background-repeat: repeat-x;
   background-position: 0 0.42rem, 0 calc(100% - 0.42rem);
 }
+
+/* ---------- The launch screen (src/launch/) ---------- */
+
+/* The band of paints turns around the dial, the beads outside it turn the other way.
+   The clock is drawn around its own middle, so everything here turns about 0 0. */
+@keyframes launch-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.launch-ring {
+  animation: launch-turn 36s linear infinite;
+}
+.launch-ring-back {
+  animation: launch-turn 80s linear infinite reverse;
+}
+.launch-clock.is-racing .launch-ring {
+  animation-duration: 4s;
+}
+.launch-clock.is-racing .launch-ring-back {
+  animation-duration: 9s;
+}
+.launch-clock {
+  filter: drop-shadow(0 0 60px rgb(255 198 26 / 0.22));
+}
+/* The second hand jumps and settles, like the hand of a wall clock. */
+.launch-second {
+  transition: transform 0.32s cubic-bezier(0.3, 2.3, 0.5, 1);
+}
+.launch-hand {
+  transition: transform 0.5s ease;
+}
+/* The photograph inside the dial is uncovered in step with the second hand. */
+.launch-unwrap {
+  transition: stroke-dasharray 0.32s cubic-bezier(0.3, 2.3, 0.5, 1);
+}
+.launch-shadow {
+  transition: fill 0.25s ease;
+}
+
+/* The two brushes crossed behind the clock rock a little, as if the clock were being painted. */
+@keyframes launch-brush {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) rotate(var(--turn));
+  }
+  50% {
+    transform: translate(-50%, -50%) rotate(calc(var(--turn) + 3deg));
+  }
+}
+.launch-brush {
+  transform: translate(-50%, -50%) rotate(var(--turn));
+  animation: launch-brush 5s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+  filter: drop-shadow(4px 4px 0 #0e0b26);
+}
+
+/* Each of the last ten numbers lands in the dial. */
+@keyframes launch-count {
+  from {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(1);
+  }
+}
+.launch-count {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: launch-count 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+
+/* A number in the countdown drops into place when it changes. */
+@keyframes launch-flip {
+  from {
+    opacity: 0.3;
+    transform: translateY(-22%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.launch-flip {
+  animation: launch-flip 0.28s ease-out both;
+}
+
+@keyframes launch-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.2;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+.launch-dots span {
+  animation: launch-dot 1.5s ease-in-out infinite;
+}
+.launch-dots span:nth-child(2) {
+  animation-delay: 0.25s;
+}
+.launch-dots span:nth-child(3) {
+  animation-delay: 0.5s;
+}
+
+@keyframes launch-nudge {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+.launch-ask {
+  animation: launch-nudge 1.4s ease-in-out infinite;
+}
+
+/* The website opens: the words pop, paint flies out from the middle, and a coat of yellow closes over it all. */
+@keyframes launch-live {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotate(-4deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.08) rotate(1deg);
+  }
+  to {
+    transform: none;
+  }
+}
+.launch-live {
+  animation: launch-live 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+@keyframes launch-drop {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.2);
+  }
+  75% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--turn)) scale(1);
+  }
+}
+.launch-drop {
+  opacity: 0;
+  animation: launch-drop 1.5s cubic-bezier(0.1, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes launch-splat {
+  from {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) rotate(var(--turn)) scale(0);
+  }
+  60% {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--turn)) scale(2.2);
+  }
+}
+.launch-splat {
+  opacity: 0;
+  animation: launch-splat 1.5s cubic-bezier(0.1, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes launch-wipe {
+  from {
+    clip-path: circle(0% at 50% 50%);
+  }
+  to {
+    clip-path: circle(75% at 50% 50%);
+  }
+}
+.launch-wipe {
+  clip-path: circle(0% at 50% 50%);
+  animation: launch-wipe 0.85s cubic-bezier(0.7, 0, 0.3, 1) 1.75s both;
+}
+
+/* A wide but short screen (a laptop): the name and the countdown close up so nothing falls off the bottom. */
+@media (min-width: 1024px) and (max-height: 800px) {
+  .launch-title {
+    font-size: 2.75rem;
+  }
+  .launch-emblem {
+    width: 4rem;
+    height: 4rem;
+  }
+  /* With the smaller name there is a little more room for the clock than the wide-screen rule allows. */
+  .launch-dial {
+    width: min(40vw, calc(89dvh - 272px));
+  }
+  .launch-tile {
+    padding-block: 0.6rem;
+  }
+  .launch-tile .launch-flip {
+    font-size: 2.75rem;
+  }
+  .launch-extra {
+    display: none;
+  }
+}
+
+/* The guest of honour's launch button (launch/GuestLaunch.jsx): a dome that goes down when pressed, with rings spreading from it. */
+.guest-button {
+  box-shadow:
+    0 0.9rem 0 0 #8f1f10,
+    0 0.9rem 0 0.4rem var(--color-ink),
+    0 2.2rem 3rem rgb(0 0 0 / 0.5);
+  transition:
+    transform 0.09s ease,
+    box-shadow 0.09s ease;
+}
+.guest-button:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+.guest-button:active,
+.guest-button:disabled {
+  transform: translateY(0.7rem);
+  box-shadow:
+    0 0.2rem 0 0 #8f1f10,
+    0 0.2rem 0 0.4rem var(--color-ink),
+    0 0.8rem 1.2rem rgb(0 0 0 / 0.5);
+}
+@keyframes guest-ring {
+  from {
+    opacity: 0.75;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+}
+.guest-ring {
+  animation: guest-ring 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+.guest-ring + .guest-ring {
+  animation-delay: 1.2s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .guest-ring {
+    animation: none;
+    opacity: 0.3;
+    transform: scale(1.12);
+  }
+  .guest-button {
+    transition: none;
+  }
+}
+
+/* While the website is asking whether to show the launch screen: a dark page, and after a moment a turning ring. */
+@keyframes launch-wait {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.launch-wait {
+  animation: launch-wait 0.3s ease 0.7s both, spin-slow 0.9s linear infinite;
+}
+
+/* Visitors who have asked for less motion: the hands still tell the time, nothing spins or flies. */
+.launch.is-still .launch-ring,
+.launch.is-still .launch-ring-back,
+.launch.is-still .launch-ask,
+.launch.is-still .launch-count,
+.launch.is-still .launch-flip,
+.launch.is-still .launch-live,
+.launch.is-still .launch-brush,
+.launch.is-still .bob,
+.launch.is-still .blob {
+  animation: none;
+}
+.launch.is-still .launch-second,
+.launch.is-still .launch-unwrap,
+.launch.is-still .launch-hand {
+  transition: none;
+}
+.launch.is-still .launch-drop,
+.launch.is-still .launch-splat {
+  display: none;
+}
+.launch.is-still .launch-wipe {
+  animation: launch-wait 0.5s ease 0.5s both;
+  clip-path: none;
+}

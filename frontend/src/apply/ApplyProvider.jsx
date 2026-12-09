@@ -6,10 +6,25 @@ const ApplyDialog = lazy(() => import('./ApplyDialog'))
 
 const ApplyContext = createContext({ ready: false, online: false, hasServer: false, recordOpen: false, openForm() {}, openStatus() {}, openRecord() {} })
 
-// A link can open a window directly: /?apply=form (or form:senior, form:junior to open it for
-// one competition), /?apply=status, or /?apply=record for the
+// Each competition's form has an address of its own, for advertisements and shared links:
+// /senior and /junior. The address bar shows it whenever that form is open and goes back to /
+// when it closes. Anything after a "?" (an advertisement's tracking tags, say) is kept.
+const pathCategory = () => window.location.pathname.match(/^\/(senior|junior)\/?$/)?.[1] ?? null
+const TITLES = { senior: 'Senior category · Apply · Kala Parba 2027', junior: 'Junior category · Apply · Kala Parba 2027' }
+const showAddress = (path) => {
+  const query = new URLSearchParams(window.location.search)
+  query.delete('apply')
+  const rest = query.toString()
+  // Replaced, not added: the Back button keeps doing what it did before the form was opened.
+  window.history.replaceState(window.history.state, '', `${path}${rest ? `?${rest}` : ''}`)
+}
+
+// A link can also open a window directly: /?apply=form (or form:senior, form:junior, the older
+// way to open it for one competition), /?apply=status, or /?apply=record for the
 // record event registration (/?apply=record:institution or record:teacher to start on that tab).
 const linkedView = () => {
+  const category = pathCategory()
+  if (category) return `form:${category}`
   const wanted = new URLSearchParams(window.location.search).get('apply') ?? ''
   return wanted === 'status' || /^form(:(senior|junior))?$/.test(wanted) || /^record(:(student|institution|teacher))?$/.test(wanted) ? wanted : null
 }
@@ -21,6 +36,28 @@ const linkedView = () => {
 export function ApplyProvider({ children }) {
   const [config, setConfig] = useState(null) // null: still asking. false: no server answered.
   const [view, setView] = useState(linkedView) // 'form' | 'form:<category>' | 'status' | 'record' | 'record:<who>' | null
+  const [arrived] = useState(pathCategory) // the competition whose address the visitor came in by, if any
+
+  // While a competition's form is open, the address and the tab's title are that competition's.
+  const formFor = view?.startsWith('form:') ? view.slice(5) : null
+  useEffect(() => {
+    if (!formFor) return
+    const title = document.title
+    if (pathCategory() !== formFor) showAddress(`/${formFor}`)
+    document.title = TITLES[formFor]
+    return () => {
+      document.title = title
+    }
+  }, [formFor])
+
+  const close = () => {
+    const category = pathCategory()
+    setView(null)
+    if (!category) return
+    showAddress('/')
+    // Someone who came in by a competition's address is left at that competition's details.
+    if (category === arrived) requestAnimationFrame(() => document.getElementById(`category-${category}`)?.scrollIntoView())
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -57,7 +94,7 @@ export function ApplyProvider({ children }) {
       {children}
       {view && (
         <Suspense fallback={null}>
-          <ApplyDialog view={view} config={config} onClose={() => setView(null)} />
+          <ApplyDialog view={view} config={config} onClose={close} />
         </Suspense>
       )}
     </ApplyContext.Provider>

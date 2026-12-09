@@ -1,25 +1,30 @@
 // The organisers' panel, opened at /admin. English only.
-// A sidebar and a top bar around four screens (overview, applications, payments and the
-// record event registrations); the first three can open a single application. The address after the # says where you are,
+// A sidebar and a top bar around five screens (overview, applications, payments, the
+// record event registrations and the launch screen's controls); the first three can open a single application. The address after the # says where you are,
 // so the browser's back button works.
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { CalendarClock, Download, ExternalLink, FlaskConical, LayoutDashboard, LoaderCircle, LogOut, Menu, RefreshCw, Search, Trophy, Users, Wallet, X } from 'lucide-react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react'
+import { CalendarClock, CloudUpload, Download, ExternalLink, FlaskConical, LayoutDashboard, LoaderCircle, LogOut, Menu, RefreshCw, Rocket, Search, Trophy, Users, Wallet, X } from 'lucide-react'
 import DriveImage from '../components/DriveImage'
 import { assets, site } from '../data/site'
 import { ApiError, api, apiUrl } from '../lib/api'
 import Applications from './Applications'
 import Detail from './Detail'
+import Launch from './Launch'
 import Overview from './Overview'
 import Payments from './Payments'
 import RecordEntries from './RecordEntries'
 import { BTN_SUN, INPUT, NO_FILTERS, day, dayFull, dayKey, enrich } from './shared'
+
+// The guest of honour's launch button fills the screen on its own (#/launch/guest) and brings the launch screen with it.
+const GuestLaunch = lazy(() => import('../launch/GuestLaunch'))
 
 const SESSION_KEY = 'kalaparba-admin'
 const PAGES = {
   overview: { label: 'Overview', icon: LayoutDashboard },
   applications: { label: 'Applications', icon: Users },
   payments: { label: 'Payments', icon: Wallet },
-  record: { label: 'Record event', icon: Trophy },
+  record: { label: 'World record registration', icon: Trophy },
+  launch: { label: 'Launch screen', icon: Rocket },
 }
 
 function Emblem({ className }) {
@@ -31,6 +36,7 @@ function Emblem({ className }) {
 }
 
 function SignIn({ onSignedIn }) {
+  const [user, setUser] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
@@ -40,12 +46,12 @@ function SignIn({ onSignedIn }) {
     setBusy(true)
     setError(null)
     try {
-      onSignedIn((await api('/admin/login', { method: 'POST', body: { password } })).token)
+      onSignedIn((await api('/admin/login', { method: 'POST', body: { user, password } })).token)
     } catch (problem) {
       const code = problem instanceof ApiError ? problem.code : 'network'
       setError(
         {
-          wrong_password: 'That password is not right.',
+          wrong_password: 'That user ID or password is not right.',
           admin_not_configured: 'No organiser password has been set on the server yet. Add ADMIN_PASSWORD to the .env file and restart it.',
           rate_limited: 'Too many tries. Wait fifteen minutes and try again.',
           network: 'Could not reach the application server. Check that it is running.',
@@ -79,14 +85,30 @@ function SignIn({ onSignedIn }) {
           <Emblem className="size-12 border border-ink/10 lg:hidden" />
           <h1 className="mt-4 text-3xl font-bold tracking-tight lg:mt-0">Sign in</h1>
           <p className="mt-1.5 text-ink/65">For organisers of Kala Parba 2027.</p>
-          <label htmlFor="password" className="mt-6 block text-sm font-bold">
+          <label htmlFor="user" className="mt-6 block text-sm font-bold">
+            User ID
+          </label>
+          <input
+            id="user"
+            type="text"
+            inputMode="email"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            autoFocus
+            required
+            value={user}
+            onChange={(event) => setUser(event.target.value)}
+            aria-describedby={error ? 'sign-in-error' : undefined}
+            className={`${INPUT} mt-1.5`}
+          />
+          <label htmlFor="password" className="mt-4 block text-sm font-bold">
             Password
           </label>
           <input
             id="password"
             type="password"
             autoComplete="current-password"
-            autoFocus
             required
             value={password}
             onChange={(event) => setPassword(event.target.value)}
@@ -112,8 +134,8 @@ function SignIn({ onSignedIn }) {
 function useRoute() {
   const read = () => {
     const [page, ref] = window.location.hash.replace(/^#\/?/, '').split('/')
-    // The record event list has no single-entry screen, so anything after its name is ignored.
-    return { page: PAGES[page] ? page : 'overview', ref: ref && page !== 'record' ? ref.toUpperCase() : null }
+    // The record event list and the launch screen have no single-entry screen, so anything after their names is ignored.
+    return { page: PAGES[page] ? page : 'overview', ref: ref && page !== 'record' && page !== 'launch' ? ref.toUpperCase() : null, guest: page === 'launch' && ref === 'guest' }
   }
   const [route, setRoute] = useState(read)
   useEffect(() => {
@@ -130,7 +152,39 @@ function useRoute() {
   return [route, go]
 }
 
-function Sidebar({ page, go, counts, open, onClose, onSignOut }) {
+/** The artwork photographs are moved from the server to Google Drive: how far that has got, and the folder. */
+function DriveCopy({ drive }) {
+  if (!drive) return null
+  const { configured, folder, copied, waiting, error } = drive
+  return (
+    <div className="rounded-2xl bg-white/10 p-4">
+      <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] text-white/60">
+        <CloudUpload aria-hidden="true" className="size-4" />
+        Photographs in Drive
+      </p>
+      {!configured ? (
+        <p className="mt-1.5 text-sm text-white/70">Not set up. The photographs are kept on the server only.</p>
+      ) : (
+        <>
+          <p className="mt-1.5 font-bold">
+            {waiting === 0 ? (copied === 0 ? 'Ready' : `All ${copied} in Drive`) : `${copied} in Drive, ${waiting} waiting on the server`}
+          </p>
+          {error && (
+            <p role="status" className="mt-1.5 rounded-lg bg-flame px-2.5 py-1.5 text-sm font-semibold text-white">
+              {error}
+            </p>
+          )}
+          <a href={folder} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-sun underline decoration-2 underline-offset-2 hover:text-white">
+            Open the folder
+            <ExternalLink aria-hidden="true" className="size-3.5" />
+          </a>
+        </>
+      )}
+    </div>
+  )
+}
+
+function Sidebar({ page, go, counts, drive, open, onClose, onSignOut }) {
   const left = new Date(site.applyDeadline).getTime() - Date.now()
   const daysLeft = Math.floor(left / 86400000)
 
@@ -165,7 +219,7 @@ function Sidebar({ page, go, counts, open, onClose, onSignOut }) {
                 className={`flex items-center gap-3 rounded-xl px-3 py-2.5 font-bold transition-colors ${on ? 'bg-sun text-ink' : 'text-white/75 hover:bg-white/10 hover:text-white'}`}
               >
                 <Icon aria-hidden="true" className="size-5 shrink-0" />
-                <span className="flex-1">{label}</span>
+                <span className="flex-1 leading-tight">{label}</span>
                 {counts[key] != null && (
                   <span className={`rounded-md px-1.5 py-0.5 text-xs tabular-nums ${on ? 'bg-ink/15' : 'bg-white/15'}`}>{counts[key]}</span>
                 )}
@@ -179,6 +233,7 @@ function Sidebar({ page, go, counts, open, onClose, onSignOut }) {
         </nav>
 
         <div className="space-y-3 p-3">
+          <DriveCopy drive={drive} />
           <div className="rounded-2xl bg-white/10 p-4">
             <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] text-white/60">
               <CalendarClock aria-hidden="true" className="size-4" />
@@ -282,6 +337,13 @@ export default function Admin() {
   }
 
   if (!token) return <SignIn onSignedIn={signedIn} />
+  if (route.guest) {
+    return (
+      <Suspense fallback={<div className="fixed inset-0 bg-ink" />}>
+        <GuestLaunch token={token} onExit={() => go('launch')} onSignedOut={signOut} />
+      </Suspense>
+    )
+  }
 
   const search = (query) => {
     setFilters((current) => ({ ...current, query }))
@@ -296,6 +358,7 @@ export default function Admin() {
         page={route.page}
         go={go}
         counts={{ record: record ? record.totals.students || null : null, applications: data ? everyone.length : null, payments: data ? everyone.filter((item) => item.fee === 'pending').length || null : null }}
+        drive={data?.drive}
         open={menu}
         onClose={() => setMenu(false)}
         onSignOut={signOut}
@@ -315,6 +378,12 @@ export default function Admin() {
             <span title="No money is being collected. Add the Razorpay keys to the server to take real payments." className="inline-flex items-center gap-1.5 rounded-full bg-mint px-3 py-1.5 text-xs font-bold max-sm:hidden">
               <FlaskConical aria-hidden="true" className="size-4" />
               Test payments
+            </span>
+          )}
+          {data?.razorpayTest && (
+            <span title="The server has Razorpay's test keys (rzp_test_...). Artists see the real payment window, but no money is collected. Put the live keys on the server before opening applications." className="inline-flex items-center gap-1.5 rounded-full bg-sun px-3 py-1.5 text-xs font-bold max-sm:hidden">
+              <FlaskConical aria-hidden="true" className="size-4" />
+              Razorpay test keys
             </span>
           )}
           <div className="relative max-sm:order-last max-sm:w-full sm:w-64 xl:w-80">
@@ -345,6 +414,12 @@ export default function Admin() {
             Test payments are on: no money is being collected.
           </p>
         )}
+        {data?.razorpayTest && (
+          <p className="flex items-start gap-2.5 rounded-xl bg-sun px-4 py-3 text-sm font-semibold sm:hidden">
+            <FlaskConical aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+            Razorpay test keys are on: no money is being collected.
+          </p>
+        )}
         {data?.paymentMode === 'off' && (
           <p className="flex items-start gap-2.5 rounded-xl bg-flame px-4 py-3 font-semibold text-white">
             <X aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
@@ -369,6 +444,8 @@ export default function Admin() {
             onChanged={() => load({ quiet: true })}
             onSignedOut={signOut}
           />
+        ) : route.page === 'launch' ? (
+          <Launch token={token} onSignedOut={signOut} />
         ) : !data ? (
           !problem && <LoaderCircle aria-label="Loading" className="size-8 animate-spin text-ink/50" />
         ) : onRecord ? (

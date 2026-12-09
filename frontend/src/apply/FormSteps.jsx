@@ -1,7 +1,7 @@
 // The three screens of the application form, and the checks each one runs
 // before the artist can move on. The server repeats every check (backend/app.mjs).
 import { useId, useState } from 'react'
-import { Brush, Cake, Camera, Check, ImagePlus, MapPin, Pencil, UserRound } from 'lucide-react'
+import { Brush, Cake, Camera, Check, ImagePlus, MapPin, Pencil, Trash2, UserRound, Video } from 'lucide-react'
 import { apply as applyCopy } from '../data/content'
 import { INDIAN_STATES, form, media } from '../data/apply-form'
 import { policies, policyCopy } from '../data/policies'
@@ -11,6 +11,11 @@ import { Choice, ErrorText, Field, Group, INPUT, rupees, tenDigits } from './ui'
 export const EMPTY_ABOUT = { name: '', phone: '', email: '', dob: '', city: '', state: '', medium: '', bio: '' }
 export const emptyWork = () => ({ title: '', medium: '', size: '', file: null, preview: '' })
 const MEDIA_KEYS = Object.keys(media)
+/**
+ * An artist can work in several media. The form keeps them as one string, in the
+ * order the buttons are shown ('watercolour,oil'), which is also what the server stores.
+ */
+export const mediaIn = (text) => MEDIA_KEYS.filter((key) => String(text ?? '').split(',').includes(key))
 
 const pad = (n) => String(n).padStart(2, '0')
 /** The latest birthday that makes someone `years` old today, as YYYY-MM-DD. */
@@ -26,8 +31,18 @@ export function categoryOf(dob) {
   return dob > bornBy(SENIOR_MIN_AGE) ? 'junior' : 'senior'
 }
 
-/** How many artworks a category sends: three recent works for seniors, one painting on the topic for juniors. */
+/** How many artworks a category can send: up to three recent works for seniors, one painting on the topic for juniors. */
 export const worksFor = (category) => (category === 'junior' ? 1 : 3)
+
+/**
+ * The artworks that will be sent, each with its number on the form. The first is
+ * always one of them; a senior's second and third count once they have a photograph.
+ */
+export const worksToSend = (works, category) =>
+  works
+    .slice(0, worksFor(category))
+    .map((work, i) => ({ work, n: i + 1 }))
+    .filter(({ work, n }) => n === 1 || work.file)
 
 /** `chosen` is the competition the form was opened for, if any: the date of birth must then belong to it. */
 export function checkAbout(values, chosen) {
@@ -46,7 +61,7 @@ export function checkAbout(values, chosen) {
   if (values.city.trim().length < 2) errors.city = 'required'
   if (values.state.trim().length < 2) errors.state = 'choose'
   // The medium rule is the senior category's.
-  if (!values.medium && (chosen ?? categoryOf(values.dob)) !== 'junior') errors.medium = 'choose'
+  if (mediaIn(values.medium).length === 0 && (chosen ?? categoryOf(values.dob)) !== 'junior') errors.medium = 'choose'
   return errors
 }
 
@@ -54,6 +69,8 @@ export function checkWorks(works, current = {}, category = 'senior') {
   const errors = {}
   works.slice(0, worksFor(category)).forEach((work, i) => {
     const n = i + 1
+    // Only the first artwork is compulsory. Another one left without a photograph and a title is not sent.
+    if (n > 1 && !work.file && !work.title.trim()) return
     // A file the artist picked that turned out not to be a picture keeps its own message.
     if (!work.file) errors[`photo${n}`] = current[`photo${n}`] === 'notImage' ? 'notImage' : 'photo'
     if (!work.title.trim()) errors[`title${n}`] = 'required'
@@ -256,7 +273,18 @@ export function AboutStep({ values, set, errors, fees, chosen, onSwitch }) {
       </Group>
 
       <Group icon={Brush} tint="bg-berry text-white" title={t(g.art.title)}>
-        {category !== 'junior' && <Choice legend={t(f.medium.label)} name="apply-medium" value={values.medium} onChange={(value) => set('medium', value)} options={mediaOptions(t)} error={errors.medium} />}
+        {category !== 'junior' && (
+          <Choice
+            multiple
+            legend={t(f.medium.label)}
+            hint={t(f.medium.hint)}
+            name="apply-medium"
+            value={mediaIn(values.medium)}
+            onChange={(keys) => set('medium', mediaIn(keys.join(',')).join(','))}
+            options={mediaOptions(t)}
+            error={errors.medium}
+          />
+        )}
         <Field label={t(f.bio.label)} hint={t(f.bio.hint)} optional>
           {(control) => <textarea {...control} rows={4} maxLength={600} value={values.bio} onChange={(e) => set('bio', e.target.value)} className={INPUT} />}
         </Field>
@@ -267,7 +295,7 @@ export function AboutStep({ values, set, errors, fees, chosen, onSwitch }) {
 
 const COLOURS = ['bg-flame text-white', 'bg-azure text-white', 'bg-leaf text-ink']
 
-export function WorksStep({ works, setWork, pickPhoto, errors, category }) {
+export function WorksStep({ works, setWork, pickPhoto, removePhoto, errors, category }) {
   const { t } = useLang()
   const w = form.works
   const junior = category === 'junior'
@@ -276,6 +304,12 @@ export function WorksStep({ works, setWork, pickPhoto, errors, category }) {
   return (
     <div className="space-y-6">
       <StepHeading title={t(lead.heading)} intro={t(lead.intro)} />
+      {junior && (
+        <p className="flex items-start gap-3 rounded-2xl border-[2.5px] border-ink bg-sun/50 px-4 py-3 font-semibold">
+          <Video aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+          {t(w.junior.video)}
+        </p>
+      )}
 
       {works.slice(0, worksFor(category)).map((work, i) => {
         const n = i + 1
@@ -286,6 +320,7 @@ export function WorksStep({ works, setWork, pickPhoto, errors, category }) {
             <h4 className="flex items-center gap-3 font-display text-xl font-extrabold">
               <span className={`grid size-9 place-items-center rounded-full border-2 border-ink text-base ${COLOURS[i]}`}>{n}</span>
               {name}
+              {n > 1 && <span className="text-sm font-semibold text-ink/55">({t(form.optional)})</span>}
             </h4>
 
             <div className="mt-4 grid gap-5 sm:grid-cols-[12rem_1fr]">
@@ -323,6 +358,13 @@ export function WorksStep({ works, setWork, pickPhoto, errors, category }) {
                   )}
                 </label>
                 <ErrorText code={photoError} />
+                {/* An artwork that is optional can be taken out again. */}
+                {n > 1 && work.preview && (
+                  <button type="button" onClick={() => removePhoto(i)} className="mt-2 inline-flex items-center gap-1.5 rounded-full border-2 border-ink px-3 py-1 text-sm font-bold hover:bg-ink hover:text-white">
+                    <Trash2 aria-hidden="true" className="size-4" />
+                    {t(w.remove)}
+                  </button>
+                )}
               </div>
 
               <div className="space-y-4">
@@ -354,7 +396,7 @@ export function ReviewStep({ values, works, agree, setAgree, errors, goTo, categ
     [t(f.dob.label), born],
     [t(form.category.label), t(form.category[category])],
     [t(f.city.label), [values.city, values.state].filter(Boolean).join(', ')],
-    category !== 'junior' && [t(f.medium.label), t(media[values.medium])],
+    category !== 'junior' && [t(f.medium.label), mediaIn(values.medium).map((key) => t(media[key])).join(', ')],
   ].filter(Boolean)
   const EditButton = ({ step }) => (
     <button type="button" onClick={() => goTo(step)} className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink px-3 py-1 text-sm font-bold hover:bg-ink hover:text-white">
@@ -388,8 +430,8 @@ export function ReviewStep({ values, works, agree, setAgree, errors, goTo, categ
           <EditButton step={1} />
         </div>
         <ul className="mt-4 grid grid-cols-3 gap-3">
-          {works.slice(0, worksFor(category)).map((work, i) => (
-            <li key={i}>
+          {worksToSend(works, category).map(({ work, n }) => (
+            <li key={n}>
               <img src={work.preview} alt="" className="aspect-square w-full rounded-xl border-2 border-ink bg-ink object-contain" />
               <p className="mt-1.5 break-words text-sm font-bold leading-snug">{work.title}</p>
               <p className="text-sm text-ink/65">{[category !== 'junior' && t(media[work.medium]), work.size].filter(Boolean).join(' · ')}</p>

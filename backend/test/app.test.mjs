@@ -6,6 +6,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { after, describe, test } from 'node:test'
 import { createApp } from '../app.mjs'
+import { createDrive } from '../drive.mjs'
 
 const JPEG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(64, 1)])
 const tempDirs = []
@@ -31,7 +32,7 @@ async function start(overrides = {}, deps = {}) {
     ...overrides,
   }
   const clock = { now: new Date('2026-12-03T10:00:00+05:30') }
-  const { app, db } = createApp(config, { now: () => clock.now, ...deps })
+  const { app, db, driveSync } = createApp(config, { now: () => clock.now, ...deps })
   const server = await new Promise((resolve) => {
     const s = app.listen(0, () => resolve(s))
   })
@@ -53,7 +54,8 @@ async function start(overrides = {}, deps = {}) {
     }
     return { status: response.status, json, text, headers: response.headers }
   }
-  return { call, db, clock, config, dataDir }
+  call.base = base
+  return { call, db, clock, config, dataDir: config.dataDir, driveSync }
 }
 
 function form(overrides = {}, { photos = [JPEG, JPEG, JPEG] } = {}) {
@@ -105,12 +107,12 @@ describe('applying', () => {
 
   test('missing and invalid answers are named field by field', async () => {
     const { call } = await start()
-    const body = form({ name: '', phone: '12345', email: 'not-an-email', dob: '2018-01-01', medium: 'crayon', agree: 'no', title2: '' }, { photos: [JPEG, null, Buffer.from('this is not a picture')] })
+    const body = form({ name: '', phone: '12345', email: 'not-an-email', dob: '2018-01-01', medium: 'crayon', agree: 'no', title1: '' }, { photos: [JPEG, null, Buffer.from('this is not a picture')] })
     const { status, json } = await call('POST', '/api/applications', { body })
     assert.equal(status, 400)
     assert.deepEqual(json.fields, {
       name: 'required', phone: 'invalid', email: 'invalid', dob: 'under_age', medium: 'required', agree: 'required',
-      photo2: 'required', title2: 'required', photo3: 'not_an_image',
+      title1: 'required', photo2: 'required', photo3: 'not_an_image',
     })
   })
 
@@ -133,7 +135,7 @@ describe('applying', () => {
     assert.equal((await call('GET', '/api/config')).json.juniorFee, 500)
   })
 
-  test('a junior sends one painting; the medium and three-artwork rules are for seniors only', async () => {
+  test('a junior sends one painting; the medium rules are for seniors only', async () => {
     const { call, dataDir } = await start()
     const junior = { dob: '2012-06-15', medium: undefined, title2: undefined, medium1: undefined, medium2: undefined, title3: undefined, medium3: undefined }
     const { status, json } = await call('POST', '/api/applications', { body: form(junior, { photos: [JPEG] }) })
@@ -145,7 +147,46 @@ describe('applying', () => {
     assert.deepEqual(missing.json.fields, { photo1: 'required', title1: 'required' })
     // The same answers from an adult are still checked against the senior rules.
     const senior = await call('POST', '/api/applications', { body: form({ ...junior, dob: '1990-05-20', phone: '98450 12347' }, { photos: [JPEG] }) })
-    assert.deepEqual(senior.json.fields, { medium: 'required', medium1: 'required', photo2: 'required', title2: 'required', medium2: 'required', photo3: 'required', title3: 'required', medium3: 'required' })
+    assert.deepEqual(senior.json.fields, { medium: 'required', medium1: 'required' })
+  })
+
+  test('a senior must send the first artwork; the second and third are optional', async () => {
+    const { call, dataDir } = await start()
+    const headers = await adminLogin(call)
+    const none = { title2: undefined, medium2: undefined, size2: undefined, title3: undefined, medium3: undefined, size3: undefined }
+    const titles = async (ref) => (await call('GET', `/api/admin/applications/${ref}`, { headers })).json.artworks.map((work) => `${work.position} ${work.title}`)
+
+    const one = await call('POST', '/api/applications', { body: form(none, { photos: [JPEG] }) })
+    assert.equal(one.status, 201)
+    assert.deepEqual(fs.readdirSync(path.join(dataDir, 'uploads', one.json.ref)), ['1.jpg'])
+    assert.deepEqual(await titles(one.json.ref), ['1 Monsoon at Malpe'])
+
+    // A first and a third artwork are stored as 1 and 2. A medium chosen for an artwork that was not sent is ignored.
+    const gap = await call('POST', '/api/applications', { body: form({ phone: '98450 12346', title2: undefined, size2: undefined }, { photos: [JPEG, null, JPEG] }) })
+    assert.equal(gap.status, 201)
+    assert.deepEqual(await titles(gap.json.ref), ['1 Monsoon at Malpe', '2 Temple street'])
+
+    const noFirst = await call('POST', '/api/applications', { body: form({ phone: '98450 12347' }, { photos: [null, JPEG, JPEG] }) })
+    assert.deepEqual(noFirst.json.fields, { photo1: 'required' })
+    // An artwork that is started has to be finished: a title needs its photograph, a photograph its title and medium.
+    const half = await call('POST', '/api/applications', { body: form({ phone: '98450 12347', title3: undefined, medium3: undefined }, { photos: [JPEG, null, JPEG] }) })
+    assert.deepEqual(half.json.fields, { photo2: 'required', title3: 'required', medium3: 'required' })
+  })
+
+  test('a senior can name more than one main medium', async () => {
+    const { call } = await start()
+    const headers = await adminLogin(call)
+    // Stored in the order the form shows them, whatever order they arrive in.
+    const all = await call('POST', '/api/applications', { body: form({ medium: 'oil,watercolour,acrylic' }) })
+    assert.equal(all.status, 201)
+    assert.equal((await call('GET', `/api/admin/applications/${all.json.ref}`, { headers })).json.medium, 'watercolour,acrylic,oil')
+    const two = await call('POST', '/api/applications', { body: form({ medium: 'oil, watercolour', phone: '98450 12346' }) })
+    assert.equal((await call('GET', `/api/admin/applications/${two.json.ref}`, { headers })).json.medium, 'watercolour,oil')
+    for (const medium of ['', 'oil,crayon', 'oil,']) {
+      const refused = await call('POST', '/api/applications', { body: form({ medium, phone: '98450 12347' }) })
+      assert.deepEqual(refused.json.fields, { medium: 'required' }, medium)
+    }
+    assert.ok((await call('GET', '/api/admin/export.csv', { headers })).text.includes('"watercolour, acrylic, oil"'))
   })
 
   test('applications are refused after the deadline', async () => {
@@ -209,6 +250,34 @@ describe('paying through Razorpay', () => {
     return new Response(JSON.stringify({ id: `order_${orders.length}abc`, amount: 100000, currency: 'INR' }), { status: 200 })
   }
   const signPayment = (orderId, paymentId) => crypto.createHmac('sha256', razorpay.keySecret).update(`${orderId}|${paymentId}`).digest('hex')
+
+  test('an order left by the practice screen or by other keys is replaced with one Razorpay knows', async () => {
+    const { call, db } = await start({ paymentMode: 'razorpay', razorpay }, { fetchImpl })
+    const created = (await call('POST', '/api/applications', { body: form() })).json
+    const headers = { 'x-application-token': created.token }
+    const ask = async () => (await call('POST', `/api/applications/${created.ref}/order`, { headers })).json.orderId
+    const leave = (orderId, key) => db.prepare('UPDATE applications SET order_id = ?, order_key = ? WHERE ref = ?').run(orderId, key, created.ref)
+
+    // Started while the server had no keys: the practice screen left a pretend order behind.
+    for (const key of ['', null]) {
+      leave('order_test_0123456789abcdef', key)
+      const before = orders.length
+      const fresh = await ask()
+      assert.equal(orders.length, before + 1, 'Razorpay is asked for a real order')
+      assert.doesNotMatch(fresh, /^order_test_/)
+      assert.equal(await ask(), fresh, 'and that one is kept')
+    }
+
+    // Made with test keys that have since been swapped for other ones.
+    leave('order_fromOtherKeys', 'rzp_test_previous')
+    assert.notEqual(await ask(), 'order_fromOtherKeys')
+
+    // From before the key was recorded, and not a practice one: still good.
+    leave('order_olderReal', null)
+    const before = orders.length
+    assert.equal(await ask(), 'order_olderReal')
+    assert.equal(orders.length, before)
+  })
 
   test('the order is created with the right amount and only a correctly signed payment is accepted', async () => {
     const { call } = await start({ paymentMode: 'razorpay', razorpay }, { fetchImpl })
@@ -277,14 +346,30 @@ describe('checking status', () => {
     const created = (await call('POST', '/api/applications', { body: form() })).json
     assert.equal((await call('POST', '/api/status', { body: { ref: created.ref, phone: '9999999999' } })).status, 404)
     assert.equal((await call('POST', '/api/status', { body: { ref: 'KP27-ZZZZZZ', phone: '9845012345' } })).status, 404)
-    const found = await call('POST', '/api/status', { body: { ref: created.ref.toLowerCase(), phone: '+91 98450 12345' } })
+    const lookUp = () => call('POST', '/api/status', { body: { ref: created.ref.toLowerCase(), phone: '+91 98450 12345' } })
+    assert.equal((await lookUp()).status, 404, 'not registered until the fee is paid')
+
+    const pay = { headers: { 'x-application-token': created.token } }
+    await call('POST', `/api/applications/${created.ref}/order`, pay)
+    await call('POST', `/api/applications/${created.ref}/test-pay`, pay)
+    const found = await lookUp()
     assert.equal(found.status, 200)
     assert.equal(found.json.status, 'submitted')
-    assert.equal(found.json.token, created.token, 'an unpaid application can be paid from the status screen')
+    assert.equal(found.json.payment.status, 'paid')
+    assert.equal(found.json.token, undefined, 'the status screen is not a way to pay')
   })
 })
 
 describe('organisers', () => {
+  test('with a user ID set, both the user ID and the password are needed', async () => {
+    const { call } = await start({ adminUser: 'admin@example.org' })
+    const signIn = async (body) => (await call('POST', '/api/admin/login', { body })).status
+    assert.equal(await signIn({ password: 'organiser-pass' }), 401, 'the password alone')
+    assert.equal(await signIn({ user: 'someone@example.org', password: 'organiser-pass' }), 401, 'the wrong user ID')
+    assert.equal(await signIn({ user: 'admin@example.org', password: 'guess' }), 401, 'the wrong password')
+    assert.equal(await signIn({ user: ' Admin@Example.org ', password: 'organiser-pass' }), 200, 'capitals and stray spaces in the user ID do not matter')
+  })
+
   test('everything is locked without signing in, and a wrong password is refused', async () => {
     const { call } = await start()
     const created = (await call('POST', '/api/applications', { body: form() })).json
@@ -332,6 +417,291 @@ describe('organisers', () => {
     assert.equal(csv.status, 200)
     assert.ok(csv.text.includes(created.ref))
     assert.ok(csv.text.includes(`"'=HYPERLINK(""http://x"")"`), 'a name that looks like a formula is exported as plain text')
+  })
+})
+
+// A stand-in for Google Drive that keeps what it is given. `refuse(n)` makes the next n uploads
+// fail; `damage(n)` makes the next n arrive altered, as a broken transfer would.
+function fakeDrive() {
+  const folders = []
+  const files = []
+  let failing = 0
+  let damaging = 0
+  const held = (id) => {
+    const file = files.find((item) => item.id === id && !item.removed)
+    if (!file) throw Object.assign(new Error('File not found'), { status: 404 })
+    return file
+  }
+  return {
+    configured: true,
+    folderId: 'top-folder',
+    folders,
+    files,
+    kept: () => files.filter((file) => !file.removed),
+    refuse: (times) => (failing = times),
+    damage: (times) => (damaging = times),
+    async createFolder(name) {
+      folders.push(name)
+      return `folder-${folders.length}`
+    },
+    async upload({ name, mime, buffer, parent }) {
+      if (failing > 0) {
+        failing -= 1
+        throw Object.assign(new Error('Drive is down'), { status: 503 })
+      }
+      const stored = damaging > 0 ? Buffer.concat([buffer, Buffer.from('?')]) : Buffer.from(buffer)
+      if (damaging > 0) damaging -= 1
+      files.push({ id: `file-${files.length + 1}`, name, mime, parent, stored })
+      return files.at(-1).id
+    },
+    async inspect(id) {
+      const file = held(id)
+      return { id, md5: crypto.createHash('md5').update(file.stored).digest('hex'), size: file.stored.length, trashed: false }
+    },
+    async download(id) {
+      return new Response(held(id).stored)
+    },
+    async remove(id) {
+      held(id).removed = true
+    },
+  }
+}
+const quiet = { error() {} }
+const onServer = (dataDir) => fs.readdirSync(path.join(dataDir, 'uploads'), { recursive: true }).filter((name) => /\.\w+$/.test(name)).sort()
+
+describe('keeping the photographs in Google Drive', () => {
+  test('is off, and nothing is sent anywhere, until Drive is set up', async () => {
+    const sent = []
+    const { call, dataDir } = await start({}, { fetchImpl: async (url) => sent.push(String(url)) })
+    const created = (await call('POST', '/api/applications', { body: form() })).json
+    const headers = await adminLogin(call)
+    assert.deepEqual((await call('GET', '/api/admin/applications', { headers })).json.drive, { configured: false, folder: null, copied: 0, waiting: 0, error: null, errorAt: null })
+    assert.equal((await call('GET', `/api/admin/applications/${created.ref}`, { headers })).json.driveFolder, null)
+    assert.deepEqual(sent, [])
+    assert.equal(onServer(dataDir).length, 3, 'the photographs stay on the server')
+  })
+
+  test('each application gets a folder named after it; its photographs move there and leave the server', async () => {
+    const drive = fakeDrive()
+    const { call, driveSync, dataDir } = await start({}, { drive })
+    const senior = (await call('POST', '/api/applications', { body: form() })).json
+    const painting = Buffer.concat([JPEG, Buffer.from('a child\'s painting')])
+    const junior = (await call('POST', '/api/applications', { body: form({ name: 'Diya / Shetty', phone: '9845099999', dob: '2012-03-10', medium: undefined, title2: '', title3: '' }, { photos: [painting] }) })).json
+    assert.equal(junior.category, 'junior')
+    await driveSync.settled()
+
+    assert.deepEqual(drive.folders, [`${senior.ref} Asha Rao (senior)`, `${junior.ref} Diya Shetty (junior)`])
+    assert.deepEqual(
+      drive.files.map((file) => [file.parent, file.name, file.mime, file.stored.length]),
+      [
+        ['folder-1', '1 Monsoon at Malpe.jpg', 'image/jpeg', JPEG.length],
+        ['folder-1', '2 Paddy fields.jpg', 'image/jpeg', JPEG.length],
+        ['folder-1', '3 Temple street.jpg', 'image/jpeg', JPEG.length],
+        ['folder-2', '1 Monsoon at Malpe.jpg', 'image/jpeg', painting.length],
+      ],
+    )
+    assert.deepEqual(fs.readdirSync(path.join(dataDir, 'uploads')), [], 'nothing is left on the server')
+
+    const headers = await adminLogin(call)
+    const list = (await call('GET', '/api/admin/applications', { headers })).json
+    assert.deepEqual(list.drive, { configured: true, folder: 'https://drive.google.com/drive/folders/top-folder', copied: 4, waiting: 0, error: null, errorAt: null })
+    const detail = (await call('GET', `/api/admin/applications/${senior.ref}`, { headers })).json
+    assert.equal(detail.driveFolder, 'https://drive.google.com/drive/folders/folder-1')
+    assert.deepEqual(detail.artworks.map((work) => work.inDrive), [true, true, true])
+    assert.equal(detail.artworks[0].drive_id, undefined)
+    assert.ok((await call('GET', '/api/admin/export.csv', { headers })).text.includes('https://drive.google.com/drive/folders/folder-2'))
+
+    // The organisers still see the photograph: it is fetched from Drive.
+    const shown = await fetch(`${call.base}/api/admin/applications/${junior.ref}/artworks/1`, { headers })
+    assert.equal(shown.status, 200)
+    assert.equal(shown.headers.get('content-type'), 'image/jpeg')
+    assert.deepEqual(Buffer.from(await shown.arrayBuffer()), painting)
+    assert.equal((await call('GET', `/api/admin/applications/${junior.ref}/artworks/1`)).status, 401, 'and only the organisers do')
+
+    // Deleted in Drive by someone: it is gone, and the page is told so.
+    await drive.remove('file-4')
+    assert.equal((await call('GET', `/api/admin/applications/${junior.ref}/artworks/1`, { headers })).status, 404)
+  })
+
+  test('an application is accepted while Drive is down; its photographs wait on the server and move when Drive is back', async () => {
+    const drive = fakeDrive()
+    drive.refuse(2)
+    const { call, driveSync, dataDir } = await start({}, { drive, driveRetryMs: 15, log: quiet })
+    const created = await call('POST', '/api/applications', { body: form() })
+    assert.equal(created.status, 201)
+    await driveSync.settled()
+
+    const headers = await adminLogin(call)
+    const during = (await call('GET', '/api/admin/applications', { headers })).json.drive
+    assert.equal(during.copied, 0)
+    assert.equal(during.waiting, 3)
+    assert.match(during.error, /\(503\)/)
+    assert.equal(onServer(dataDir).length, 3)
+    assert.equal((await call('GET', `/api/admin/applications/${created.json.ref}/artworks/1`, { headers })).status, 200, 'shown from the server meanwhile')
+
+    // Tried again by itself: once more in vain, then it goes through.
+    for (let tries = 0; tries < 200 && driveSync.status().waiting; tries += 1) await new Promise((resolve) => setTimeout(resolve, 10))
+    await driveSync.settled()
+    assert.deepEqual(driveSync.status(), { configured: true, folder: 'https://drive.google.com/drive/folders/top-folder', copied: 3, waiting: 0, error: null, errorAt: null })
+    assert.equal(drive.folders.length, 1, 'the folder made on the first try is used again')
+    assert.deepEqual(drive.files.map((file) => file.parent), ['folder-1', 'folder-1', 'folder-1'])
+    assert.deepEqual(onServer(dataDir), [])
+  })
+
+  test('a photograph that reaches Drive damaged stays on the server and is sent again', async () => {
+    const drive = fakeDrive()
+    drive.damage(1)
+    const { call, driveSync, dataDir } = await start({}, { drive, driveRetryMs: 60_000, log: quiet })
+    assert.equal((await call('POST', '/api/applications', { body: form({ title2: '', title3: '' }, { photos: [JPEG] }) })).status, 201)
+    await driveSync.settled()
+    assert.equal(onServer(dataDir).length, 1, 'the server keeps its copy')
+    assert.deepEqual(drive.kept(), [], 'the damaged one is taken out of Drive')
+    assert.equal(driveSync.status().waiting, 1)
+
+    await driveSync.kick()
+    assert.deepEqual(drive.kept().map((file) => file.stored), [JPEG])
+    assert.deepEqual(onServer(dataDir), [])
+  })
+
+  test('photographs received before Drive was set up move when the server next starts', async () => {
+    const before = await start()
+    const created = (await before.call('POST', '/api/applications', { body: form() })).json
+    const drive = fakeDrive()
+    const { driveSync } = await start({ dataDir: before.dataDir }, { drive })
+    await driveSync.settled()
+    assert.deepEqual(drive.folders, [`${created.ref} Asha Rao (senior)`])
+    assert.equal(drive.files.length, 3)
+    assert.deepEqual(onServer(before.dataDir), [])
+  })
+
+  test('a file left on the server by a stop at the wrong moment is cleared at the next start, or sent again if Drive does not have it', async () => {
+    const drive = fakeDrive()
+    const first = await start({}, { drive })
+    const created = (await first.call('POST', '/api/applications', { body: form({ title3: '' }, { photos: [JPEG, JPEG] }) })).json
+    await first.driveSync.settled()
+    // As if the server had stopped before removing them; and the second was meanwhile deleted in Drive.
+    fs.mkdirSync(path.join(first.dataDir, 'uploads', created.ref))
+    for (const name of ['1.jpg', '2.jpg']) fs.writeFileSync(path.join(first.dataDir, 'uploads', created.ref, name), JPEG)
+    await drive.remove('file-2')
+
+    const { driveSync } = await start({ dataDir: first.dataDir }, { drive })
+    await driveSync.settled()
+    assert.deepEqual(onServer(first.dataDir), [])
+    assert.deepEqual(drive.kept().map((file) => [file.id, file.name]), [['file-1', '1 Monsoon at Malpe.jpg'], ['file-3', '2 Paddy fields.jpg']])
+    assert.equal(driveSync.status().copied, 2)
+  })
+})
+
+describe('talking to Google Drive', () => {
+  const settings = { clientId: 'client-1', clientSecret: 'secret-1', refreshToken: 'refresh-1', folderId: 'top-folder' }
+
+  test('needs all four settings', () => {
+    assert.equal(createDrive(settings).configured, true)
+    for (const name of Object.keys(settings)) assert.equal(createDrive({ ...settings, [name]: '' }).configured, false, name)
+    assert.equal(createDrive().configured, false)
+  })
+
+  test('signs in with the long-lived permission, makes a folder, and uploads in two steps', async () => {
+    const calls = []
+    let passes = 0
+    const fetchImpl = async (url, init) => {
+      calls.push({ url: String(url), ...init })
+      if (String(url) === 'https://oauth2.googleapis.com/token') return Response.json({ access_token: `pass-${(passes += 1)}`, expires_in: 3600 })
+      // The first pass is turned away once, as Google does when a pass has been withdrawn early.
+      if (init.headers.Authorization === 'Bearer pass-1') return new Response('{}', { status: 401 })
+      if (String(url).startsWith('https://www.googleapis.com/drive/v3/files')) return Response.json({ id: 'folder-9' })
+      if (String(url).startsWith('https://www.googleapis.com/upload/drive/v3/files')) return new Response('', { headers: { Location: 'https://upload.example/session-1' } })
+      if (String(url) === 'https://upload.example/session-1') return Response.json({ id: 'file-7' })
+      return new Response('not found', { status: 404 })
+    }
+    // Looking at a file, fetching it and removing it are one call each.
+    const seen = []
+    const reading = createDrive(settings, {
+      fetchImpl: async (url, init) => {
+        seen.push(`${init.method} ${url}`)
+        if (String(url).includes('oauth2')) return Response.json({ access_token: 'pass', expires_in: 3600 })
+        if (String(url).includes('alt=media')) return new Response(JPEG)
+        return init.method === 'DELETE' ? new Response(null, { status: 204 }) : Response.json({ id: 'file-7', md5Checksum: 'abc123', size: '68', trashed: false })
+      },
+    })
+    assert.deepEqual(await reading.inspect('file-7'), { id: 'file-7', md5: 'abc123', size: 68, trashed: false })
+    assert.deepEqual(Buffer.from(await (await reading.download('file-7')).arrayBuffer()), JPEG)
+    await reading.remove('file-7')
+    assert.deepEqual(seen.slice(1), [
+      'GET https://www.googleapis.com/drive/v3/files/file-7?supportsAllDrives=true&fields=id,md5Checksum,size,trashed',
+      'GET https://www.googleapis.com/drive/v3/files/file-7?supportsAllDrives=true&alt=media',
+      'DELETE https://www.googleapis.com/drive/v3/files/file-7?supportsAllDrives=true',
+    ])
+    const drive = createDrive(settings, { fetchImpl })
+
+    assert.equal(await drive.createFolder('KP27-ABCDEF Asha Rao (senior)'), 'folder-9')
+    assert.equal(await drive.upload({ name: '1 Monsoon.jpg', mime: 'image/jpeg', buffer: JPEG, parent: 'folder-9' }), 'file-7')
+
+    const [signIn, refusedOnce, signInAgain, folder, begin, bytes] = calls
+    assert.equal(calls.length, 6, 'the second pass is kept for the calls that follow')
+    assert.deepEqual(Object.fromEntries(new URLSearchParams(signIn.body)), { client_id: 'client-1', client_secret: 'secret-1', refresh_token: 'refresh-1', grant_type: 'refresh_token' })
+    assert.equal(refusedOnce.headers.Authorization, 'Bearer pass-1')
+    assert.equal(signInAgain.url, 'https://oauth2.googleapis.com/token')
+    assert.equal(folder.headers.Authorization, 'Bearer pass-2')
+    assert.deepEqual(JSON.parse(folder.body), { name: 'KP27-ABCDEF Asha Rao (senior)', mimeType: 'application/vnd.google-apps.folder', parents: ['top-folder'] })
+    assert.match(begin.url, /uploadType=resumable/)
+    assert.equal(begin.headers['X-Upload-Content-Type'], 'image/jpeg')
+    assert.equal(begin.headers['X-Upload-Content-Length'], String(JPEG.length))
+    assert.deepEqual(JSON.parse(begin.body), { name: '1 Monsoon.jpg', parents: ['folder-9'] })
+    assert.equal(bytes.method, 'PUT')
+    assert.equal(bytes.body, JPEG)
+  })
+
+  test('a refusal is reported with Google\'s status', async () => {
+    const fetchImpl = async (url) => (String(url).includes('oauth2') ? Response.json({ access_token: 'pass', expires_in: 3600 }) : new Response('{"error":{"message":"The user has exceeded their Drive storage quota"}}', { status: 403 }))
+    await assert.rejects(createDrive(settings, { fetchImpl }).createFolder('x'), (error) => error.status === 403 && /storage quota/.test(error.message))
+  })
+})
+
+describe('the launch screen', () => {
+  test('is off until the organisers switch it on, and only they can change it', async () => {
+    const { call } = await start()
+    const first = (await call('GET', '/api/launch')).json
+    assert.deepEqual(first, { active: false, at: null, sound: true, now: '2026-12-03T04:30:00.000Z' })
+    assert.equal((await call('PUT', '/api/admin/launch', { body: { enabled: true } })).status, 401)
+    assert.equal((await call('POST', '/api/admin/launch/now')).status, 401)
+    assert.equal((await call('GET', '/api/launch')).json.active, false)
+  })
+
+  test('covers the website until the time set, then opens by itself', async () => {
+    const { call, clock } = await start()
+    const headers = await adminLogin(call)
+    const saved = await call('PUT', '/api/admin/launch', { headers, body: { enabled: true, at: '2026-12-05T18:00:00+05:30', sound: false } })
+    assert.equal(saved.status, 200)
+    assert.equal(saved.json.at, '2026-12-05T12:30:00.000Z')
+    assert.deepEqual((await call('GET', '/api/launch')).json, { active: true, at: '2026-12-05T12:30:00.000Z', sound: false, now: '2026-12-03T04:30:00.000Z' })
+
+    // Organisers can look at the website behind it; a wrong key does not get past.
+    assert.equal((await call('GET', `/api/launch?preview=${saved.json.previewKey}`)).json.active, false)
+    assert.equal((await call('GET', '/api/launch?preview=guess')).json.active, true)
+
+    clock.now = new Date('2026-12-05T18:00:00+05:30')
+    assert.equal((await call('GET', '/api/launch')).json.active, false)
+    assert.equal((await call('GET', '/api/admin/launch', { headers })).json.enabled, true, 'the setting is kept; only the time has passed')
+  })
+
+  test('with no time set it waits for Launch now, which opens the website fifteen seconds later', async () => {
+    const { call, clock } = await start()
+    const headers = await adminLogin(call)
+    assert.equal((await call('POST', '/api/admin/launch/now', { headers })).status, 409, 'nothing to launch while the screen is off')
+    await call('PUT', '/api/admin/launch', { headers, body: { enabled: true, at: null } })
+    assert.deepEqual((await call('GET', '/api/launch')).json, { active: true, at: null, sound: true, now: '2026-12-03T04:30:00.000Z' })
+
+    const launched = await call('POST', '/api/admin/launch/now', { headers })
+    assert.equal(launched.json.at, '2026-12-03T04:30:15.000Z')
+    assert.equal((await call('GET', '/api/launch')).json.active, true)
+    clock.now = new Date(clock.now.getTime() + 15000)
+    assert.equal((await call('GET', '/api/launch')).json.active, false)
+
+    // Switching it off, or a date that is not a date, behave as expected.
+    assert.equal((await call('PUT', '/api/admin/launch', { headers, body: { at: 'tomorrow evening' } })).json.fields.at, 'invalid')
+    await call('PUT', '/api/admin/launch', { headers, body: { enabled: false, at: null } })
+    assert.equal((await call('GET', '/api/launch')).json.active, false)
   })
 })
 

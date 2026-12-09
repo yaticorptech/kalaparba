@@ -14,12 +14,12 @@ import { assets, site } from '../data/site'
 import { ApiError, api, submitApplication } from '../lib/api'
 import { useLang } from '../lib/lang'
 import { useApply } from './ApplyProvider'
-import { AboutStep, EMPTY_ABOUT, ReviewStep, WorksStep, categoryOf, checkAbout, checkWorks, emptyWork, worksFor } from './FormSteps'
+import { AboutStep, EMPTY_ABOUT, ReviewStep, WorksStep, categoryOf, checkAbout, checkWorks, emptyWork, worksToSend } from './FormSteps'
 import PayPanel from './PayPanel'
 import { prepareImage } from './image'
 import { Field, INPUT, Notice, PRIMARY, SECONDARY, rupees, tenDigits } from './ui'
 
-const SAVED_KEY = 'kalaparba-application' // { ref, token } of an application still waiting for its fee
+const SAVED_KEY = 'kalaparba-application' // { ref, token } of an application sent from this browser whose payment did not finish
 const DRAFT_KEY = 'kalaparba-apply-draft' // what has been typed so far (not the photographs)
 const MAX_UPLOAD = 10 * 1024 * 1024
 
@@ -277,7 +277,7 @@ function Done({ application, onClose }) {
       <div>
         <h4 className="font-display text-xl font-extrabold">{t(form.done.next)}</h4>
         <ol className="mt-3 space-y-3">
-          {(application.category === 'junior' ? [form.done.juniorNext] : applyCopy.categories.senior.steps.slice(1)).map((entry, i) => (
+          {(application.category === 'junior' ? [form.done.juniorNext, form.done.juniorVideo] : applyCopy.categories.senior.steps.slice(1)).map((entry, i) => (
             <li key={entry.en} className="flex gap-3">
               <span className="grid size-8 shrink-0 place-items-center rounded-full bg-ink font-display font-extrabold text-sun">{i + 1}</span>
               <p className="pt-0.5 text-lg font-medium">{t(entry)}</p>
@@ -315,7 +315,8 @@ function useFormFlow({ fees, chosen, onClose, registerGuard }) {
   const worksRef = useRef(works)
   worksRef.current = works
 
-  // Pick up an application that was submitted from this browser but not paid for.
+  // A payment from this browser that did not finish: if the money did arrive (the bank was slow,
+  // or the page was closed too soon) show the receipt; if not, ask for the fee again.
   useEffect(() => {
     const saved = store.read(localStorage, SAVED_KEY)
     if (!saved?.ref || !saved?.token) return setFlow({ phase: 'form' })
@@ -325,7 +326,7 @@ function useFormFlow({ fees, chosen, onClose, registerGuard }) {
         if (cancelled) return
         if (application.payment.status === 'pending') return setFlow({ phase: 'pay', application, token: saved.token, resumed: true })
         store.write(localStorage, SAVED_KEY, null)
-        setFlow({ phase: 'form' })
+        setFlow(application.payment.status === 'paid' ? { phase: 'done', application } : { phase: 'form' })
       },
       () => !cancelled && setFlow({ phase: 'form' }),
     )
@@ -373,6 +374,11 @@ function useFormFlow({ fees, chosen, onClose, registerGuard }) {
     setWorks((prev) => prev.map((work, at) => (at === i ? { ...work, file, preview: URL.createObjectURL(file) } : work)))
     setErrors((prev) => ({ ...prev, [key]: undefined }))
   }
+  const removePhoto = (i) => {
+    if (works[i].preview) URL.revokeObjectURL(works[i].preview)
+    setWorks((prev) => prev.map((work, at) => (at === i ? { ...work, file: null, preview: '' } : work)))
+    setErrors((prev) => ({ ...prev, [`photo${i + 1}`]: undefined }))
+  }
 
   const goTo = (next) => {
     setProblem(null)
@@ -414,9 +420,8 @@ function useFormFlow({ fees, chosen, onClose, registerGuard }) {
     try {
       const data = new FormData()
       for (const [key, value] of Object.entries({ ...about, lang, agree: 'yes' })) data.set(key, value)
-      // A junior sends one painting; a senior sends three.
-      for (const [i, work] of works.slice(0, worksFor(category)).entries()) {
-        const n = i + 1
+      // A junior sends one painting; a senior sends one, two or three.
+      for (const { work, n } of worksToSend(works, category)) {
         const photo = await prepareImage(work.file)
         if (photo.size > MAX_UPLOAD) {
           setBusy(null)
@@ -461,7 +466,7 @@ function useFormFlow({ fees, chosen, onClose, registerGuard }) {
     return {
       content: (
         <div className="space-y-6">
-          <h3 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{t(form.pay.saved)}</h3>
+          <h3 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{t(form.pay.heading)}</h3>
           <PayPanel application={flow.application} token={flow.token} autoStart={!flow.resumed} onPaid={paid} />
         </div>
       ),
@@ -499,7 +504,7 @@ function useFormFlow({ fees, chosen, onClose, registerGuard }) {
             }}
           />
         )}
-        {step === 1 && <WorksStep works={works} setWork={setWork} pickPhoto={pickPhoto} errors={errors} category={category} />}
+        {step === 1 && <WorksStep works={works} setWork={setWork} pickPhoto={pickPhoto} removePhoto={removePhoto} errors={errors} category={category} />}
         {step === 2 && (
           <ReviewStep
             values={about}
@@ -555,7 +560,7 @@ function useFormFlow({ fees, chosen, onClose, registerGuard }) {
 function StatusFlow() {
   const { lang, t } = useLang()
   const s = form.status
-  const [ref, setRef] = useState(() => store.read(localStorage, SAVED_KEY)?.ref ?? '')
+  const [ref, setRef] = useState('')
   const [phone, setPhone] = useState('')
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState(null)
@@ -576,7 +581,7 @@ function StatusFlow() {
   }
 
   if (found) {
-    const { token, ...application } = found
+    const application = found
     const submitted = new Date(application.submittedAt).toLocaleDateString(lang === 'kn' ? 'kn-IN' : 'en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
     const tone = { submitted: 'bg-sun', selected: 'bg-leaf', not_selected: 'bg-white' }[application.status]
     return (
@@ -602,8 +607,6 @@ function StatusFlow() {
             </div>
           </dl>
         </div>
-
-        {token && <PayPanel compact application={application} token={token} onPaid={(paid) => setFound(paid)} />}
 
         <button type="button" onClick={() => setFound(null)} className={SECONDARY}>
           {t(s.another)}

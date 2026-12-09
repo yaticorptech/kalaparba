@@ -30,7 +30,7 @@ export default function Payments({ everyone, paymentMode, onOpen }) {
       <div className={`grid grid-cols-2 gap-4 ${showTrial ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}>
         <StatTile icon={CreditCard} tone="bg-azure text-white" stripe="#2f7bff" label="Collected online" value={rupees(money(online))} sub={`${plural(online.length, 'payment')} through Razorpay`} />
         <StatTile icon={Banknote} tone="bg-leaf text-ink" stripe="#1fbf75" label="Paid to organisers" value={rupees(money(direct))} sub={`${plural(direct.length, 'fee')} marked as received`} />
-        <StatTile icon={Hourglass} tone="bg-sun text-ink" stripe="#ffc61a" label="Still to come" value={rupees(money(unpaid))} sub={`${plural(unpaid.length, 'artist')} yet to pay`} />
+        <StatTile icon={Hourglass} tone="bg-sun text-ink" stripe="#ffc61a" label="Not completed" value={rupees(money(unpaid))} sub={`${plural(unpaid.length, 'artist')} did not pay; not registered`} />
         {showTrial && <StatTile icon={FlaskConical} tone="bg-ink/10 text-ink" stripe="#8a8799" label="Test payments" value={trial.length} sub="No money moved" />}
       </div>
 
@@ -124,8 +124,8 @@ export default function Payments({ everyone, paymentMode, onOpen }) {
         </section>
 
         <section className={`${CARD} self-start p-5`}>
-          <h3 className="text-base font-bold leading-tight">Waiting for payment</h3>
-          <p className="mt-0.5 text-sm text-ink/60">Applied but not paid. Longest wait first.</p>
+          <h3 className="text-base font-bold leading-tight">Payment not completed</h3>
+          <p className="mt-0.5 text-sm text-ink/60">Filled in the form but did not pay, so not registered. Oldest first.</p>
           {unpaid.length === 0 ? (
             <p className="py-8 text-center font-semibold text-ink/50">No one is waiting to pay.</p>
           ) : (

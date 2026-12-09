@@ -71,7 +71,7 @@ function Ticket() {
             <>
               {days === 0 && <p className="mt-4 inline-block rounded-full bg-flame px-4 py-1.5 font-bold">{t(apply.lastDay)}</p>}
               <div className="mt-7 pr-2">
-                <ApplyButton className="w-full" />
+                <ApplyButton to="#competitions" className="w-full" />
               </div>
               <p className="mt-5 text-sm text-white/60">
                 {online ? t(form.sectionNote)(fee, juniorFee) : t(site.registrationUrl ? apply.formNote : apply.phoneNote)}

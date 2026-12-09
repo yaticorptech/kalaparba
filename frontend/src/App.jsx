@@ -15,6 +15,7 @@ import PressBrochure from './sections/PressBrochure'
 import Visit from './sections/Visit'
 import Footer from './sections/Footer'
 import { ApplyProvider } from './apply/ApplyProvider'
+import LaunchGate from './launch/LaunchGate'
 import { AccentProvider } from './lib/accent'
 import { LangProvider } from './lib/lang'
 
@@ -22,6 +23,8 @@ export default function App() {
   return (
     <LangProvider>
       <AccentProvider>
+        {/* Before the website is launched, visitors see the launch screen instead of everything inside. */}
+        <LaunchGate>
         <ApplyProvider>
         <div className="relative overflow-x-clip">
           <a
@@ -50,6 +53,7 @@ export default function App() {
           <BottomNav />
         </div>
         </ApplyProvider>
+        </LaunchGate>
       </AccentProvider>
     </LangProvider>
   )

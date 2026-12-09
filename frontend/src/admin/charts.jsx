@@ -389,8 +389,9 @@ export function SegmentedCard({ title, note, parts, picked, onPick, className = 
  * Horizontal bars on one baseline, one row per category, with the count at the
  * tip. `rows` is [{ key, label, count }], already in the order to show.
  */
-export function RankedBars({ title, note, rows, picked, onPick, labelWidth = '6.5rem', className = '' }) {
-  const total = rows.reduce((sum, row) => sum + row.count, 0)
+/** `of` is what the percentages are a share of, where one item can be counted in several rows; otherwise the rows' sum. */
+export function RankedBars({ title, note, rows, of, picked, onPick, labelWidth = '6.5rem', className = '' }) {
+  const total = of ?? rows.reduce((sum, row) => sum + row.count, 0)
   const max = Math.max(1, ...rows.map((row) => row.count))
 
   return (

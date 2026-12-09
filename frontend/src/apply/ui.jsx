@@ -74,26 +74,34 @@ export function Group({ icon: Icon, tint = 'bg-sun text-ink', title, hint, child
   )
 }
 
-/** A row of pill buttons where exactly one can be picked (radio buttons underneath). */
-export function Choice({ legend, name, options, value, onChange, error, className = '' }) {
+/**
+ * A row of pill buttons. One can be picked (radio buttons underneath), or with `multiple`
+ * any number of them (checkboxes underneath): `value` is then the list of picked values.
+ */
+export function Choice({ legend, hint, name, options, value, onChange, error, multiple = false, className = '' }) {
   const id = useId()
+  const picked = (key) => (multiple ? value.includes(key) : value === key)
+  const pick = (key) => onChange(multiple ? (picked(key) ? value.filter((other) => other !== key) : [...value, key]) : key)
   return (
     <fieldset className={className} aria-describedby={error ? `${id}-error` : undefined}>
-      <legend className="font-display text-base font-bold">{legend}</legend>
+      <legend className="font-display text-base font-bold">
+        {legend}
+        {hint && <span className="ml-2 text-sm font-semibold text-ink/55">({hint})</span>}
+      </legend>
       <div className="mt-1.5 flex flex-wrap gap-2">
         {options.map((option) => (
           <label
             key={option.value}
             className={`cursor-pointer rounded-full border-[2.5px] px-4 py-2 font-bold transition-colors has-[:focus-visible]:shadow-[4px_4px_0_0_var(--color-azure)] ${
-              value === option.value ? 'border-ink bg-ink text-white' : `bg-white hover:bg-sun/40 ${error ? 'border-flame' : 'border-ink'}`
+              picked(option.value) ? 'border-ink bg-ink text-white' : `bg-white hover:bg-sun/40 ${error ? 'border-flame' : 'border-ink'}`
             }`}
           >
             <input
-              type="radio"
+              type={multiple ? 'checkbox' : 'radio'}
               name={name}
               value={option.value}
-              checked={value === option.value}
-              onChange={() => onChange(option.value)}
+              checked={picked(option.value)}
+              onChange={() => pick(option.value)}
               aria-invalid={error ? true : undefined}
               className="sr-only"
             />

@@ -84,12 +84,12 @@ export const policies = {
         body: [
           list(
             p(
-              'Senior category: photographs of three recent artworks in watercolour, acrylic or oil. Artwork size: 14" × 21" minimum, 24" × 30" maximum.',
-              'ಹಿರಿಯರ ವಿಭಾಗ: ಜಲವರ್ಣ, ಆಕ್ರಿಲಿಕ್ ಅಥವಾ ತೈಲವರ್ಣದ ಇತ್ತೀಚಿನ ಮೂರು ಕಲಾಕೃತಿಗಳ ಛಾಯಾಚಿತ್ರಗಳು. ಕಲಾಕೃತಿಯ ಅಳತೆ: ಕನಿಷ್ಠ 14" × 21", ಗರಿಷ್ಠ 24" × 30".',
+              'Senior category: photographs of one to three recent artworks in watercolour, acrylic or oil. Artwork size: 14" × 21" minimum, 24" × 30" maximum.',
+              'ಹಿರಿಯರ ವಿಭಾಗ: ಜಲವರ್ಣ, ಆಕ್ರಿಲಿಕ್ ಅಥವಾ ತೈಲವರ್ಣದ ಇತ್ತೀಚಿನ ಒಂದರಿಂದ ಮೂರು ಕಲಾಕೃತಿಗಳ ಛಾಯಾಚಿತ್ರಗಳು. ಕಲಾಕೃತಿಯ ಅಳತೆ: ಕನಿಷ್ಠ 14" × 21", ಗರಿಷ್ಠ 24" × 30".',
             ),
             p(
-              'Junior category: a photograph of one finished painting on the topic “Vision India 2047”.',
-              'ಕಿರಿಯರ ವಿಭಾಗ: ‘ವಿಷನ್ ಇಂಡಿಯಾ 2047’ ವಿಷಯದ ಮೇಲೆ ರಚಿಸಿದ ಒಂದು ಪೂರ್ಣಗೊಂಡ ಚಿತ್ರದ ಛಾಯಾಚಿತ್ರ.',
+              'Junior category: a photograph of one finished painting on the topic “Vision India 2047”. Record a video of yourself making the painting and keep it: you must send it if the jury asks for it.',
+              'ಕಿರಿಯರ ವಿಭಾಗ: ‘ವಿಷನ್ ಇಂಡಿಯಾ 2047’ ವಿಷಯದ ಮೇಲೆ ರಚಿಸಿದ ಒಂದು ಪೂರ್ಣಗೊಂಡ ಚಿತ್ರದ ಛಾಯಾಚಿತ್ರ. ಚಿತ್ರ ರಚಿಸುವಾಗ ವೀಡಿಯೊ ಚಿತ್ರೀಕರಿಸಿ ಇಟ್ಟುಕೊಳ್ಳಬೇಕು: ಆಯ್ಕೆ ಸಮಿತಿ ಕೇಳಿದರೆ ಅದನ್ನು ಕಳುಹಿಸಬೇಕು.',
             ),
           ),
           p(
@@ -268,6 +268,10 @@ export const policies = {
               'ಪಾವತಿಯನ್ನು ನಿರ್ವಹಿಸುವ ರೇಜರ್‌ಪೇ. ಅದಕ್ಕೆ ನಿಮ್ಮ ಹೆಸರು, ಇಮೇಲ್ ವಿಳಾಸ, ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಮೊತ್ತ ತಲುಪುತ್ತದೆ.',
             ),
             p(
+              'Google Drive, where the organisers keep your artwork photographs, filed under your name and application reference.',
+              'ಗೂಗಲ್ ಡ್ರೈವ್. ನಿಮ್ಮ ಕಲಾಕೃತಿಗಳ ಛಾಯಾಚಿತ್ರಗಳನ್ನು ಆಯೋಜಕರು ನಿಮ್ಮ ಹೆಸರು ಮತ್ತು ಅರ್ಜಿಯ ಉಲ್ಲೇಖ ಸಂಖ್ಯೆಯೊಂದಿಗೆ ಅಲ್ಲಿ ಇಡುತ್ತಾರೆ.',
+            ),
+            p(
               'Google services that the pages load (fonts, the photographs and the map) receive the internet address of your device, as they do on any website that uses them.',
               'ಪುಟಗಳು ಬಳಸುವ ಗೂಗಲ್ ಸೇವೆಗಳಿಗೆ (ಅಕ್ಷರ ವಿನ್ಯಾಸ, ಛಾಯಾಚಿತ್ರಗಳು ಮತ್ತು ನಕ್ಷೆ), ಅವುಗಳನ್ನು ಬಳಸುವ ಯಾವುದೇ ಜಾಲತಾಣದಲ್ಲಿರುವಂತೆ, ನಿಮ್ಮ ಸಾಧನದ ಇಂಟರ್ನೆಟ್ ವಿಳಾಸ ತಲುಪುತ್ತದೆ.',
             ),
@@ -359,8 +363,8 @@ export const policies = {
           list(
             p('you were charged more than once for the same application (the extra payment is returned);', 'ಒಂದೇ ಅರ್ಜಿಗೆ ಒಂದಕ್ಕಿಂತ ಹೆಚ್ಚು ಬಾರಿ ಹಣ ಕಡಿತವಾಗಿದ್ದರೆ (ಹೆಚ್ಚುವರಿ ಪಾವತಿಯನ್ನು ಹಿಂತಿರುಗಿಸಲಾಗುತ್ತದೆ);'),
             p(
-              'money left your account but your application still shows the fee as not paid, and your bank has not reversed it;',
-              'ನಿಮ್ಮ ಖಾತೆಯಿಂದ ಹಣ ಕಡಿತವಾಗಿಯೂ ಅರ್ಜಿಯಲ್ಲಿ ಶುಲ್ಕ ಪಾವತಿಯಾಗಿಲ್ಲ ಎಂದು ತೋರಿಸುತ್ತಿದ್ದರೆ ಮತ್ತು ಬ್ಯಾಂಕ್ ಆ ಹಣವನ್ನು ಹಿಂತಿರುಗಿಸದಿದ್ದರೆ;',
+              'money left your account but your application was not completed, and your bank has not reversed it;',
+              'ನಿಮ್ಮ ಖಾತೆಯಿಂದ ಹಣ ಕಡಿತವಾಗಿಯೂ ಅರ್ಜಿ ಪೂರ್ಣಗೊಳ್ಳದಿದ್ದರೆ ಮತ್ತು ಬ್ಯಾಂಕ್ ಆ ಹಣವನ್ನು ಹಿಂತಿರುಗಿಸದಿದ್ದರೆ;',
             ),
             p('the organisers cancel the competition.', 'ಆಯೋಜಕರು ಸ್ಪರ್ಧೆಯನ್ನು ರದ್ದುಪಡಿಸಿದರೆ.'),
           ),
@@ -390,8 +394,8 @@ export const policies = {
         h: p('If a payment does not go through', 'ಪಾವತಿ ಪೂರ್ಣಗೊಳ್ಳದಿದ್ದರೆ'),
         body: [
           p(
-            'Do not pay again straight away. Open “Already applied? Check your status” on the home page and enter your reference and mobile number. If the fee shows as paid, nothing more is needed. If it shows as not paid and money has left your account, banks usually return it on their own within 5 to 7 working days; if that does not happen, contact us.',
-            'ತಕ್ಷಣ ಮತ್ತೆ ಪಾವತಿಸಬೇಡಿ. ಮುಖಪುಟದಲ್ಲಿರುವ “ಈಗಾಗಲೇ ಅರ್ಜಿ ಸಲ್ಲಿಸಿದ್ದೀರಾ? ಸ್ಥಿತಿ ನೋಡಿ” ತೆರೆದು ನಿಮ್ಮ ಉಲ್ಲೇಖ ಸಂಖ್ಯೆ ಮತ್ತು ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ. ಶುಲ್ಕ ಪಾವತಿಯಾಗಿದೆ ಎಂದು ತೋರಿಸಿದರೆ ಬೇರೇನೂ ಮಾಡಬೇಕಿಲ್ಲ. ಪಾವತಿಯಾಗಿಲ್ಲ ಎಂದು ತೋರಿಸಿ ಖಾತೆಯಿಂದ ಹಣ ಕಡಿತವಾಗಿದ್ದರೆ, ಸಾಮಾನ್ಯವಾಗಿ ಬ್ಯಾಂಕ್‌ಗಳು 5ರಿಂದ 7 ಕೆಲಸದ ದಿನಗಳಲ್ಲಿ ಆ ಹಣವನ್ನು ತಾವೇ ಹಿಂತಿರುಗಿಸುತ್ತವೆ; ಹಾಗಾಗದಿದ್ದರೆ ನಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಿ.',
+            'Do not pay again straight away. An application is complete only when the fee is paid; you then see “Application received” with your reference. If you did not see that and money has left your account, open the application form again on the same phone or computer: if the payment went through, it shows your reference. If it did not, banks usually return the money on their own within 5 to 7 working days; if that does not happen, contact us with your mobile number.',
+            'ತಕ್ಷಣ ಮತ್ತೆ ಪಾವತಿಸಬೇಡಿ. ಶುಲ್ಕ ಪಾವತಿಯಾದ ನಂತರವೇ ಅರ್ಜಿ ಪೂರ್ಣಗೊಳ್ಳುತ್ತದೆ; ಆಗ “ಅರ್ಜಿ ಸ್ವೀಕರಿಸಲಾಗಿದೆ” ಎಂಬ ಸಂದೇಶ ಮತ್ತು ನಿಮ್ಮ ಉಲ್ಲೇಖ ಸಂಖ್ಯೆ ಕಾಣಿಸುತ್ತದೆ. ಅದು ಕಾಣಿಸದೆ ಖಾತೆಯಿಂದ ಹಣ ಕಡಿತವಾಗಿದ್ದರೆ, ಅದೇ ಫೋನ್ ಅಥವಾ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ ಅರ್ಜಿ ನಮೂನೆಯನ್ನು ಮತ್ತೆ ತೆರೆಯಿರಿ: ಪಾವತಿ ಯಶಸ್ವಿಯಾಗಿದ್ದರೆ ನಿಮ್ಮ ಉಲ್ಲೇಖ ಸಂಖ್ಯೆ ಅಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ. ಯಶಸ್ವಿಯಾಗದಿದ್ದರೆ, ಸಾಮಾನ್ಯವಾಗಿ ಬ್ಯಾಂಕ್‌ಗಳು 5ರಿಂದ 7 ಕೆಲಸದ ದಿನಗಳಲ್ಲಿ ಆ ಹಣವನ್ನು ತಾವೇ ಹಿಂತಿರುಗಿಸುತ್ತವೆ; ಹಾಗಾಗದಿದ್ದರೆ ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯೊಂದಿಗೆ ನಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಿ.',
           ),
         ],
       },

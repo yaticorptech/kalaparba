@@ -15,6 +15,7 @@ import {
   OTHER_STATES,
   ago,
   capital,
+  worksIn,
   dayLong,
   dayShort,
   isFiltered,
@@ -112,9 +113,9 @@ export default function Overview({ everyone, today, filters, setFilters, go, onO
           icon={Hourglass}
           tone="bg-sun text-ink"
           stripe="#ffc61a"
-          label="Waiting for payment"
+          label="Payment not completed"
           value={unpaid.length}
-          sub={unpaid.length ? `${rupees(money(unpaid))} still to come` : 'Everyone has paid'}
+          sub={unpaid.length ? 'Not registered until they pay' : 'Everyone has paid'}
           pressed={filters.fee === 'pending'}
           dimmed={filters.fee === 'paid'}
           onPress={() => toggle('fee', 'pending')}
@@ -167,7 +168,7 @@ export default function Overview({ everyone, today, filters, setFilters, go, onO
             ))}
             <div className="flex items-baseline justify-between gap-3">
               <dt className="text-ink/65">
-                Still to come <span className="text-ink/45">· {unpaid.length}</span>
+                Not completed <span className="text-ink/45">· {unpaid.length}</span>
               </dt>
               <dd className="font-bold tabular-nums text-ink/60">{rupees(money(unpaid))}</dd>
             </div>
@@ -212,7 +213,9 @@ export default function Overview({ everyone, today, filters, setFilters, go, onO
         <div className="flex flex-col gap-5">
           <RankedBars
             title="Main medium"
-            rows={MEDIA.map((key) => ({ key, label: capital(key), count: count(byMedium, (item) => item.medium === key) }))}
+            note="An artist can name more than one."
+            rows={MEDIA.map((key) => ({ key, label: capital(key), count: count(byMedium, (item) => worksIn(item, key)) }))}
+            of={count(byMedium, (item) => item.medium)}
             picked={filters.medium}
             onPick={(key) => toggle('medium', key)}
           />
@@ -251,8 +254,8 @@ export default function Overview({ everyone, today, filters, setFilters, go, onO
         </section>
 
         <section className={`${CARD} flex flex-col p-5`}>
-          <h3 className="text-base font-bold leading-tight">Waiting for payment</h3>
-          <p className="mt-0.5 text-sm text-ink/60">Applied but not paid. Longest wait first.</p>
+          <h3 className="text-base font-bold leading-tight">Payment not completed</h3>
+          <p className="mt-0.5 text-sm text-ink/60">Filled in the form but did not pay, so not registered. Oldest first.</p>
           {owed.length === 0 ? (
             <p className="my-auto py-8 text-center font-semibold text-ink/50">No one is waiting to pay.</p>
           ) : (

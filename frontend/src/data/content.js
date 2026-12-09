@@ -19,10 +19,6 @@ export const bottomNav = {
   highlights: { en: 'Highlights', kn: 'ವಿಶೇಷ' },
 }
 
-export const paletteCopy = {
-  label: { en: 'Theme colour', kn: 'ಬಣ್ಣ' },
-}
-
 export const common = {
   name: { en: 'Kala Parba', kn: 'ಕಲಾಪರ್ಬ' },
   descriptor: {
@@ -164,7 +160,6 @@ export const record = {
   // The record is for the longest canvas artwork on this topic.
   theme: { en: 'Theme: Nature and Culture', kn: 'ವಿಷಯ: ಪ್ರಕೃತಿ ಮತ್ತು ಸಂಸ್ಕೃತಿ' },
   // Under the illustrated canvas, so nobody takes the drawing for the children's finished work.
-  canvasNote: { en: 'An illustration of the long canvas the children will paint.', kn: 'ಮಕ್ಕಳು ರಚಿಸಲಿರುವ ಉದ್ದದ ಕ್ಯಾನ್ವಾಸ್‌ನ ಕಾಲ್ಪನಿಕ ಚಿತ್ರ.' },
   when: {
     // Short enough to stay on one line on a phone; the Kannada line below carries "afternoon".
     value: { en: '2 – 5 PM', kn: '2 – 5' },
@@ -184,8 +179,8 @@ export const apply = {
   title: { en: 'National Art Competition and Exhibition', kn: 'ರಾಷ್ಟ್ರೀಯ ಚಿತ್ರಕಲಾ ಸ್ಪರ್ಧೆ ಮತ್ತು ಪ್ರದರ್ಶನ' },
   accent: { en: 'Competition', kn: 'ಸ್ಪರ್ಧೆ' },
   intro: {
-    en: 'Open to artists from all over India, in two categories. Seniors send photographs of any three recent works: a jury of renowned national-level painters reviews every entry, and selected artists are invited to compete and exhibit in Mangaluru. Juniors take part online with a painting on the topic “Vision India 2047”.',
-    kn: 'ದೇಶದ ಎಲ್ಲೆಡೆಯ ಕಲಾವಿದರಿಗೆ ಎರಡು ವಿಭಾಗಗಳಲ್ಲಿ ಮುಕ್ತ. ಹಿರಿಯರು ತಮ್ಮ ಇತ್ತೀಚಿನ ಯಾವುದೇ ಮೂರು ಕಲಾಕೃತಿಗಳ ಛಾಯಾಚಿತ್ರಗಳನ್ನು ಕಳುಹಿಸಬೇಕು: ರಾಷ್ಟ್ರಮಟ್ಟದ ಖ್ಯಾತ ಚಿತ್ರಕಲಾವಿದರ ಆಯ್ಕೆ ಸಮಿತಿ ಪ್ರತಿ ಅರ್ಜಿಯನ್ನು ಪರಿಶೀಲಿಸುತ್ತದೆ; ಆಯ್ಕೆಯಾದ ಕಲಾವಿದರನ್ನು ಮಂಗಳೂರಿನ ಸ್ಪರ್ಧೆ ಮತ್ತು ಪ್ರದರ್ಶನಕ್ಕೆ ಆಹ್ವಾನಿಸಲಾಗುತ್ತದೆ. ಕಿರಿಯರು ‘ವಿಷನ್ ಇಂಡಿಯಾ 2047’ ವಿಷಯದ ಚಿತ್ರದೊಂದಿಗೆ ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಭಾಗವಹಿಸುತ್ತಾರೆ.',
+    en: 'Open to artists from all over India, in two categories. Seniors send photographs of one to three recent works: a jury of renowned national-level painters reviews every entry, and selected artists are invited to compete and exhibit in Mangaluru. Juniors take part online with a painting on the topic “Vision India 2047”.',
+    kn: 'ದೇಶದ ಎಲ್ಲೆಡೆಯ ಕಲಾವಿದರಿಗೆ ಎರಡು ವಿಭಾಗಗಳಲ್ಲಿ ಮುಕ್ತ. ಹಿರಿಯರು ತಮ್ಮ ಇತ್ತೀಚಿನ ಒಂದರಿಂದ ಮೂರು ಕಲಾಕೃತಿಗಳ ಛಾಯಾಚಿತ್ರಗಳನ್ನು ಕಳುಹಿಸಬೇಕು: ರಾಷ್ಟ್ರಮಟ್ಟದ ಖ್ಯಾತ ಚಿತ್ರಕಲಾವಿದರ ಆಯ್ಕೆ ಸಮಿತಿ ಪ್ರತಿ ಅರ್ಜಿಯನ್ನು ಪರಿಶೀಲಿಸುತ್ತದೆ; ಆಯ್ಕೆಯಾದ ಕಲಾವಿದರನ್ನು ಮಂಗಳೂರಿನ ಸ್ಪರ್ಧೆ ಮತ್ತು ಪ್ರದರ್ಶನಕ್ಕೆ ಆಹ್ವಾನಿಸಲಾಗುತ್ತದೆ. ಕಿರಿಯರು ‘ವಿಷನ್ ಇಂಡಿಯಾ 2047’ ವಿಷಯದ ಚಿತ್ರದೊಂದಿಗೆ ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಭಾಗವಹಿಸುತ್ತಾರೆ.',
   },
   // The competition runs in two age categories (their fees are in src/data/site.js).
   // The page shows both in full; the artist's date of birth on the form decides
@@ -199,11 +194,11 @@ export const apply = {
     senior: {
       name: { en: 'Senior category', kn: 'ಹಿರಿಯರ ವಿಭಾಗ' },
       age: { en: 'Ages 18 and above', kn: '18 ವರ್ಷ ಮೇಲ್ಪಟ್ಟವರು' },
-      // Medium, size and three artworks are the senior category's rules only.
+      // Medium, size and up to three artworks are the senior category's rules only.
       facts: [
         { key: 'medium', en: { label: 'Medium', value: 'Watercolour, acrylic or oil' }, kn: { label: 'ಮಾಧ್ಯಮ', value: 'ಜಲವರ್ಣ, ಆಕ್ರಿಲಿಕ್ ಅಥವಾ ತೈಲವರ್ಣ' } },
         { key: 'size', en: { label: 'Artwork size', value: '14" × 21" minimum, 24" × 30" maximum' }, kn: { label: 'ಕಲಾಕೃತಿಯ ಅಳತೆ', value: 'ಕನಿಷ್ಠ 14" × 21", ಗರಿಷ್ಠ 24" × 30"' } },
-        { key: 'entries', en: { label: 'What to send', value: 'Photographs of three recent artworks' }, kn: { label: 'ಏನು ಕಳುಹಿಸಬೇಕು', value: 'ಇತ್ತೀಚಿನ ಮೂರು ಕಲಾಕೃತಿಗಳ ಛಾಯಾಚಿತ್ರಗಳು' } },
+        { key: 'entries', en: { label: 'What to send', value: 'Photographs of one to three recent artworks' }, kn: { label: 'ಏನು ಕಳುಹಿಸಬೇಕು', value: 'ಇತ್ತೀಚಿನ ಒಂದರಿಂದ ಮೂರು ಕಲಾಕೃತಿಗಳ ಛಾಯಾಚಿತ್ರಗಳು' } },
         { key: 'gift', en: { label: 'For every participant', value: 'A certificate' }, kn: { label: 'ಎಲ್ಲ ಭಾಗವಹಿಸುವವರಿಗೆ', value: 'ಪ್ರಮಾಣಪತ್ರ' } },
       ],
       prizes: [
@@ -213,7 +208,7 @@ export const apply = {
       ],
       prizeGrid: 'grid-cols-2',
       steps: [
-        { en: 'Submit your details and three artwork photographs by 28 December 2026.', kn: '28 ಡಿಸೆಂಬರ್ 2026ರೊಳಗೆ ನಿಮ್ಮ ವಿವರ ಮತ್ತು ಮೂರು ಕಲಾಕೃತಿಗಳ ಛಾಯಾಚಿತ್ರ ಸಲ್ಲಿಸಿ.' },
+        { en: 'Submit your details and one to three artwork photographs by 28 December 2026.', kn: '28 ಡಿಸೆಂಬರ್ 2026ರೊಳಗೆ ನಿಮ್ಮ ವಿವರ ಮತ್ತು ಒಂದರಿಂದ ಮೂರು ಕಲಾಕೃತಿಗಳ ಛಾಯಾಚಿತ್ರ ಸಲ್ಲಿಸಿ.' },
         { en: 'The jury of national-level painters reviews the entries.', kn: 'ರಾಷ್ಟ್ರಮಟ್ಟದ ಚಿತ್ರಕಲಾವಿದರ ಆಯ್ಕೆ ಸಮಿತಿ ಅರ್ಜಿಗಳನ್ನು ಪರಿಶೀಲಿಸುತ್ತದೆ.' },
         { en: 'Selected artists are invited to compete and exhibit at Kadri Park, 8 to 10 January 2027.', kn: 'ಆಯ್ಕೆಯಾದ ಕಲಾವಿದರಿಗೆ 2027ರ ಜನವರಿ 8ರಿಂದ 10ರವರೆಗೆ ಕದ್ರಿ ಪಾರ್ಕ್‌ನಲ್ಲಿ ಸ್ಪರ್ಧೆ ಮತ್ತು ಪ್ರದರ್ಶನಕ್ಕೆ ಆಹ್ವಾನ.' },
       ],
@@ -238,9 +233,15 @@ export const apply = {
       prizeGrid: 'grid-cols-2 sm:grid-cols-3',
       prizeNote: { en: 'Every prize is cash with a certificate.', kn: 'ಪ್ರತಿ ಬಹುಮಾನಕ್ಕೂ ನಗದು ಮತ್ತು ಪ್ರಮಾಣಪತ್ರ.' },
       steps: [
-        { en: 'Make your painting on the topic “Vision India 2047”.', kn: '‘ವಿಷನ್ ಇಂಡಿಯಾ 2047’ ವಿಷಯದ ಮೇಲೆ ನಿಮ್ಮ ಚಿತ್ರ ರಚಿಸಿ.' },
+        {
+          en: 'Make your painting on the topic “Vision India 2047”, and record a video of yourself making it.',
+          kn: '‘ವಿಷನ್ ಇಂಡಿಯಾ 2047’ ವಿಷಯದ ಮೇಲೆ ನಿಮ್ಮ ಚಿತ್ರ ರಚಿಸಿ, ರಚಿಸುವಾಗ ವೀಡಿಯೊ ಚಿತ್ರೀಕರಿಸಿ ಇಟ್ಟುಕೊಳ್ಳಿ.',
+        },
         { en: 'Submit your details and one photograph of the finished painting by 28 December 2026.', kn: '28 ಡಿಸೆಂಬರ್ 2026ರೊಳಗೆ ನಿಮ್ಮ ವಿವರ ಮತ್ತು ಪೂರ್ಣಗೊಂಡ ಚಿತ್ರದ ಒಂದು ಛಾಯಾಚಿತ್ರ ಸಲ್ಲಿಸಿ.' },
-        { en: 'The jury reviews the junior entries online.', kn: 'ಆಯ್ಕೆ ಸಮಿತಿ ಕಿರಿಯರ ವಿಭಾಗದ ಚಿತ್ರಗಳನ್ನು ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಪರಿಶೀಲಿಸುತ್ತದೆ.' },
+        {
+          en: 'The jury reviews the junior entries online. If the jury asks for your video, you must send it.',
+          kn: 'ಆಯ್ಕೆ ಸಮಿತಿ ಕಿರಿಯರ ವಿಭಾಗದ ಚಿತ್ರಗಳನ್ನು ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಪರಿಶೀಲಿಸುತ್ತದೆ. ಸಮಿತಿ ಕೇಳಿದರೆ ನಿಮ್ಮ ವೀಡಿಯೊ ಕಳುಹಿಸಬೇಕು.',
+        },
       ],
     },
     same: {
@@ -336,7 +337,7 @@ export const footer = {
   organiserAddress: { en: 'Mangaluru 575004', kn: 'ಮಂಗಳೂರು 575004' },
   occasion: { en: 'Held as part of Karavali Utsava', kn: 'ಕರಾವಳಿ ಉತ್ಸವ ಪ್ರಯುಕ್ತ' },
   support: { en: 'With the support of', kn: 'ಸಹಕಾರ' },
-  developedBy: { en: 'Developed by', kn: 'ಅಭಿವೃದ್ಧಿ:' },
+  productOf: { en: 'A product of', kn: 'ಉತ್ಪನ್ನ:' },
   supporters: [
     { en: 'Department of Kannada and Culture, Government of Karnataka', kn: 'ಕನ್ನಡ ಮತ್ತು ಸಂಸ್ಕೃತಿ ಇಲಾಖೆ, ಕರ್ನಾಟಕ ಸರ್ಕಾರ' },
     { en: 'Department of Horticulture', kn: 'ತೋಟಗಾರಿಕೆ ಇಲಾಖೆ' },

@@ -148,14 +148,12 @@ export default function Record() {
 
       </div>
 
-      {/* The canvas flows across the whole screen. An illustration, so it is hidden from screen readers; the caption says what it is. */}
+      {/* The canvas flows across the whole screen. An illustration, so it is hidden from screen readers. */}
       <div ref={lineRef} className="relative mt-10 sm:mt-12">
         <LongCanvas progress={drawn} />
       </div>
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <p className="mt-3 text-sm font-semibold text-ink/75">{t(record.canvasNote)}</p>
-
         <div className="mt-14 grid gap-5 lg:grid-cols-[1.65fr_1fr]">
           <Reveal>
             {/* Count beside the dots on wide screens, above them on narrow ones. */}

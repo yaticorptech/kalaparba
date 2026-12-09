@@ -107,7 +107,7 @@ export const form = {
     dob: { label: { en: 'Date of birth', kn: 'ಜನ್ಮ ದಿನಾಂಕ' } },
     city: { label: { en: 'City or town', kn: 'ಊರು / ನಗರ' } },
     state: { label: { en: 'State', kn: 'ರಾಜ್ಯ' }, choose: { en: 'Choose a state', kn: 'ರಾಜ್ಯ ಆಯ್ಕೆ ಮಾಡಿ' } },
-    medium: { label: { en: 'Your main medium', kn: 'ನಿಮ್ಮ ಪ್ರಮುಖ ಮಾಧ್ಯಮ' } },
+    medium: { label: { en: 'Your main medium', kn: 'ನಿಮ್ಮ ಪ್ರಮುಖ ಮಾಧ್ಯಮ' }, hint: { en: 'choose one or more', kn: 'ಒಂದು ಅಥವಾ ಹೆಚ್ಚು ಆಯ್ಕೆ ಮಾಡಿ' } },
     bio: {
       label: { en: 'About you and your work', kn: 'ನಿಮ್ಮ ಮತ್ತು ನಿಮ್ಮ ಕಲೆಯ ಬಗ್ಗೆ' },
       hint: { en: 'A few lines: training, exhibitions, awards.', kn: 'ಕೆಲವು ಸಾಲುಗಳು: ತರಬೇತಿ, ಪ್ರದರ್ಶನಗಳು, ಪ್ರಶಸ್ತಿಗಳು.' },
@@ -115,10 +115,10 @@ export const form = {
   },
 
   works: {
-    heading: { en: 'Three recent artworks', kn: 'ಇತ್ತೀಚಿನ ಮೂರು ಕಲಾಕೃತಿಗಳು' },
+    heading: { en: 'Your recent artworks', kn: 'ನಿಮ್ಮ ಇತ್ತೀಚಿನ ಕಲಾಕೃತಿಗಳು' },
     intro: {
-      en: 'Add one clear photograph of each work. The jury selects artists from these three pictures.',
-      kn: 'ಪ್ರತಿ ಕಲಾಕೃತಿಯ ಒಂದು ಸ್ಪಷ್ಟ ಛಾಯಾಚಿತ್ರ ಸೇರಿಸಿ. ಈ ಮೂರು ಚಿತ್ರಗಳ ಆಧಾರದಲ್ಲಿ ಆಯ್ಕೆ ಸಮಿತಿ ಕಲಾವಿದರನ್ನು ಆಯ್ಕೆ ಮಾಡುತ್ತದೆ.',
+      en: 'Send at least one artwork; you can add up to three. Add one clear photograph of each work. The jury selects artists from these pictures.',
+      kn: 'ಕನಿಷ್ಠ ಒಂದು ಕಲಾಕೃತಿ ಕಳುಹಿಸಿ; ಗರಿಷ್ಠ ಮೂರು ಸೇರಿಸಬಹುದು. ಪ್ರತಿ ಕಲಾಕೃತಿಯ ಒಂದು ಸ್ಪಷ್ಟ ಛಾಯಾಚಿತ್ರ ಸೇರಿಸಿ. ಈ ಚಿತ್ರಗಳ ಆಧಾರದಲ್ಲಿ ಆಯ್ಕೆ ಸಮಿತಿ ಕಲಾವಿದರನ್ನು ಆಯ್ಕೆ ಮಾಡುತ್ತದೆ.',
     },
     // The junior category is an online competition on a set topic: one finished painting, in any medium.
     junior: {
@@ -127,12 +127,18 @@ export const form = {
         en: 'The junior category is an online competition on the topic “Vision India 2047”. Add one clear photograph of your finished painting.',
         kn: 'ಕಿರಿಯರ ವಿಭಾಗವು ‘ವಿಷನ್ ಇಂಡಿಯಾ 2047’ ವಿಷಯದ ಆನ್‌ಲೈನ್ ಸ್ಪರ್ಧೆ. ನಿಮ್ಮ ಪೂರ್ಣಗೊಂಡ ಚಿತ್ರದ ಒಂದು ಸ್ಪಷ್ಟ ಛಾಯಾಚಿತ್ರ ಸೇರಿಸಿ.',
       },
+      // The video is not uploaded with the form; the jury asks for it only where it wants proof of the artist's own work.
+      video: {
+        en: 'Record a video of yourself making this painting, and keep it safe. You do not upload it here: you must send it if the jury asks for it.',
+        kn: 'ಈ ಚಿತ್ರ ರಚಿಸುವಾಗ ವೀಡಿಯೊ ಚಿತ್ರೀಕರಿಸಿ, ಜೋಪಾನವಾಗಿ ಇಟ್ಟುಕೊಳ್ಳಿ. ಅದನ್ನು ಇಲ್ಲಿ ಅಪ್‌ಲೋಡ್ ಮಾಡಬೇಕಿಲ್ಲ: ಆಯ್ಕೆ ಸಮಿತಿ ಕೇಳಿದರೆ ಕಳುಹಿಸಬೇಕು.',
+      },
       work: { en: 'Your painting', kn: 'ನಿಮ್ಮ ಚಿತ್ರ' },
     },
     work: { en: (n) => `Artwork ${n}`, kn: (n) => `ಕಲಾಕೃತಿ ${n}` },
     add: { en: 'Add a photograph', kn: 'ಛಾಯಾಚಿತ್ರ ಸೇರಿಸಿ' },
     addHint: { en: 'JPG or PNG, up to 10 MB', kn: 'JPG ಅಥವಾ PNG, ಗರಿಷ್ಠ 10 MB' },
     change: { en: 'Change photo', kn: 'ಚಿತ್ರ ಬದಲಿಸಿ' },
+    remove: { en: 'Remove photo', kn: 'ಚಿತ್ರ ತೆಗೆದುಹಾಕಿ' },
     photoOf: { en: (n) => `Photograph of artwork ${n}`, kn: (n) => `ಕಲಾಕೃತಿ ${n}ರ ಛಾಯಾಚಿತ್ರ` },
     title: { en: 'Title', kn: 'ಶೀರ್ಷಿಕೆ' },
     medium: { en: 'Medium', kn: 'ಮಾಧ್ಯಮ' },
@@ -147,8 +153,8 @@ export const form = {
     edit: { en: 'Edit', kn: 'ತಿದ್ದಿ' },
     agree: {
       senior: {
-        en: 'I am 18 or older, these three works are my own original paintings, and I accept the rules of the competition.',
-        kn: 'ನನಗೆ 18 ವರ್ಷ ಮೇಲ್ಪಟ್ಟಿದೆ, ಈ ಮೂರು ಕಲಾಕೃತಿಗಳು ನನ್ನ ಸ್ವಂತ ಮೂಲ ಕೃತಿಗಳು ಮತ್ತು ಸ್ಪರ್ಧೆಯ ನಿಯಮಗಳನ್ನು ಒಪ್ಪುತ್ತೇನೆ.',
+        en: 'I am 18 or older, these works are my own original paintings, and I accept the rules of the competition.',
+        kn: 'ನನಗೆ 18 ವರ್ಷ ಮೇಲ್ಪಟ್ಟಿದೆ, ಈ ಕಲಾಕೃತಿಗಳು ನನ್ನ ಸ್ವಂತ ಮೂಲ ಕೃತಿಗಳು ಮತ್ತು ಸ್ಪರ್ಧೆಯ ನಿಯಮಗಳನ್ನು ಒಪ್ಪುತ್ತೇನೆ.',
       },
       junior: {
         en: 'I am between 10 and 17 years old, this is my own original painting on the topic “Vision India 2047”, my parent or guardian agrees to this application and payment, and I accept the rules of the competition.',
@@ -202,24 +208,20 @@ export const form = {
   },
 
   pay: {
-    saved: { en: 'Your application is saved', kn: 'ನಿಮ್ಮ ಅರ್ಜಿ ದಾಖಲಾಗಿದೆ' },
+    heading: { en: 'Pay the fee to complete your application', kn: 'ಅರ್ಜಿ ಪೂರ್ಣಗೊಳಿಸಲು ಶುಲ್ಕ ಪಾವತಿಸಿ' },
     pending: {
-      en: 'The fee is not paid yet. Your application is complete once the fee is paid.',
-      kn: 'ಶುಲ್ಕ ಇನ್ನೂ ಪಾವತಿಯಾಗಿಲ್ಲ. ಶುಲ್ಕ ಪಾವತಿಯಾದ ನಂತರ ನಿಮ್ಮ ಅರ್ಜಿ ಪೂರ್ಣವಾಗುತ್ತದೆ.',
+      en: 'Your application is not complete yet. It is complete only when the fee is paid.',
+      kn: 'ನಿಮ್ಮ ಅರ್ಜಿ ಇನ್ನೂ ಪೂರ್ಣಗೊಂಡಿಲ್ಲ. ಶುಲ್ಕ ಪಾವತಿಯಾದ ನಂತರವೇ ಅದು ಪೂರ್ಣಗೊಳ್ಳುತ್ತದೆ.',
     },
     notCompleted: {
-      en: (phone) => `The payment was not completed. If money has left your account, do not pay again: call the organisers on ${phone} and give them your reference.`,
-      kn: (phone) => `ಪಾವತಿ ಪೂರ್ಣಗೊಂಡಿಲ್ಲ. ನಿಮ್ಮ ಖಾತೆಯಿಂದ ಹಣ ಕಡಿತವಾಗಿದ್ದರೆ ಮತ್ತೆ ಪಾವತಿಸಬೇಡಿ: ಆಯೋಜಕರಿಗೆ ${phone} ಗೆ ಕರೆ ಮಾಡಿ ನಿಮ್ಮ ಉಲ್ಲೇಖ ಸಂಖ್ಯೆ ತಿಳಿಸಿ.`,
+      en: (phone) => `The payment was not completed. If money has left your account, do not pay again: call the organisers on ${phone} and give them your mobile number.`,
+      kn: (phone) => `ಪಾವತಿ ಪೂರ್ಣಗೊಂಡಿಲ್ಲ. ನಿಮ್ಮ ಖಾತೆಯಿಂದ ಹಣ ಕಡಿತವಾಗಿದ್ದರೆ ಮತ್ತೆ ಪಾವತಿಸಬೇಡಿ: ಆಯೋಜಕರಿಗೆ ${phone} ಗೆ ಕರೆ ಮಾಡಿ ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ತಿಳಿಸಿ.`,
     },
     checkoutUnavailable: {
       en: 'The payment window could not be opened. Check your internet connection and try again.',
       kn: 'ಪಾವತಿ ಪುಟ ತೆರೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
     },
     payNow: { en: (fee) => `Pay ${fee} now`, kn: (fee) => `ಈಗ ${fee} ಪಾವತಿಸಿ` },
-    later: {
-      en: 'To pay later, open "Check your status" and enter this reference with your mobile number.',
-      kn: 'ನಂತರ ಪಾವತಿಸಲು "ಸ್ಥಿತಿ ನೋಡಿ" ತೆರೆದು ಈ ಉಲ್ಲೇಖ ಸಂಖ್ಯೆ ಮತ್ತು ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ.',
-    },
     description: { en: 'Participation fee', kn: 'ಭಾಗವಹಿಸುವಿಕೆ ಶುಲ್ಕ' },
     test: {
       badge: { en: 'Test payment', kn: 'ಪರೀಕ್ಷಾ ಪಾವತಿ' },
@@ -250,6 +252,10 @@ export const form = {
     juniorNext: {
       en: 'The jury reviews the paintings in the junior category. You can follow your application under “Already applied? Check your status”.',
       kn: 'ಆಯ್ಕೆ ಸಮಿತಿ ಕಿರಿಯರ ವಿಭಾಗದ ಚಿತ್ರಗಳನ್ನು ಪರಿಶೀಲಿಸುತ್ತದೆ. “ಈಗಾಗಲೇ ಅರ್ಜಿ ಸಲ್ಲಿಸಿದ್ದೀರಾ? ಸ್ಥಿತಿ ನೋಡಿ” ಮೂಲಕ ನಿಮ್ಮ ಅರ್ಜಿಯ ಸ್ಥಿತಿ ತಿಳಿಯಬಹುದು.',
+    },
+    juniorVideo: {
+      en: 'Keep the video of you making the painting. If the jury asks for it, you must send it.',
+      kn: 'ಚಿತ್ರ ರಚಿಸುವಾಗ ಮಾಡಿದ ವೀಡಿಯೊವನ್ನು ಜೋಪಾನವಾಗಿ ಇಟ್ಟುಕೊಳ್ಳಿ. ಆಯ್ಕೆ ಸಮಿತಿ ಕೇಳಿದರೆ ಅದನ್ನು ಕಳುಹಿಸಬೇಕು.',
     },
     finish: { en: 'Done', kn: 'ಮುಗಿಯಿತು' },
   },

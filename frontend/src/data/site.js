@@ -42,6 +42,10 @@ export const brand = {
   seal: '/brand/sharadhi-seal.png',
   presents: '/brand/sharadhi-presents.png',
   presentsSize: [960, 182],
+  // The developer's wordmark for the footer credit. The lettering is white, so it is only for dark backgrounds.
+  yaticorp: '/brand/yaticorp.png',
+  yaticorpSize: [807, 96],
+  yaticorpUrl: 'https://yaticorp.com',
 }
 
 // Drive file IDs of brand assets (all inside the "logo" folder on Drive).

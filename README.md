@@ -19,7 +19,7 @@ Needs Node 22.13 or newer.
 
 ```bash
 npm run setup                          # installs both folders (once)
-cp backend/.env.example backend/.env   # then set ADMIN_PASSWORD and SESSION_SECRET
+cp backend/.env.example backend/.env   # then set ADMIN_USER, ADMIN_PASSWORD and SESSION_SECRET
 npm run server                         # application server, http://localhost:8200
 npm run dev                            # the site, http://localhost:5200 (in a second terminal)
 npm test                               # server tests
@@ -35,10 +35,13 @@ deadline strip is hidden, and the two **Register now** buttons dial the organise
 
 ## Online applications and payment
 
-An artist presses **Participate in competition** (or **Apply now** in the header), fills in three steps (details, three artwork photographs,
-review), and pays. They get a reference such as `KP27-GDEQLR`. With that reference and their
-mobile number they can come back through **Already applied? Check your status** to pay a fee
-they left unpaid, and later to see the jury's decision.
+An artist presses **Participate in competition** (or **Apply now** in the header), which leads to the two competition panels, presses **Register now** in one of them, fills in three steps (details, artwork photographs,
+review), and pays. The application is complete only when the fee is paid: there is no "pay
+later". Only then do they get a reference such as `KP27-GDEQLR`, and with that reference and
+their mobile number they can come back through **Already applied? Check your status** to see the
+jury's decision. If the payment does not finish, the same screen offers the Pay button again; an
+attempt that is never paid shows to the organisers as **Payment not completed** and does not stop
+the artist from applying afresh.
 
 - **Fees and deadline**: `applicationFee` (senior category, 18 and above), `juniorFee` (junior
   category, 10 to 17) and `applyDeadline`. They are written in **two** places, because the two
@@ -48,13 +51,19 @@ they left unpaid, and later to see the jury's decision.
 - **Form wording, English and Kannada**: `frontend/src/data/apply-form.js`.
 - **Rules the server enforces**: 10 or older (the date of birth sets the category and the fee:
   junior for 10 to 17, senior for 18 and above), JPG/PNG/WebP photographs of up to 10 MB
-  each (three and a medium for seniors, one painting in any medium for juniors), an Indian mobile number, one paid application per mobile number. Photographs are shrunk in the browser before upload.
+  each (one to three, each with a medium, for seniors; one painting in any medium for juniors), an Indian mobile number, one paid application per mobile number. Photographs are shrunk in the browser before upload.
 - **Which competition the form opens for**: each competition's own **Register now** button opens
   the form already set to that competition (senior or junior), showing its fee from the start. The
   date of birth is still asked, to confirm the age: if it belongs to the other competition the form
-  says so and offers a button to switch. **Apply now** in the header opens the form without a
-  choice, and the date of birth decides.
-- Links that open the windows directly: `/?apply=form` (or `/?apply=form:senior`, `/?apply=form:junior`) and `/?apply=status`.
+  says so and offers a button to switch. No other button opens the form: **Apply now** in the
+  header and in the deadline strip, like **Participate in competition**, only leads to the panels.
+- **Each competition has its own address, for advertisements and shared links: `/senior` and
+  `/junior`.** Opening one shows the website with that competition's form already open; closing
+  the form leaves the visitor at that competition's details. Pressing **Register now** on a panel
+  puts the same address in the address bar, and closing the form puts `/` back. Tracking tags after
+  a `?` are kept (`/senior?utm_source=...`). On Vercel the two addresses are rewrites in
+  `frontend/vercel.json`.
+- Other links that open the windows directly: `/?apply=form` (the date of birth picks the competition) and `/?apply=status`. The older `/?apply=form:senior` and `/?apply=form:junior` still work.
 - No email or SMS is sent. The reference is shown on screen and the artist is told to keep it.
 
 ### Registering for the record event
@@ -119,14 +128,21 @@ To take real payments:
    The webhook records a payment even if the artist closes the browser before returning to the site.
 3. Restart the server. Swap to the `rzp_live_...` keys when the test payment works.
 
-The real Razorpay window has not been exercised yet, because that needs keys. Everything around
-it (order, signature check, webhook) is covered by `npm test` against a stand-in.
+With `rzp_test_...` keys the server says "Razorpay with TEST keys" when it starts and the
+organisers' page shows a **Razorpay test keys** badge, so nobody opens applications on practice
+keys by mistake. Payments made with test keys are still listed as paid through Razorpay; delete
+those practice applications before the real ones begin.
+
+The Razorpay window has been exercised with test keys (order, test net-banking payment, signature
+check, "Application received"). The webhook has not, since Razorpay cannot reach a server on your
+own computer; it is covered by `npm test` against a stand-in, like the rest.
 
 ### Organisers' page
 
-`/admin` on the website (in development `http://localhost:5200/admin`). The password is the server's
-`ADMIN_PASSWORD` setting.
-It is an admin panel with a sidebar and four screens (the address after the `#` says which,
+`/admin` on the website (in development `http://localhost:5200/admin`). The user ID and password are the server's
+`ADMIN_USER` and `ADMIN_PASSWORD` settings (capitals in the user ID do not matter). Without `ADMIN_USER` the
+password alone signs in; without `ADMIN_PASSWORD` the page stays locked.
+It is an admin panel with a sidebar and five screens (the address after the `#` says which,
 so the browser's back button works):
 
 - **Overview**: four headline numbers, applications over time (per day, running total, or as
@@ -145,7 +161,7 @@ so the browser's back button works):
   search box looks through these registrations and "Download spreadsheet" exports them
   (`kala-parba-record-event.csv`).
 
-Opening an application (from any screen) shows the three artworks; records the decision (to
+Opening an application (from any screen) shows the artworks; records the decision (to
 review, selected, not selected), which the artist then sees in their status; keeps a private
 note; and marks a fee as received directly. "Download spreadsheet" exports everything as a
 CSV. The panel reloads its numbers by itself once a minute. Days are counted in Indian time.
@@ -154,6 +170,35 @@ The code is in `frontend/src/admin/`: `Admin.jsx` (sign-in, sidebar, top bar), `
 `Applications.jsx`, `Payments.jsx`, `RecordEntries.jsx`, `Detail.jsx`, `Table.jsx`, `charts.jsx` (plain HTML, CSS
 and SVG, no chart library) and `shared.jsx` (labels, filters, button and card styles).
 
+### The launch screen
+
+Before the website is launched, the organisers can cover it with a launch screen: a ticking clock
+in the site's colours, with a countdown, that every visitor sees instead of the website. It is
+controlled from **Launch screen** in the organisers' page:
+
+- **Show the launch screen** switches it on and off.
+- **Launch date and time**: the clock counts down to that moment and the website opens by itself.
+  Left empty, the screen says "Launching soon" until someone presses Launch now.
+- **Launch now** is for a launch ceremony: every launch screen that is open counts down the last
+  seconds together and the website opens about fifteen seconds after the press.
+- **Open the guest's button** fills the screen with one big Launch button for the guest of honour
+  (`/admin.html#/launch/guest`, signed-in organisers only). The press does what Launch now does,
+  and the countdown and then the website follow on that same screen. Because the press is a tap,
+  the sound plays there without asking. It needs the launch screen switched on; the Organisers
+  button in the corner leaves it.
+- **Ticking sound** adds the tick, a drum under the last ten seconds and a chime. A browser stays
+  silent until the page has been tapped or clicked once, so the screen asks for that tap; at a
+  ceremony, tap the big screen once beforehand.
+- Three links let the organisers look first: the launch screen (`/?launch=preview`), a rehearsal
+  of the last ten seconds (`/?launch=final`), and the website behind the screen.
+
+Open pages ask the server every five seconds, so a change reaches them without a refresh. The
+setting is kept in the database (`site_settings`), not in `.env`. The screen is a curtain over the
+pages, not a lock: the organisers' page, the policy pages and the server keep working behind it.
+While the website waits for the server's answer on a first visit it shows a dark page (at most
+3.5 seconds if the server cannot be reached). The code is in `frontend/src/launch/`, the words in
+`frontend/src/data/launch.js`.
+
 ### Where applications are kept
 
 `backend/data/` on your own computer (ignored by git): `kalaparba.db` (applications and the
@@ -161,6 +206,56 @@ record event registrations) and
 `uploads/<reference>/1.jpg`, `2.jpg`, `3.jpg`. On Railway it is the volume that `DATA_DIR` points at.
 **Back this folder up.** Deleting it deletes every application.
 These are the applicants' own uploads; the site's photographs still come only from Google Drive.
+Once "Photographs in Google Drive" (below) is set up, the uploads are moved to Drive and this
+folder holds only the database and the photographs still waiting to go.
+
+### Photographs in Google Drive
+
+The server can keep the artwork photographs in a Google Drive folder instead of on its own disk.
+It is off until set up, and worth setting up before applications open: Railway's Hobby plan
+allows 5 GB per volume, and a thousand photographs as artists upload them (up to 10 MB each) can
+need more than that.
+
+- A photograph is saved on the server first, as always, so an artist never waits for Google and
+  an application is never refused because Drive could not be reached. A moment later, in the
+  background, it is sent to Drive. The server then asks Drive what it holds, and only when that
+  is the very same file is the server's own copy removed. The volume therefore stays nearly
+  empty, and Drive holds the original files at full quality.
+- Whatever is not in Drive yet waits on the server and is tried again by itself (after a minute,
+  then at longer intervals, and whenever the server starts).
+- In Drive, each application has its own folder inside the main one, named
+  `KP27-7QX4MB Asha Rao (senior)`, holding `1 Monsoon at Malpe.jpg` and so on. Every application
+  gets one as soon as it is submitted, whether or not the fee has been paid yet.
+- Photographs received before Drive was set up are moved too, the next time the server starts.
+- The organisers' page works as before: it shows a photograph from the server while it is still
+  there and from Drive afterwards. The side menu shows the state under **Photographs in Drive**
+  (how many are in Drive, how many are waiting, and why if something is wrong). Each
+  application's screen has a link to its folder, and the spreadsheet export has a column with it.
+- The folder is private to the Google account that set it up. Share it with the jury from Drive
+  (as viewers, so nothing is deleted by accident). You may rename or move it.
+- **Drive holds the only copy.** A photograph deleted there is gone from the organisers' page too;
+  Drive keeps deleted files in its bin for 30 days. The database (`kalaparba.db`) stays on the
+  server and still needs backing up.
+
+To set it up (once, about ten minutes):
+
+1. At [console.cloud.google.com](https://console.cloud.google.com) create a project and enable
+   **Google Drive API** (APIs & Services > Library).
+2. **Google Auth Platform > Audience**: user type **External**, then press **Publish app** so the
+   status is **In production**. Left in "Testing", Google ends the permission after seven days and
+   the copying stops. The app asks only for the permission to manage the files it creates itself,
+   which Google does not require a review for.
+3. **Google Auth Platform > Clients > Create client**, application type **Desktop app**. Put its
+   Client ID and Client secret in `backend/.env` as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+4. In `backend/` run `npm run drive-setup`, open the address it prints, and sign in with the
+   Google account whose Drive should hold the photographs. It makes the folder
+   "Kala Parba 2027 artwork photographs" and writes `GOOGLE_REFRESH_TOKEN` and `DRIVE_FOLDER_ID`
+   into `backend/.env`.
+5. Restart the server. On Railway, add the same four variables (the script prints them) and
+   redeploy.
+
+These four values are secrets, like the Razorpay keys: keep them out of git and out of messages.
+The server can see only what it puts in Drive itself, nothing else in that account.
 
 ## Deploying
 
@@ -179,11 +274,12 @@ Do it in this order, because each part needs the other's address.
    | Variable | Value |
    | --- | --- |
    | `DATA_DIR` | `/data` (the volume) |
-   | `ADMIN_PASSWORD` | The organisers' password |
+   | `ADMIN_USER`, `ADMIN_PASSWORD` | The organisers' user ID and password |
    | `SESSION_SECRET` | Any long random text |
    | `TRUST_PROXY` | `1` |
    | `CORS_ORIGIN` | The website's address(es), comma-separated, no slash at the end. See step 3. |
    | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | From Razorpay, when ready |
+   | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`, `DRIVE_FOLDER_ID` | Keeps the photographs in Google Drive instead of on the 5 GB volume. See "Photographs in Google Drive". |
 
    Do not set `PORT`; Railway provides it. Without Razorpay keys the live server keeps payments
    **off** and the site hides **Apply now**. To rehearse on the live site before the keys
@@ -236,8 +332,8 @@ https://drive.google.com/drive/folders/1ejHGDpqwZicvBjbzjkl67xsXfgdqUDfd
 
 ## Look and feel
 
-A dark hero, and a row of theme colours that recolours the whole site (the choice is
-remembered on that device).
+A dark hero, and five theme colours that recolour the whole site. Visitors change the colour by
+pressing a dab of paint on the wooden palette in the About section (the choice is remembered on that device).
 
 - Section colours and fonts: the `@theme` block at the top of `frontend/src/index.css`.
 - The five theme colours and their names: `PALETTE` in `frontend/src/lib/accent.jsx`.
@@ -257,8 +353,9 @@ remembered on that device).
   flows across the full width of the screen in a wave: as the reader scrolls, the brush follows the wave, the
   sketch is painted in and the canvas slides past. The wave is `bend` in that file. Its 1,000 dots colour in the same way
   (`useDrawProgress` in `frontend/src/lib/hooks.js`). The first highlight card links down to it.
-- The "Participate in competition" button at the top of the page and in the phone menu scrolls to the two
-  competition panels (`#competitions`); the "Register now" button in each panel opens the form.
+- Every "Participate in competition" button (top of the page, phone menu, the prize ticket) and every small
+  "Apply now" pill (header, deadline strip) scrolls to the two competition panels (`#competitions`); only the
+  "Register now" button in each panel opens the form.
 - Highlight photos are picked in `sectionPhotos.highlights` in `frontend/src/data/curation.js`. How each one
   sits in its card (which part shows, how far it is zoomed) is set in `FRAME` in
   `frontend/src/sections/Highlights.jsx`; adjust that when you swap a photo.

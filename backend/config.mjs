@@ -36,11 +36,22 @@ export function loadConfig(env = process.env) {
     deadline: new Date(settings.applyDeadline),
     recordDeadline: new Date(settings.recordDeadline),
     recordPlaces: settings.recordPlaces,
+    // The organisers' user ID (an email address, say). Capitals do not matter. If unset, the password alone signs in.
+    adminUser: (env.ADMIN_USER || '').trim().toLowerCase(),
     // Without a password the organiser pages stay locked.
     adminPassword: env.ADMIN_PASSWORD || '',
     // Signs organiser sessions. If unset, sessions end whenever the server restarts.
     sessionSecret: env.SESSION_SECRET || crypto.randomBytes(32).toString('hex'),
     razorpay,
     paymentMode,
+    // Razorpay's practice keys: the real payment window, but no money moves.
+    razorpayTest: hasKeys && razorpay.keyId.startsWith('rzp_test_'),
+    // A copy of every artwork photograph goes to this Google Drive folder. All four are needed; `npm run drive-setup` gives the last two.
+    drive: {
+      clientId: env.GOOGLE_CLIENT_ID?.trim() || '',
+      clientSecret: env.GOOGLE_CLIENT_SECRET?.trim() || '',
+      refreshToken: env.GOOGLE_REFRESH_TOKEN?.trim() || '',
+      folderId: env.DRIVE_FOLDER_ID?.trim() || '',
+    },
   }
 }

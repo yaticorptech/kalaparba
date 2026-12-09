@@ -96,13 +96,19 @@ function ageBand(dob, today) {
 }
 
 export const MEDIA = ['watercolour', 'acrylic', 'oil']
+/** A senior can work in several media, stored together as 'watercolour,oil'. */
+export const worksIn = (item, medium) => (item.medium ?? '').split(',').includes(medium)
+export const mediaLabel = (medium) => (medium ?? '').split(',').filter(Boolean).map(capital).join(', ')
 export const OTHER_STATES = 'other'
 export const RANGES = [
   ['all', 'All dates'],
   ['7d', 'Last 7 days'],
   ['today', 'Today'],
 ]
-export const NO_FILTERS = { query: '', range: 'all', day: null, fee: null, decision: null, medium: null, age: null, state: null }
+export const NO_FILTERS = { query: '', range: 'all', day: null, category: null, fee: null, decision: null, medium: null, age: null, state: null }
+
+// The two competitions an artist applies to.
+export const CATEGORY = { senior: { label: 'Senior category', short: 'Senior', ages: 'Ages 18 and above' }, junior: { label: 'Junior category', short: 'Junior', ages: 'Ages 10 to 17' } }
 
 /** Adds what the filters and charts need to each application: its day, age band and fee state. */
 export const enrich = (applications, today) =>
@@ -115,9 +121,10 @@ export function passes(item, filters, { skip, today, topStates }) {
     if (filters.range === '7d' && item.day < shiftDay(today, -6)) return false
     if (filters.range === 'day' && item.day !== filters.day) return false
   }
+  if (skip !== 'category' && filters.category && item.category !== filters.category) return false
   if (skip !== 'fee' && filters.fee && item.fee !== filters.fee) return false
   if (skip !== 'decision' && filters.decision && item.status !== filters.decision) return false
-  if (skip !== 'medium' && filters.medium && item.medium !== filters.medium) return false
+  if (skip !== 'medium' && filters.medium && !worksIn(item, filters.medium)) return false
   if (skip !== 'age' && filters.age && item.age !== filters.age) return false
   if (skip !== 'state' && filters.state) {
     if (filters.state === OTHER_STATES ? topStates.includes(item.state) : item.state !== filters.state) return false
@@ -175,6 +182,7 @@ export function FilterChips({ filters, set, clear }) {
     filters.query.trim() && ['Search', `“${filters.query.trim()}”`, { query: '' }],
     filters.range === 'day' && ['Day', dayLong(filters.day), { range: 'all', day: null }],
     (filters.range === '7d' || filters.range === 'today') && ['Dates', RANGES.find(([key]) => key === filters.range)[1], { range: 'all' }],
+    filters.category && ['Competition', CATEGORY[filters.category].label, { category: null }],
     filters.fee && ['Fee', filters.fee === 'paid' ? 'Paid' : 'Not paid yet', { fee: null }],
     filters.decision && ['Decision', STATUS[filters.decision].label, { decision: null }],
     filters.medium && ['Medium', capital(filters.medium), { medium: null }],

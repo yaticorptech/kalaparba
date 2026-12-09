@@ -1,12 +1,15 @@
 // The application server: artists submit their details and artwork photographs
-// (three for the senior category, one for the junior category), pay the participation fee, and can look up their status.
+// (one to three for the senior category, one for the junior category), pay the participation fee, and can look up their status.
 // Organisers sign in to review, select and export the applications.
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
+import { Readable } from 'node:stream'
 import express from 'express'
 import multer from 'multer'
 import { openDb } from './db.mjs'
+import { createDrive, folderUrl } from './drive.mjs'
+import { createDriveSync } from './drive-sync.mjs'
 import { createPayments } from './payments.mjs'
 
 export const MEDIA = ['watercolour', 'acrylic', 'oil']
@@ -58,7 +61,7 @@ function validate(body, files, now) {
     city: clean(body.city, 60),
     state: clean(body.state, 60),
     country: 'India', // the form is for artists in India; every applicant pays the fee online
-    medium: clean(body.medium, 20),
+    medium: '',
     bio: clean(body.bio, 600),
   }
 
@@ -77,14 +80,20 @@ function validate(body, files, now) {
   }
   if (values.city.length < 2) fields.city = 'required'
   if (values.state.length < 2) fields.state = 'required'
-  // The medium, size and three-artwork rules belong to the senior category.
+  // The medium and size rules belong to the senior category, which sends one to three artworks.
   // A junior sends one finished painting on the set topic, in any medium.
-  if (junior) values.medium = ''
-  else if (!MEDIA.includes(values.medium)) fields.medium = 'required'
+  // A senior names one or more main media; they are stored together, as 'watercolour,oil'.
+  if (!junior) {
+    const named = clean(body.medium, 60).split(',').map((medium) => medium.trim())
+    if (named[0] === '' || named.some((medium) => !MEDIA.includes(medium))) fields.medium = 'required'
+    else values.medium = MEDIA.filter((medium) => named.includes(medium)).join(',')
+  }
   if (body.agree !== 'yes') fields.agree = 'required'
 
-  const artworks = (junior ? [1] : [1, 2, 3]).map((n) => {
+  // Only the first artwork is compulsory. A second or third counts once it has a photograph or a title.
+  const sent = (junior ? [1] : [1, 2, 3]).map((n) => {
     const upload = files?.[`photo${n}`]?.[0]
+    if (n > 1 && !upload && !clean(body[`title${n}`], 100)) return null
     const image = upload && sniffImage(upload.buffer)
     const work = {
       position: n,
@@ -100,6 +109,8 @@ function validate(body, files, now) {
     if (!junior && !MEDIA.includes(work.medium)) fields[`medium${n}`] = 'required'
     return work
   })
+  // Stored without gaps: a first and a third artwork become 1 and 2.
+  const artworks = sent.filter(Boolean).map((work, i) => ({ ...work, position: i + 1 }))
 
   return Object.keys(fields).length ? { fields } : { values, artworks }
 }
@@ -166,10 +177,14 @@ const csvCell = (value) => {
   return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text
 }
 
-export function createApp(config, { now = () => new Date(), fetchImpl } = {}) {
+export function createApp(config, { now = () => new Date(), fetchImpl, drive = createDrive(config.drive, { fetchImpl }), driveRetryMs, log = console } = {}) {
   const uploadsDir = path.join(config.dataDir, 'uploads')
   fs.mkdirSync(uploadsDir, { recursive: true })
   const db = openDb(path.join(config.dataDir, 'kalaparba.db'))
+  // Each photograph is moved to Google Drive in the background (drive-sync.mjs) and then removed from
+  // this server. Whatever an earlier run left here, or was received before Drive was set up, goes now.
+  const driveSync = createDriveSync({ db, drive, uploadsDir, now, log, retryMs: driveRetryMs })
+  driveSync.kick()
   const payments = createPayments({ mode: config.paymentMode, ...config.razorpay, fetchImpl })
   const feePaise = (category) => (category === 'junior' ? (config.juniorFeeRupees ?? config.feeRupees) : config.feeRupees) * 100
   const isOpen = () => config.paymentMode !== 'off' && now() <= config.deadline
@@ -178,11 +193,33 @@ export function createApp(config, { now = () => new Date(), fetchImpl } = {}) {
   const recordReceipt = (row) => ({ ref: row.ref, kind: row.kind, name: row.name, students: row.students })
 
   const findByRef = db.prepare('SELECT * FROM applications WHERE ref = ?')
-  const artworksOf = db.prepare('SELECT position, title, medium, size, file, mime, bytes FROM artworks WHERE application_id = ? ORDER BY position')
+  const artworksOf = db.prepare('SELECT position, title, medium, size, file, mime, bytes, drive_id FROM artworks WHERE application_id = ? ORDER BY position')
   const markPaidStmt = db.prepare(
     "UPDATE applications SET payment_status = 'paid', payment_id = ?, payment_mode = ?, paid_at = ? WHERE id = ? AND payment_status != 'paid'",
   )
   const markPaid = (id, paymentId, mode) => markPaidStmt.run(paymentId, mode, now().toISOString(), id)
+
+  // ---- The launch screen ------------------------------------------------------
+  // Before the website is launched the organisers can cover it with a launch screen: a ticking
+  // clock that counts down to a time they set. The website asks here whether to show it.
+  // `at` is the moment of launch (null: "launching soon", until the organisers press Launch now).
+  const readSetting = db.prepare('SELECT value FROM site_settings WHERE name = ?')
+  const writeSetting = db.prepare('INSERT INTO site_settings (name, value) VALUES (?, ?) ON CONFLICT (name) DO UPDATE SET value = excluded.value')
+  const LAUNCH_OFF = { enabled: false, at: null, sound: true }
+  const launchSetting = () => {
+    try {
+      return { ...LAUNCH_OFF, ...JSON.parse(readSetting.get('launch')?.value ?? '{}') }
+    } catch {
+      return LAUNCH_OFF
+    }
+  }
+  /** Is the launch screen covering the website at this moment? */
+  const launchActive = (launch) => launch.enabled && (!launch.at || now() < new Date(launch.at))
+  /** What every visitor's browser is told. `now` lets it count down by the server's clock, not its own. */
+  const launchView = (launch = launchSetting()) => ({ active: launchActive(launch), at: launch.at, sound: launch.sound, now: now().toISOString() })
+  // Organisers look at the website behind the launch screen with this key in the address.
+  const previewKey = crypto.createHmac('sha256', config.sessionSecret).update('launch-preview').digest('hex').slice(0, 20)
+  const LAUNCH_NOW_SECONDS = 15 // "Launch now" leaves time for every open screen to hear about it and count down together
 
   /** What the artist is allowed to see about their own application. */
   const publicView = (row) => ({
@@ -213,7 +250,7 @@ export function createApp(config, { now = () => new Date(), fetchImpl } = {}) {
       res.set('Access-Control-Allow-Origin', origin)
       res.vary('Origin')
       if (req.method === 'OPTIONS') {
-        res.set('Access-Control-Allow-Methods', 'GET, POST, PATCH, OPTIONS')
+        res.set('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, OPTIONS')
         res.set('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-application-token')
         res.set('Access-Control-Max-Age', '600')
       }
@@ -257,6 +294,13 @@ export function createApp(config, { now = () => new Date(), fetchImpl } = {}) {
       // The record event takes names without a fee, so it does not depend on payments being switched on.
       record: { open: recordOpen(), deadline: config.recordDeadline.toISOString(), places: config.recordPlaces },
     })
+  })
+
+  // Asked by the website as it opens, and every few seconds by a launch screen that is showing.
+  app.get('/api/launch', (req, res) => {
+    const view = launchView()
+    res.set('Cache-Control', 'no-store')
+    res.json(req.query.preview && safeEqual(req.query.preview, previewKey) ? { ...view, active: false } : view)
   })
 
   // ---- The Golden Book of World Records event: free registration ---------------
@@ -336,6 +380,7 @@ export function createApp(config, { now = () => new Date(), fetchImpl } = {}) {
     }
 
     res.status(201).json({ ...publicView(findByRef.get(ref)), token })
+    driveSync.kick() // on to Google Drive; the artist does not wait for it
   })
 
   /** Loads the application named in the URL if the caller holds its token. */
@@ -355,11 +400,16 @@ export function createApp(config, { now = () => new Date(), fetchImpl } = {}) {
     if (row.payment_status === 'paid') return res.status(409).json({ error: 'already_paid', application: publicView(row) })
     if (row.payment_status !== 'pending' || config.paymentMode === 'off') return res.status(400).json({ error: 'not_payable' })
 
-    let orderId = row.order_id
+    // An order belongs to the keys that made it. One left over from the practice screen, or from
+    // other keys (test keys since swapped for live ones), means nothing to Razorpay now and its
+    // payment window fails with "Something went wrong", so a fresh order is made instead.
+    // Orders from before the key was recorded: the practice ones are told by their name.
+    const madeWith = row.order_key ?? (String(row.order_id).startsWith('order_test_') ? '' : payments.keyId)
+    let orderId = row.order_id && madeWith === payments.keyId ? row.order_id : null
     if (!orderId) {
       const order = await payments.createOrder({ amountPaise: row.amount_paise, receipt: row.ref, notes: { application: row.ref } })
       orderId = order.id
-      db.prepare('UPDATE applications SET order_id = ? WHERE id = ?').run(orderId, row.id)
+      db.prepare('UPDATE applications SET order_id = ?, order_key = ? WHERE id = ?').run(orderId, payments.keyId, row.id)
     }
     res.json({
       mode: payments.mode,
@@ -397,9 +447,9 @@ export function createApp(config, { now = () => new Date(), fetchImpl } = {}) {
   app.post('/api/status', rateLimit({ max: 12, windowMs: 10 * 60 * 1000 }), (req, res) => {
     const row = findByRef.get(clean(req.body?.ref, 20).toUpperCase())
     const phone = String(req.body?.phone ?? '').replace(/\D/g, '')
-    if (!row || !phone || !(phone === row.phone || phone.endsWith(row.phone))) return res.status(404).json({ error: 'not_found' })
-    // An unpaid application comes back with its token so the fee can be paid from this screen.
-    res.json({ ...publicView(row), ...(row.payment_status === 'pending' ? { token: row.token } : {}) })
+    // An application counts only once its fee is paid; until then there is nothing to look up, and no way to pay from here.
+    if (!row || row.payment_status !== 'paid' || !phone || !(phone === row.phone || phone.endsWith(row.phone))) return res.status(404).json({ error: 'not_found' })
+    res.json(publicView(row))
   })
 
   // ---- For organisers -------------------------------------------------------
@@ -408,7 +458,10 @@ export function createApp(config, { now = () => new Date(), fetchImpl } = {}) {
 
   app.post('/api/admin/login', rateLimit({ max: 8, windowMs: 15 * 60 * 1000 }), (req, res) => {
     if (!config.adminPassword) return res.status(503).json({ error: 'admin_not_configured' })
-    if (!safeEqual(req.body?.password ?? '', config.adminPassword)) return res.status(401).json({ error: 'wrong_password' })
+    // Both are checked every time, and the answer does not say which of the two was wrong.
+    const userOk = !config.adminUser || safeEqual(String(req.body?.user ?? '').trim().toLowerCase(), config.adminUser)
+    const passwordOk = safeEqual(req.body?.password ?? '', config.adminPassword)
+    if (!userOk || !passwordOk) return res.status(401).json({ error: 'wrong_password' })
     const expires = Date.now() + SESSION_HOURS * 60 * 60 * 1000
     res.json({ token: `${expires}.${sign(expires)}`, expires })
   })
@@ -462,6 +515,8 @@ export function createApp(config, { now = () => new Date(), fetchImpl } = {}) {
         collected: paid.filter((row) => row.payment_mode === 'razorpay').reduce((sum, row) => sum + row.amount_paise, 0) / 100,
       },
       paymentMode: config.paymentMode,
+      razorpayTest: Boolean(config.razorpayTest),
+      drive: driveSync.status(),
     })
   })
 
@@ -472,16 +527,26 @@ export function createApp(config, { now = () => new Date(), fetchImpl } = {}) {
   }
 
   admin.get('/applications/:ref', loadApplication, (req, res) => {
-    const artworks = artworksOf.all(req.application.id).map(({ file, ...work }) => work)
-    res.json({ ...adminRow(req.application), artworks })
+    const artworks = artworksOf.all(req.application.id).map(({ file, drive_id: driveId, ...work }) => ({ ...work, inDrive: Boolean(driveId) }))
+    res.json({ ...adminRow(req.application), artworks, driveFolder: req.application.drive_folder ? folderUrl(req.application.drive_folder) : null })
   })
 
-  admin.get('/applications/:ref/artworks/:position', loadApplication, (req, res) => {
+  // A photograph is on this server until it has been moved to Google Drive, and is fetched from there afterwards.
+  admin.get('/applications/:ref/artworks/:position', loadApplication, async (req, res) => {
     const work = artworksOf.all(req.application.id).find((item) => item.position === Number(req.params.position))
     const file = work && path.resolve(uploadsDir, work.file)
-    if (!file || !file.startsWith(uploadsDir + path.sep) || !fs.existsSync(file)) return res.status(404).json({ error: 'not_found' })
-    res.set({ 'Content-Type': work.mime, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'private, max-age=3600' })
-    fs.createReadStream(file).pipe(res)
+    const here = Boolean(file) && file.startsWith(uploadsDir + path.sep) && fs.existsSync(file)
+    if (!here && !(work?.drive_id && drive.configured)) return res.status(404).json({ error: 'not_found' })
+    const headers = { 'Content-Type': work.mime, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'private, max-age=3600' }
+    if (here) return fs.createReadStream(file).pipe(res.set(headers))
+    let fetched
+    try {
+      fetched = await drive.download(work.drive_id)
+    } catch (error) {
+      // 404: someone deleted it in Drive. Anything else: Drive cannot be reached just now.
+      return res.status(error.status === 404 ? 404 : 502).json({ error: error.status === 404 ? 'not_found' : 'drive_unavailable' })
+    }
+    Readable.fromWeb(fetched.body).on('error', () => res.destroy()).pipe(res.set(headers))
   })
 
   admin.patch('/applications/:ref', loadApplication, (req, res) => {
@@ -497,12 +562,40 @@ export function createApp(config, { now = () => new Date(), fetchImpl } = {}) {
     res.json(adminRow(findByRef.get(row.ref)))
   })
 
+  // ---- Organisers: the launch screen -------------------------------------------
+
+  const launchForAdmin = () => ({ ...launchSetting(), ...launchView(), previewKey })
+
+  admin.get('/launch', (req, res) => res.json(launchForAdmin()))
+
+  admin.put('/launch', (req, res) => {
+    const { enabled, at, sound } = req.body ?? {}
+    const next = { ...launchSetting() }
+    if (enabled !== undefined) next.enabled = enabled === true
+    if (sound !== undefined) next.sound = sound === true
+    if (at !== undefined) {
+      if (at === null || at === '') next.at = null
+      else if (typeof at !== 'string' || Number.isNaN(Date.parse(at))) return res.status(400).json({ error: 'validation', fields: { at: 'invalid' } })
+      else next.at = new Date(at).toISOString()
+    }
+    writeSetting.run('launch', JSON.stringify(next))
+    res.json(launchForAdmin())
+  })
+
+  // Opens the website for everyone after a short countdown on every launch screen that is showing.
+  admin.post('/launch/now', (req, res) => {
+    const launch = launchSetting()
+    if (!launchActive(launch)) return res.status(409).json({ error: 'not_active' })
+    writeSetting.run('launch', JSON.stringify({ ...launch, at: new Date(now().getTime() + LAUNCH_NOW_SECONDS * 1000).toISOString() }))
+    res.json(launchForAdmin())
+  })
+
   admin.get('/export.csv', (req, res) => {
     const rows = db.prepare('SELECT * FROM applications ORDER BY created_at').all()
-    const header = ['Reference', 'Submitted', 'Name', 'Phone', 'Email', 'Date of birth', 'Category', 'City', 'State', 'Country', 'Medium', 'Artworks', 'Status', 'Payment', 'Amount (₹)', 'Payment ID', 'Paid at', 'Paid through', 'About the artist', 'Organiser note']
+    const header = ['Reference', 'Submitted', 'Name', 'Phone', 'Email', 'Date of birth', 'Category', 'City', 'State', 'Country', 'Medium', 'Artworks', 'Status', 'Payment', 'Amount (₹)', 'Payment ID', 'Paid at', 'Paid through', 'About the artist', 'Organiser note', 'Photographs in Google Drive']
     const lines = rows.map((row) => {
       const titles = artworksOf.all(row.id).map((work) => [work.title, [work.medium, work.size].filter(Boolean).join(', ')].filter(Boolean).join(' — ')).join('; ')
-      return [row.ref, row.created_at, row.name, row.phone, row.email, row.dob, row.category, row.city, row.state, row.country, row.medium, titles, row.status, row.payment_status, row.amount_paise / 100, row.payment_id, row.paid_at, row.payment_mode, row.bio, row.admin_note]
+      return [row.ref, row.created_at, row.name, row.phone, row.email, row.dob, row.category, row.city, row.state, row.country, row.medium.replaceAll(',', ', '), titles, row.status, row.payment_status, row.amount_paise / 100, row.payment_id, row.paid_at, row.payment_mode, row.bio, row.admin_note, row.drive_folder ? folderUrl(row.drive_folder) : '']
     })
     res.set({ 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="kala-parba-applications.csv"' })
     res.send(`﻿${[header, ...lines].map((line) => line.map(csvCell).join(',')).join('\r\n')}\r\n`)
@@ -567,5 +660,5 @@ export function createApp(config, { now = () => new Date(), fetchImpl } = {}) {
     res.status(500).json({ error: 'server_error' })
   })
 
-  return { app, db, payments }
+  return { app, db, payments, driveSync }
 }

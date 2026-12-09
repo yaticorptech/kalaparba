@@ -27,10 +27,12 @@ export function openDb(file) {
       payment_status TEXT NOT NULL DEFAULT 'pending',     -- pending | paid
       amount_paise   INTEGER NOT NULL,
       order_id       TEXT,
+      order_key      TEXT,                                -- the Razorpay key that made the order ('' for the practice screen)
       payment_id     TEXT,
       payment_mode   TEXT,                                -- razorpay | test | offline
       paid_at        TEXT,
-      admin_note     TEXT NOT NULL DEFAULT ''
+      admin_note     TEXT NOT NULL DEFAULT '',
+      drive_folder   TEXT                                 -- this application's folder in Google Drive, once made
     );
     CREATE INDEX IF NOT EXISTS applications_phone ON applications (phone);
     CREATE INDEX IF NOT EXISTS applications_order ON applications (order_id);
@@ -45,6 +47,7 @@ export function openDb(file) {
       file           TEXT NOT NULL,             -- path under the uploads folder
       mime           TEXT NOT NULL,
       bytes          INTEGER NOT NULL,
+      drive_id       TEXT,                      -- the copy in Google Drive; empty until it has been made
       UNIQUE (application_id, position)
     );
   `)
@@ -69,9 +72,21 @@ export function openDb(file) {
     );
     CREATE INDEX IF NOT EXISTS record_entries_phone ON record_entries (phone);
   `)
+  // What the organisers set from their panel, kept as JSON under a name (for now only 'launch').
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS site_settings (
+      name  TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    );
+  `)
   // Databases created before the junior category existed: every application in them is a senior one.
   if (!db.prepare('PRAGMA table_info(applications)').all().some((column) => column.name === 'category')) {
     db.exec("ALTER TABLE applications ADD COLUMN category TEXT NOT NULL DEFAULT 'senior'")
   }
+  // Databases created before the photographs were copied to Google Drive: nothing in them has been copied yet.
+  const has = (table, column) => db.prepare(`PRAGMA table_info(${table})`).all().some((entry) => entry.name === column)
+  if (!has('applications', 'order_key')) db.exec('ALTER TABLE applications ADD COLUMN order_key TEXT')
+  if (!has('applications', 'drive_folder')) db.exec('ALTER TABLE applications ADD COLUMN drive_folder TEXT')
+  if (!has('artworks', 'drive_id')) db.exec('ALTER TABLE artworks ADD COLUMN drive_id TEXT')
   return db
 }

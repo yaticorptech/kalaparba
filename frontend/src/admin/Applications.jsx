@@ -1,11 +1,13 @@
-// Every application in one sortable table, with the same filters as the overview.
+// Every application in one sortable table, with the same filters as the overview. The two
+// competitions are judged apart, so the first choice on the page is which one to look at.
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import ApplicationsTable, { SORTS } from './Table'
-import { BTN_LIGHT, CARD, DateRange, Empty, FilterChips, MEDIA, NO_FILTERS, SELECT, STATUS, capital, slices } from './shared'
+import { BTN_LIGHT, CARD, CATEGORY, DateRange, Empty, FilterChips, MEDIA, NO_FILTERS, SELECT, STATUS, capital, slices } from './shared'
 
 const PER_PAGE = 20
 const TABS = [[null, 'All'], ...Object.entries(STATUS).map(([key, { label }]) => [key, label])]
+const COMPETITIONS = [...Object.entries(CATEGORY).map(([key, { label, ages }]) => [key, label, ages]), [null, 'Both together', 'Every application']]
 
 export default function Applications({ everyone, today, filters, setFilters, onOpen }) {
   const [sort, setSort] = useState({ key: 'applied', down: true })
@@ -17,6 +19,7 @@ export default function Applications({ everyone, today, filters, setFilters, onO
 
   const { view } = slices(everyone, filters, today)
   const byDecision = view('decision')
+  const byCategory = view('category')
   const shown = view().sort((a, b) => SORTS[sort.key](a, b) * (sort.down ? -1 : 1) || b.createdAt.localeCompare(a.createdAt))
   const pages = Math.max(1, Math.ceil(shown.length / PER_PAGE))
   const at = Math.min(page, pages - 1)
@@ -31,6 +34,30 @@ export default function Applications({ everyone, today, filters, setFilters, onO
 
   return (
     <div className="space-y-4">
+      <div role="group" aria-label="Competition" className="grid gap-2.5 sm:grid-cols-3">
+        {COMPETITIONS.map(([key, label, note]) => {
+          const on = filters.category === key
+          const total = key ? byCategory.filter((item) => item.category === key).length : byCategory.length
+          return (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={on}
+              onClick={() => set({ category: key })}
+              className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left transition-colors ${
+                on ? 'border-ink bg-ink text-white shadow-[0_10px_24px_-14px_rgb(14_11_38/0.7)]' : 'border-ink/15 bg-white text-ink hover:border-ink/40'
+              }`}
+            >
+              <span className="min-w-0">
+                <span className="block truncate text-base font-bold leading-tight">{label}</span>
+                <span className={`block truncate text-xs font-semibold ${on ? 'text-white/65' : 'text-ink/55'}`}>{note}</span>
+              </span>
+              <span className="text-2xl font-bold tabular-nums">{total}</span>
+            </button>
+          )
+        })}
+      </div>
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div role="group" aria-label="Decision" className="flex flex-wrap gap-1.5">
           {TABS.map(([key, label]) => {

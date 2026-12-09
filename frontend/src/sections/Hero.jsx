@@ -1,14 +1,13 @@
 import { useRef } from 'react'
-import { ArrowDown, Brush, CalendarDays, MapPin, Ticket, Users } from 'lucide-react'
+import { ArrowDown, CalendarDays, MapPin, Ticket, Users } from 'lucide-react'
 import DriveImage, { DriveCrop } from '../components/DriveImage'
 import ApplyButton from '../components/ApplyButton'
 import { INTRO_MS } from '../components/Intro'
 import StringLights from '../components/StringLights'
 import Stamp from '../components/Stamp'
-import { Swatches } from '../components/Palette'
 import { Eyebrow } from '../components/SectionHeading'
 import { assets, brand, site } from '../data/site'
-import { common, hero, paletteCopy } from '../data/content'
+import { common, hero } from '../data/content'
 import { useNow, useTilt } from '../lib/hooks'
 import { useLang } from '../lib/lang'
 
@@ -246,13 +245,6 @@ export default function Hero() {
       <div className="relative border-t-2 border-white/10 bg-ink/40 backdrop-blur-sm">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-10 gap-y-5 px-4 py-4 sm:px-6 lg:px-8">
           <Countdown />
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-            <p className="flex items-center gap-2 text-sm font-semibold text-white/75">
-              <Brush aria-hidden="true" className="size-4 text-accent" />
-              {t(paletteCopy.label)}
-            </p>
-            <Swatches />
-          </div>
         </div>
       </div>
     </section>

@@ -61,7 +61,7 @@ export default function ApplyStrip() {
           <span className={hasButton ? '' : 'max-[400px]:hidden'}>{t(apply.deadlineLabel)}: </span>
           <span className="font-bold">{t(apply.deadline)}</span>
         </p>
-        <ApplyButton variant="compact" className="ml-auto whitespace-nowrap border-2 border-ink px-3! text-xs! sm:px-4! sm:text-sm!" />
+        <ApplyButton variant="compact" to="#competitions" className="ml-auto whitespace-nowrap border-2 border-ink px-3! text-xs! sm:px-4! sm:text-sm!" />
         <button
           type="button"
           onClick={close}

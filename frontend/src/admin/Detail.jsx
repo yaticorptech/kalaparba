@@ -1,8 +1,8 @@
-// One application: the three artworks, the artist, the fee and the decision.
+// One application: its artworks (up to three), the artist, the fee and the decision.
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, Check, LoaderCircle, Mail, Phone } from 'lucide-react'
+import { ArrowLeft, Check, ExternalLink, LoaderCircle, Mail, Phone } from 'lucide-react'
 import { api, apiUrl } from '../lib/api'
-import { Avatar, BTN_DARK, BTN_LIGHT, Badge, CARD, INPUT, PAID_THROUGH, PAYMENT, STATUS, capital, day, phoneLink, phoneText, rupees, when } from './shared'
+import { Avatar, BTN_DARK, BTN_LIGHT, Badge, CARD, INPUT, PAID_THROUGH, PAYMENT, STATUS, capital, day, mediaLabel, phoneLink, phoneText, rupees, when } from './shared'
 
 /** An artwork photo. It needs the organiser's sign-in, so it is fetched and shown from memory. */
 function Artwork({ token, reference, work }) {
@@ -163,6 +163,17 @@ export default function Detail({ token, reference, backLabel, onBack, onChanged,
         </section>
       )}
 
+      {/* Where the photographs are kept once the server has moved them to Google Drive. */}
+      {application.driveFolder && (
+        <p className="text-sm font-semibold text-ink/65">
+          <a href={application.driveFolder} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-[#1b47a6] underline decoration-2 underline-offset-2">
+            Open these photographs in Google Drive
+            <ExternalLink aria-hidden="true" className="size-4" />
+          </a>
+          {application.artworks.some((work) => !work.inDrive) && ' (some are still on their way there)'}
+        </p>
+      )}
+
       <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
         <section className={`${CARD} self-start p-5 sm:p-6`}>
           <h3 className="text-base font-bold">The artist</h3>
@@ -183,7 +194,7 @@ export default function Detail({ token, reference, backLabel, onBack, onChanged,
             </Fact>
             <Fact label="Date of birth">{day(application.dob)}</Fact>
             <Fact label="Category">{application.category === 'junior' ? 'Junior (10 to 17)' : 'Senior (18 and above)'}</Fact>
-            <Fact label="Works in">{capital(application.medium) || 'Any medium (junior)'}</Fact>
+            <Fact label="Works in">{mediaLabel(application.medium) || 'Any medium (junior)'}</Fact>
             <Fact label="Lives in">{[application.city, application.state].filter(Boolean).join(', ')}</Fact>
             <Fact label="Applied">
               {when(application.createdAt)} · {application.lang === 'kn' ? 'in Kannada' : 'in English'}
