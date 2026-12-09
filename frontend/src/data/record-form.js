@@ -103,6 +103,16 @@ export const recordForm = {
       en: 'Students of classes 1 to 12 who will take part. Your best estimate is fine; the organisers will confirm with you.',
       kn: 'ಭಾಗವಹಿಸುವ 1ರಿಂದ 12ನೇ ತರಗತಿಯ ವಿದ್ಯಾರ್ಥಿಗಳು. ಅಂದಾಜು ಸಂಖ್ಯೆ ಸಾಕು; ಸಂಘಟಕರು ನಿಮ್ಮೊಂದಿಗೆ ಖಚಿತಪಡಿಸಿಕೊಳ್ಳುತ್ತಾರೆ.',
     },
+    // Who brings their own colours and brushes, so the organisers know how many sets to keep ready:
+    // a student answers yes or no, a school or teacher says how many of their students do.
+    own: { en: 'Will the student bring their own colours and brushes?', kn: 'ವಿದ್ಯಾರ್ಥಿ ತಮ್ಮದೇ ಬಣ್ಣ ಮತ್ತು ಕುಂಚ (ಬ್ರಷ್) ತರುತ್ತಾರೆಯೇ?' },
+    ownYes: { en: 'Yes', kn: 'ಹೌದು' },
+    ownNo: { en: 'No', kn: 'ಇಲ್ಲ' },
+    ownCount: { en: 'How many of them will bring their own colours and brushes?', kn: 'ಅವರಲ್ಲಿ ಎಷ್ಟು ಮಂದಿ ತಮ್ಮದೇ ಬಣ್ಣ ಮತ್ತು ಕುಂಚ (ಬ್ರಷ್) ತರುತ್ತಾರೆ?' },
+    ownCountHint: {
+      en: 'Your best estimate is fine; enter 0 if none. The others will be given colours and brushes at the venue.',
+      kn: 'ಅಂದಾಜು ಸಂಖ್ಯೆ ಸಾಕು; ಯಾರೂ ತರದಿದ್ದರೆ 0 ನಮೂದಿಸಿ. ಉಳಿದವರಿಗೆ ಸ್ಥಳದಲ್ಲೇ ಬಣ್ಣ ಮತ್ತು ಕುಂಚ ಒದಗಿಸಲಾಗುವುದು.',
+    },
     phone: { en: 'Mobile number', kn: 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ' },
     phoneHint: {
       en: 'The organisers will call or message this number with the reporting time.',

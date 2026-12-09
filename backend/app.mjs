@@ -119,6 +119,10 @@ function validate(body, files, now) {
  * A registration for the record event. A student gives their class, school and
  * a parent or guardian; an institution its address, a teacher in charge and how
  * many students it brings; an art teacher where they teach and how many students.
+ * Everyone is asked who brings their own colours and brushes: a student answers yes
+ * or no, a group says how many of its students do. Kept as a number of students
+ * (`own_materials`), so the organisers can add it up; empty when the answer is not
+ * sent, as from a copy of the form opened before the question was added.
  * Returns { values } or { fields } naming what is wrong with each input.
  */
 function validateRecord(body, places) {
@@ -138,6 +142,9 @@ function validateRecord(body, places) {
     city: clean(body.city, 60),
     students: kind === 'student' ? 1 : Number(body.students),
   }
+  const own = body.ownMaterials
+  const unanswered = own === undefined || own === null || own === ''
+  values.own_materials = unanswered ? null : kind === 'student' ? ({ yes: 1, no: 0 }[own] ?? NaN) : Number(own)
   if (values.name.length < 2) fields.name = 'required'
   if (kind === 'student' && !CLASSES.includes(values.class)) fields.class = 'required'
   if (kind !== 'institution' && values.school.length < 2) fields.school = 'required'
@@ -147,6 +154,9 @@ function validateRecord(body, places) {
   if (kind === 'institution' && values.address.length < 5) fields.address = 'required'
   if (values.city.length < 2) fields.city = 'required'
   if (!Number.isInteger(values.students) || values.students < 1 || values.students > places) fields.students = 'invalid'
+  // No more can bring their own than are coming.
+  const most = Number.isInteger(values.students) ? Math.min(values.students, places) : places
+  if (!unanswered && !(Number.isInteger(values.own_materials) && values.own_materials >= 0 && values.own_materials <= most)) fields.ownMaterials = 'invalid'
   if (body.agree !== true && body.agree !== 'yes') fields.agree = 'required'
   return Object.keys(fields).length ? { fields } : { values }
 }
@@ -604,12 +614,16 @@ export function createApp(config, { store: given, now = () => new Date(), fetchI
     address: row.address,
     city: row.city,
     students: row.students,
+    // How many of them bring their own colours and brushes; null if this registration was not asked.
+    ownMaterials: row.own_materials ?? null,
   })
 
   admin.get('/record', async (req, res) => {
     const rows = await store.records.list({ newestFirst: true })
     const count = (kind) => rows.filter((row) => row.kind === kind)
     const sum = (list) => list.reduce((total, row) => total + row.students, 0)
+    const asked = rows.filter((row) => row.own_materials !== null && row.own_materials !== undefined)
+    const bringing = asked.reduce((total, row) => total + row.own_materials, 0)
     res.json({
       entries: rows.map(recordRow),
       totals: {
@@ -617,6 +631,9 @@ export function createApp(config, { store: given, now = () => new Date(), fetchI
         students: sum(rows),
         places: config.recordPlaces,
         byKind: Object.fromEntries(RECORD_KINDS.map((kind) => [kind, { entries: count(kind).length, students: sum(count(kind)) }])),
+        // Colours and brushes, in students: who brings their own, who is to be given them at the venue,
+        // and those whose registration was not asked.
+        materials: { bringing, needed: sum(asked) - bringing, unanswered: sum(rows) - sum(asked) },
       },
       open: recordOpen(),
       deadline: config.recordDeadline.toISOString(),
@@ -625,8 +642,10 @@ export function createApp(config, { store: given, now = () => new Date(), fetchI
 
   admin.get('/record.csv', async (req, res) => {
     const rows = await store.records.list()
-    const header = ['Registration number', 'Registered', 'Type', 'Name', 'Class', 'School / art class', 'Parent, guardian or teacher in charge', 'Phone', 'Email', 'Address', 'City', 'Students']
-    const lines = rows.map((row) => [row.ref, row.created_at, row.kind, row.name, row.class, row.school, row.contact, row.phone, row.email, row.address, row.city, row.students])
+    const header = ['Registration number', 'Registered', 'Type', 'Name', 'Class', 'School / art class', 'Parent, guardian or teacher in charge', 'Phone', 'Email', 'Address', 'City', 'Students', 'Bringing own colours and brushes', 'To be given colours and brushes']
+    // The last two are numbers of students, so a column can be added up; both are blank where the question was not asked.
+    const answered = (row) => row.own_materials !== null && row.own_materials !== undefined
+    const lines = rows.map((row) => [row.ref, row.created_at, row.kind, row.name, row.class, row.school, row.contact, row.phone, row.email, row.address, row.city, row.students, answered(row) ? row.own_materials : '', answered(row) ? row.students - row.own_materials : ''])
     res.set({ 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="kala-parba-record-event.csv"' })
     res.send(`\uFEFF${[header, ...lines].map((line) => line.map(csvCell).join(',')).join('\r\n')}\r\n`)
   })

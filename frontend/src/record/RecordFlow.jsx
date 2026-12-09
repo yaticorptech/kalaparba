@@ -13,7 +13,8 @@ import { useLang } from '../lib/lang'
 export const RECORD_KINDS = ['student', 'institution', 'teacher']
 const CLASSES = Array.from({ length: 12 }, (_, i) => String(i + 1))
 const MAX_STUDENTS = 1400
-const EMPTY = { name: '', class: '', school: '', contact: '', phone: '', email: '', address: '', city: '', students: '', agree: false }
+// `ownMaterials`: who brings their own colours and brushes. A student answers 'yes' or 'no'; a group types how many of its students do.
+const EMPTY = { name: '', class: '', school: '', contact: '', phone: '', email: '', address: '', city: '', students: '', ownMaterials: '', agree: false }
 const ICONS = { student: GraduationCap, institution: Building2, teacher: Palette }
 
 /** What is wrong with each box, by the same rules the server applies. */
@@ -28,12 +29,16 @@ function check(kind, v) {
   if (kind === 'institution' && v.address.trim().length < 5) errors.address = 'required'
   if (v.city.trim().length < 2) errors.city = 'required'
   if (kind !== 'student' && !(/^\d{1,4}$/.test(v.students) && Number(v.students) >= 1 && Number(v.students) <= MAX_STUDENTS)) errors.students = 'students'
+  if (kind === 'student' && !['yes', 'no'].includes(v.ownMaterials)) errors.ownMaterials = 'choose'
+  // No more can bring their own than are coming (checked against the limit while the number of students is still wrong).
+  const most = errors.students ? MAX_STUDENTS : Number(v.students)
+  if (kind !== 'student' && !(/^\d{1,4}$/.test(v.ownMaterials) && Number(v.ownMaterials) <= most)) errors.ownMaterials = 'ownCount'
   if (!v.agree) errors.agree = 'agree'
   return errors
 }
 
 // The server names a problem per box; these are the messages to show for them.
-const SERVER_CODES = { phone: 'phone', email: 'email', students: 'students', class: 'choose', agree: 'agree' }
+const SERVER_CODES = { phone: 'phone', email: 'email', students: 'students', ownMaterials: 'ownCount', class: 'choose', agree: 'agree' }
 
 /** The certificate or honour this group is given, as the organisers have announced it. */
 function Receives({ kind, className = '' }) {
@@ -152,10 +157,10 @@ export default function RecordFlow({ kind: startKind, onClose }) {
 
     setSending(true)
     try {
-      setReceipt(await api('/record', { method: 'POST', body: { ...values, kind, lang, students: kind === 'student' ? 1 : Number(values.students) } }))
+      setReceipt(await api('/record', { method: 'POST', body: { ...values, kind, lang, students: kind === 'student' ? 1 : Number(values.students), ownMaterials: kind === 'student' ? values.ownMaterials : Number(values.ownMaterials) } }))
     } catch (error) {
       if (error instanceof ApiError && error.code === 'validation') {
-        setErrors(Object.fromEntries(Object.keys(error.body.fields ?? {}).map((name) => [name, SERVER_CODES[name] ?? 'required'])))
+        setErrors(Object.fromEntries(Object.keys(error.body.fields ?? {}).map((name) => [name, name === 'ownMaterials' && kind === 'student' ? 'choose' : (SERVER_CODES[name] ?? 'required')])))
         setProblem('fix')
         showFirstProblem()
       } else {
@@ -178,12 +183,20 @@ export default function RecordFlow({ kind: startKind, onClose }) {
   }
 
   const f = copy.fields
+  // A group gives two numbers: how many students come, and how many of them bring their own colours and brushes.
   const students = (label) => (
-    <Field label={label} hint={t(f.studentsHint)} error={errors.students}>
-      {(field) => (
-        <input {...field} type="text" inputMode="numeric" maxLength={4} value={values.students} onChange={(e) => set('students', e.target.value.replace(/\D/g, '').slice(0, 4))} className={`${INPUT} max-w-40`} />
-      )}
-    </Field>
+    <>
+      <Field label={label} hint={t(f.studentsHint)} error={errors.students}>
+        {(field) => (
+          <input {...field} type="text" inputMode="numeric" maxLength={4} value={values.students} onChange={(e) => set('students', e.target.value.replace(/\D/g, '').slice(0, 4))} className={`${INPUT} max-w-40`} />
+        )}
+      </Field>
+      <Field label={t(f.ownCount)} hint={t(f.ownCountHint)} error={errors.ownMaterials}>
+        {(field) => (
+          <input {...field} type="text" inputMode="numeric" maxLength={4} value={values.ownMaterials} onChange={(e) => set('ownMaterials', e.target.value.replace(/\D/g, '').slice(0, 4))} className={`${INPUT} max-w-40`} />
+        )}
+      </Field>
+    </>
   )
 
   return (
@@ -199,6 +212,8 @@ export default function RecordFlow({ kind: startKind, onClose }) {
         value={kind}
         onChange={(next) => {
           setKind(next)
+          // A student's yes or no means nothing as a group's number, and the other way round.
+          setValues((prev) => ({ ...prev, ownMaterials: '' }))
           setErrors({})
           setProblem(null)
         }}
@@ -238,6 +253,17 @@ export default function RecordFlow({ kind: startKind, onClose }) {
               {text('school', { autoComplete: 'off', maxLength: 120 })}
             </Field>
           </div>
+          <Choice
+            legend={t(f.own)}
+            name="record-own-materials"
+            value={values.ownMaterials}
+            onChange={(answer) => set('ownMaterials', answer)}
+            error={errors.ownMaterials}
+            options={[
+              { value: 'yes', label: t(f.ownYes) },
+              { value: 'no', label: t(f.ownNo) },
+            ]}
+          />
         </Group>
       )}
 

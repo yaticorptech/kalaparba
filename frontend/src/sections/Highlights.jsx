@@ -9,9 +9,9 @@ import { sectionPhotos } from '../data/curation'
 import { useLang } from '../lib/lang'
 
 const TINTS = ['bg-flame', 'bg-azure', 'bg-leaf', 'bg-berry', 'bg-sun', 'bg-azure', 'bg-flame', 'bg-berry', 'bg-sun', 'bg-leaf']
-// The bento: one big pane, four wide panes, the rest single squares. On a wide screen that is
+// The bento: one big pane, five wide panes, the rest single squares. On a wide screen that is
 // 16 cells, four full rows; add or remove a highlight and a wide pane has to change to keep it full.
-const SPANS = { record: 'sm:col-span-2 lg:row-span-2', installation: 'sm:col-span-2', yakshagana: 'sm:col-span-2', daily: 'sm:col-span-2', swachh: 'sm:col-span-2' }
+const SPANS = { record: 'sm:col-span-2 lg:row-span-2', award: 'sm:col-span-2', installation: 'sm:col-span-2', yakshagana: 'sm:col-span-2', daily: 'sm:col-span-2', swachh: 'sm:col-span-2' }
 // How each photo sits in its pane, so the subject stays clear of the caption.
 // Default: centred, with a slow zoom on hover.
 const FRAME = {

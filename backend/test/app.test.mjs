@@ -768,9 +768,9 @@ describe('running apart from the website', () => {
 })
 
 describe('registering for the record event', () => {
-  const student = { kind: 'student', name: 'Diya Shetty', class: '7', school: 'Canara High School', contact: 'Suma Shetty', phone: '98450 12345', city: 'Mangaluru', agree: true }
-  const institution = { kind: 'institution', name: 'St Aloysius High School', address: 'Light House Hill Road, Kodialbail', contact: 'Ravi Kumar', phone: '9900112233', email: 'office@school.example', city: 'Mangaluru', students: 60, agree: true }
-  const teacher = { kind: 'teacher', name: 'Asha Rao', school: 'Chitra Art Classes', phone: '9741000111', city: 'Udupi', students: 12, agree: true }
+  const student = { kind: 'student', name: 'Diya Shetty', class: '7', school: 'Canara High School', contact: 'Suma Shetty', phone: '98450 12345', city: 'Mangaluru', ownMaterials: 'yes', agree: true }
+  const institution = { kind: 'institution', name: 'St Aloysius High School', address: 'Light House Hill Road, Kodialbail', contact: 'Ravi Kumar', phone: '9900112233', email: 'office@school.example', city: 'Mangaluru', students: 60, ownMaterials: 45, agree: true }
+  const teacher = { kind: 'teacher', name: 'Asha Rao', school: 'Chitra Art Classes', phone: '9741000111', city: 'Udupi', students: 12, ownMaterials: 0, agree: true }
 
   test('a student, an institution and an art teacher each get a registration number, with no fee', async () => {
     // Payments switched off: the art competition is closed, the free record registration is not.
@@ -796,6 +796,29 @@ describe('registering for the record event', () => {
     assert.equal(saved.phone, '9845012345')
     assert.equal(saved.class, '7')
     assert.equal(saved.contact, 'Suma Shetty')
+    // Who brings their own colours and brushes is kept as a number of students.
+    assert.equal(saved.own_materials, 1)
+    assert.equal((await store.records.byRef(many.json.ref)).own_materials, 45)
+    assert.equal((await store.records.byRef(guide.json.ref)).own_materials, 0)
+  })
+
+  test('asks who brings their own colours and brushes: yes or no for a student, a number for a group', async () => {
+    const { call, store } = await start()
+    const no = await call('POST', '/api/record', { body: { ...student, ownMaterials: 'no' } })
+    assert.equal((await store.records.byRef(no.json.ref)).own_materials, 0)
+
+    assert.deepEqual((await call('POST', '/api/record', { body: { ...student, name: 'Arav Shetty', ownMaterials: 'maybe' } })).json.fields, { ownMaterials: 'invalid' })
+    // No more can bring their own than are coming.
+    assert.deepEqual((await call('POST', '/api/record', { body: { ...institution, ownMaterials: 61 } })).json.fields, { ownMaterials: 'invalid' })
+    assert.deepEqual((await call('POST', '/api/record', { body: { ...institution, ownMaterials: -1 } })).json.fields, { ownMaterials: 'invalid' })
+    assert.deepEqual((await call('POST', '/api/record', { body: { ...teacher, ownMaterials: 2.5 } })).json.fields, { ownMaterials: 'invalid' })
+    assert.equal((await call('POST', '/api/record', { body: { ...institution, ownMaterials: 60 } })).status, 201)
+
+    // A copy of the form opened before the question was added still registers; the answer stays empty.
+    const { ownMaterials, ...old } = teacher
+    const before = await call('POST', '/api/record', { body: old })
+    assert.equal(before.status, 201)
+    assert.equal((await store.records.byRef(before.json.ref)).own_materials, null)
   })
 
   test('says what is missing, and what each kind does not need is not asked for', async () => {
@@ -841,19 +864,24 @@ describe('registering for the record event', () => {
 
   test('organisers see everyone who registered, the totals, and a spreadsheet', async () => {
     const { call } = await start()
-    for (const body of [student, institution, teacher]) await call('POST', '/api/record', { body })
+    // The fourth registered before the form asked about colours and brushes.
+    const early = { ...student, name: 'Arav Shetty', ownMaterials: undefined }
+    for (const body of [student, institution, teacher, early]) await call('POST', '/api/record', { body })
     assert.equal((await call('GET', '/api/admin/record')).status, 401)
 
     const login = await call('POST', '/api/admin/login', { body: { password: 'organiser-pass' } })
     const headers = { Authorization: `Bearer ${login.json.token}` }
     const list = (await call('GET', '/api/admin/record', { headers })).json
-    assert.equal(list.entries.length, 3)
+    assert.equal(list.entries.length, 4)
     assert.deepEqual(list.totals, {
-      entries: 3,
-      students: 73,
+      entries: 4,
+      students: 74,
       places: 1400,
-      byKind: { student: { entries: 1, students: 1 }, institution: { entries: 1, students: 60 }, teacher: { entries: 1, students: 12 } },
+      byKind: { student: { entries: 2, students: 2 }, institution: { entries: 1, students: 60 }, teacher: { entries: 1, students: 12 } },
+      // 1 + 45 + 0 bring their own; 0 + 15 + 12 are to be given them; one student was not asked.
+      materials: { bringing: 46, needed: 27, unanswered: 1 },
     })
+    assert.deepEqual(Object.fromEntries(list.entries.map((entry) => [entry.name, entry.ownMaterials])), { 'Diya Shetty': 1, 'St Aloysius High School': 45, 'Asha Rao': 0, 'Arav Shetty': null })
     assert.equal(list.entries.find((entry) => entry.kind === 'institution').address, 'Light House Hill Road, Kodialbail')
 
     const csv = await call('GET', '/api/admin/record.csv', { headers })
@@ -861,6 +889,9 @@ describe('registering for the record event', () => {
     assert.match(csv.headers.get('content-disposition'), /kala-parba-record-event\.csv/)
     assert.ok(csv.text.includes('St Aloysius High School'))
     assert.ok(csv.text.includes('"Light House Hill Road, Kodialbail"'))
+    assert.ok(csv.text.split('\r\n')[0].endsWith('Students,Bringing own colours and brushes,To be given colours and brushes'))
+    assert.ok(csv.text.split('\r\n').some((line) => line.includes('St Aloysius High School') && line.endsWith(',60,45,15')))
+    assert.ok(csv.text.split('\r\n').some((line) => line.includes('Arav Shetty') && line.endsWith(',1,,')))
   })
 })
 

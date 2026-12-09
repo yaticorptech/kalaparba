@@ -14,7 +14,7 @@ import { openDb } from './db.mjs'
 const NEW_APPLICATION = { status: 'submitted', order_id: null, order_key: null, payment_id: null, payment_mode: null, paid_at: null, admin_note: '', drive_folder: null }
 const APPLICATION_FIELDS = ['ref', 'token', 'created_at', 'lang', 'name', 'phone', 'email', 'dob', 'category', 'city', 'state', 'country', 'medium', 'bio', 'payment_status', 'amount_paise']
 const ARTWORK_FIELDS = ['position', 'title', 'medium', 'size', 'file', 'mime', 'bytes']
-const RECORD_FIELDS = ['ref', 'created_at', 'lang', 'kind', 'name', 'class', 'school', 'contact', 'phone', 'email', 'address', 'city', 'students']
+const RECORD_FIELDS = ['ref', 'created_at', 'lang', 'kind', 'name', 'class', 'school', 'contact', 'phone', 'email', 'address', 'city', 'students', 'own_materials']
 const pick = (fields, from) => Object.fromEntries(fields.map((field) => [field, from[field]]))
 const sameName = (a, b) => String(a).toLowerCase() === String(b).toLowerCase()
 

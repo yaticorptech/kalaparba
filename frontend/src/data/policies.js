@@ -133,7 +133,7 @@ export const policies = {
               'Junior category: the jury reviews the entries online. Prizes, each with a certificate: ₹20,000, ₹15,000, ₹10,000, ₹5,000, and five prizes of ₹2,000 each.',
               'ಕಿರಿಯರ ವಿಭಾಗ: ಆಯ್ಕೆ ಸಮಿತಿ ಚಿತ್ರಗಳನ್ನು ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಪರಿಶೀಲಿಸುತ್ತದೆ. ಪ್ರಮಾಣಪತ್ರದೊಂದಿಗೆ ಬಹುಮಾನಗಳು: ₹20,000, ₹15,000, ₹10,000, ₹5,000 ಮತ್ತು ತಲಾ ₹2,000ದ ಐದು ಬಹುಮಾನಗಳು.',
             ),
-            p('Every participant receives a certificate.', 'ಭಾಗವಹಿಸುವ ಪ್ರತಿಯೊಬ್ಬರಿಗೂ ಪ್ರಮಾಣಪತ್ರ ದೊರೆಯುತ್ತದೆ.'),
+            p('Every participant receives a participation e-certificate, to download from this website as soon as the fee is paid.', 'ಶುಲ್ಕ ಪಾವತಿಸಿದ ತಕ್ಷಣ ಭಾಗವಹಿಸುವ ಪ್ರತಿಯೊಬ್ಬರಿಗೂ ಭಾಗವಹಿಸುವಿಕೆ ಇ-ಪ್ರಮಾಣಪತ್ರವನ್ನು ಈ ವೆಬ್‌ಸೈಟ್‌ನಿಂದ ಡೌನ್‌ಲೋಡ್ ಮಾಡಬಹುದು.'),
           ),
           p('The decision of the jury is final.', 'ಆಯ್ಕೆ ಸಮಿತಿಯ ತೀರ್ಮಾನವೇ ಅಂತಿಮ.'),
         ],

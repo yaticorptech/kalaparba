@@ -1,4 +1,4 @@
-import { CalendarClock, Search } from 'lucide-react'
+import { Award, CalendarClock, Search } from 'lucide-react'
 import DriveImage from '../components/DriveImage'
 import ApplyButton from '../components/ApplyButton'
 import CountUp from '../components/CountUp'
@@ -37,7 +37,12 @@ function Ticket() {
 
       <div className="rotate-1 rounded-[2rem] border-[3px] border-ink bg-ink text-white shadow-[10px_10px_0_0_#ffffff]">
         <div className="p-6 sm:p-9">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-white/60">{t(apply.prize.label)}</p>
+          {/* Kept clear of the stamp on the ticket's top corner. */}
+          <p className="flex items-center gap-2.5 pr-16 font-display text-lg font-extrabold leading-tight tracking-tight sm:pr-20 sm:text-xl">
+            <Award aria-hidden="true" className="size-6 shrink-0 text-sun" />
+            {t(apply.awardName)}
+          </p>
+          <p className="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-white/60">{t(apply.prize.label)}</p>
           <p className="mt-2 font-display text-[clamp(2.1rem,11.5vw,3.75rem)] font-extrabold leading-none tracking-tight text-sun sm:text-6xl lg:text-5xl xl:text-6xl">
             <CountUp value={apply.prize.value} />
           </p>
@@ -104,7 +109,19 @@ export default function Apply() {
         <div className="grid grid-cols-1 gap-x-16 gap-y-20 lg:grid-cols-[1.15fr_0.85fr]">
           <div style={{ '--marker': '#ffffff' }}>
             <Reveal>
-              <SectionHeading eyebrow={t(apply.eyebrow)} title={t(apply.title)} accent={t(apply.accent)} lead={t(apply.intro)} tile="bg-flame" />
+              <SectionHeading
+                eyebrow={t(apply.eyebrow)}
+                title={t(apply.title)}
+                accent={t(apply.accent)}
+                sub={
+                  <p className="inline-flex items-center gap-2.5 rounded-full border-[2.5px] border-ink bg-ink py-2 pl-3 pr-5 font-display text-lg font-extrabold leading-tight tracking-tight text-white shadow-[4px_4px_0_0_#ffffff] sm:text-xl">
+                    <Award aria-hidden="true" className="size-6 shrink-0 text-sun" />
+                    {t(apply.awardName)}
+                  </p>
+                }
+                lead={t(apply.intro)}
+                tile="bg-flame"
+              />
             </Reveal>
 
             <CategoryOverview />

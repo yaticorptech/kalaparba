@@ -190,6 +190,7 @@ export const form = {
     tooLarge: { en: 'This picture is larger than 10 MB.', kn: 'ಈ ಚಿತ್ರ 10 MB ಗಿಂತ ದೊಡ್ಡದಾಗಿದೆ.' },
     agree: { en: 'Please tick this box to continue.', kn: 'ಮುಂದುವರಿಯಲು ಇದನ್ನು ಗುರುತಿಸಿ.' },
     students: { en: 'Enter a number from 1 to 1,400.', kn: '1ರಿಂದ 1,400ರ ನಡುವಿನ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ.' },
+    ownCount: { en: 'Enter a number from 0 up to the number of students.', kn: '0ರಿಂದ ವಿದ್ಯಾರ್ಥಿಗಳ ಸಂಖ್ಯೆಯವರೆಗಿನ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ.' },
     closed: { en: 'Applications have closed.', kn: 'ಅರ್ಜಿ ಸಲ್ಲಿಕೆ ಮುಕ್ತಾಯವಾಗಿದೆ.' },
     duplicate: {
       en: 'This mobile number already has a paid application. Use "Check your status" to see it.',
@@ -222,6 +223,17 @@ export const form = {
       kn: 'ಪಾವತಿ ಪುಟ ತೆರೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
     },
     payNow: { en: (fee) => `Pay ${fee} now`, kn: (fee) => `ಈಗ ${fee} ಪಾವತಿಸಿ` },
+    // Shown when the form is opened again on a device that has an application waiting for its fee.
+    resumed: {
+      en: (name) => `An application for ${name} was filled in on this device, and its fee has not been paid yet.`,
+      kn: (name) => `ಈ ಸಾಧನದಲ್ಲಿ ${name} ಅವರ ಹೆಸರಿನಲ್ಲಿ ಅರ್ಜಿ ತುಂಬಲಾಗಿದೆ; ಅದರ ಶುಲ್ಕ ಇನ್ನೂ ಪಾವತಿಯಾಗಿಲ್ಲ.`,
+    },
+    freshHeading: { en: 'Want to fill in a new form instead?', kn: 'ಬದಲಿಗೆ ಹೊಸ ಅರ್ಜಿ ತುಂಬಬೇಕೆ?' },
+    freshBody: {
+      en: 'For another artist, or to start again from the beginning. The unpaid application above will not be counted.',
+      kn: 'ಬೇರೆ ಕಲಾವಿದರಿಗಾಗಿ, ಅಥವಾ ಮೊದಲಿನಿಂದ ಆರಂಭಿಸಲು. ಮೇಲಿನ ಶುಲ್ಕ ಪಾವತಿಯಾಗದ ಅರ್ಜಿಯನ್ನು ಪರಿಗಣಿಸಲಾಗುವುದಿಲ್ಲ.',
+    },
+    fresh: { en: 'Fill in a new application', kn: 'ಹೊಸ ಅರ್ಜಿ ತುಂಬಿ' },
     description: { en: 'Participation fee', kn: 'ಭಾಗವಹಿಸುವಿಕೆ ಶುಲ್ಕ' },
     test: {
       badge: { en: 'Test payment', kn: 'ಪರೀಕ್ಷಾ ಪಾವತಿ' },
@@ -258,6 +270,24 @@ export const form = {
       kn: 'ಚಿತ್ರ ರಚಿಸುವಾಗ ಮಾಡಿದ ವೀಡಿಯೊವನ್ನು ಜೋಪಾನವಾಗಿ ಇಟ್ಟುಕೊಳ್ಳಿ. ಆಯ್ಕೆ ಸಮಿತಿ ಕೇಳಿದರೆ ಅದನ್ನು ಕಳುಹಿಸಬೇಕು.',
     },
     finish: { en: 'Done', kn: 'ಮುಗಿಯಿತು' },
+  },
+
+  // The participation e-certificate: on the receipt once the fee is paid, and under "Check your status".
+  // The certificate itself is in English (src/apply/certificate.js); the name is printed as it was typed.
+  certificate: {
+    heading: { en: 'Your e-certificate', kn: 'ನಿಮ್ಮ ಇ-ಪ್ರಮಾಣಪತ್ರ' },
+    intro: {
+      en: 'Your participation certificate is ready. Download it now, or any time later under “Already applied? Check your status”.',
+      kn: 'ನಿಮ್ಮ ಭಾಗವಹಿಸುವಿಕೆ ಪ್ರಮಾಣಪತ್ರ ಸಿದ್ಧವಾಗಿದೆ. ಈಗಲೇ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ, ಅಥವಾ ನಂತರ ಯಾವಾಗ ಬೇಕಾದರೂ “ಈಗಾಗಲೇ ಅರ್ಜಿ ಸಲ್ಲಿಸಿದ್ದೀರಾ? ಸ್ಥಿತಿ ನೋಡಿ” ಮೂಲಕ ಪಡೆಯಿರಿ.',
+    },
+    preparing: { en: 'Preparing your certificate…', kn: 'ನಿಮ್ಮ ಪ್ರಮಾಣಪತ್ರ ಸಿದ್ಧವಾಗುತ್ತಿದೆ…' },
+    pdf: { en: 'Download certificate (PDF)', kn: 'ಪ್ರಮಾಣಪತ್ರ ಡೌನ್‌ಲೋಡ್ (PDF)' },
+    image: { en: 'Save as image', kn: 'ಚಿತ್ರವಾಗಿ ಉಳಿಸಿ' },
+    alt: { en: (name) => `Certificate of participation for ${name}`, kn: (name) => `${name} ಅವರ ಭಾಗವಹಿಸುವಿಕೆ ಪ್ರಮಾಣಪತ್ರ` },
+    failed: {
+      en: 'The certificate could not be prepared on this device. Open “Already applied? Check your status” on another phone or computer to download it.',
+      kn: 'ಈ ಸಾಧನದಲ್ಲಿ ಪ್ರಮಾಣಪತ್ರ ಸಿದ್ಧಪಡಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಬೇರೆ ಫೋನ್ ಅಥವಾ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ “ಈಗಾಗಲೇ ಅರ್ಜಿ ಸಲ್ಲಿಸಿದ್ದೀರಾ? ಸ್ಥಿತಿ ನೋಡಿ” ತೆರೆದು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ.',
+    },
   },
 
   status: {

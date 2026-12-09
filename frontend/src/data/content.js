@@ -87,7 +87,7 @@ export const about = {
   },
   facts: [
     { value: '3', en: 'days of art and culture', kn: 'ದಿನಗಳ ಕಲಾ ಸಂಭ್ರಮ' },
-    { value: '3,000+', en: 'children in the mega art competition', kn: 'ಮಕ್ಕಳ ಬೃಹತ್ ಚಿತ್ರಕಲಾ ಸ್ಪರ್ಧೆ' },
+    { value: '1,50,000+', en: 'visitors expected over the three days', kn: 'ಸಂದರ್ಶಕರ ನಿರೀಕ್ಷೆ, ಮೂರು ದಿನಗಳಲ್ಲಿ' },
     { value: '1,400', en: 'children creating the longest canvas artwork, a Golden Book of World Records attempt', kn: 'ಮಕ್ಕಳಿಂದ ಅತಿ ಉದ್ದದ ಕ್ಯಾನ್ವಾಸ್ ಕಲಾಕೃತಿ, ಗೋಲ್ಡನ್ ಬುಕ್ ಆಫ್ ವರ್ಲ್ಡ್ ರೆಕಾರ್ಡ್ಸ್ ಪ್ರಯತ್ನ' },
     { value: '₹1,00,000', en: 'prize pool for exhibiting artists', kn: 'ಕಲಾವಿದರಿಗೆ ಒಟ್ಟು ಬಹುಮಾನ' },
   ],
@@ -107,11 +107,6 @@ export const highlights = {
       key: 'award',
       en: { title: 'National Award honour', text: 'National Awards for eminent artists in two major categories.' },
       kn: { title: 'ರಾಷ್ಟ್ರೀಯ ಪ್ರಶಸ್ತಿ ಗೌರವ', text: '2 ಪ್ರಮುಖ ವಿಭಾಗಗಳಲ್ಲಿ ಸಾಧಕ ಹಿರಿಯ ಕಲಾವಿದರಿಗೆ ರಾಷ್ಟ್ರೀಯ ಪ್ರಶಸ್ತಿ.' },
-    },
-    {
-      key: 'children',
-      en: { title: 'Children’s mega art competition', text: 'A grand competition for more than 3,000 children on Saturday afternoon.' },
-      kn: { title: 'ಮಕ್ಕಳ ಬೃಹತ್ ಚಿತ್ರಕಲಾ ಸ್ಪರ್ಧೆ', text: 'ಶನಿವಾರ ಮಧ್ಯಾಹ್ನ 3,000ಕ್ಕೂ ಹೆಚ್ಚು ಮಕ್ಕಳಿಗೆ ಅವಕಾಶ.' },
     },
     {
       key: 'cartoon',
@@ -178,6 +173,8 @@ export const apply = {
   eyebrow: { en: 'Call for artists', kn: 'ಕಲಾವಿದರಿಗೆ ಆಹ್ವಾನ' },
   title: { en: 'National Art Competition and Exhibition', kn: 'ರಾಷ್ಟ್ರೀಯ ಚಿತ್ರಕಲಾ ಸ್ಪರ್ಧೆ ಮತ್ತು ಪ್ರದರ್ಶನ' },
   accent: { en: 'Competition', kn: 'ಸ್ಪರ್ಧೆ' },
+  // The name the competition's awards carry; shown under the heading and at the top of the prize ticket.
+  awardName: { en: 'Late Raghunath Shet Awards', kn: 'ದಿ. ರಘುನಾಥ ಶೇಟ್ ಪ್ರಶಸ್ತಿ' },
   intro: {
     en: 'Open to artists from all over India, in two categories. Seniors send photographs of one to three recent works: a jury of renowned national-level painters reviews every entry, and selected artists are invited to compete and exhibit in Mangaluru. Juniors take part online with a painting on the topic “Vision India 2047”.',
     kn: 'ದೇಶದ ಎಲ್ಲೆಡೆಯ ಕಲಾವಿದರಿಗೆ ಎರಡು ವಿಭಾಗಗಳಲ್ಲಿ ಮುಕ್ತ. ಹಿರಿಯರು ತಮ್ಮ ಇತ್ತೀಚಿನ ಒಂದರಿಂದ ಮೂರು ಕಲಾಕೃತಿಗಳ ಛಾಯಾಚಿತ್ರಗಳನ್ನು ಕಳುಹಿಸಬೇಕು: ರಾಷ್ಟ್ರಮಟ್ಟದ ಖ್ಯಾತ ಚಿತ್ರಕಲಾವಿದರ ಆಯ್ಕೆ ಸಮಿತಿ ಪ್ರತಿ ಅರ್ಜಿಯನ್ನು ಪರಿಶೀಲಿಸುತ್ತದೆ; ಆಯ್ಕೆಯಾದ ಕಲಾವಿದರನ್ನು ಮಂಗಳೂರಿನ ಸ್ಪರ್ಧೆ ಮತ್ತು ಪ್ರದರ್ಶನಕ್ಕೆ ಆಹ್ವಾನಿಸಲಾಗುತ್ತದೆ. ಕಿರಿಯರು ‘ವಿಷನ್ ಇಂಡಿಯಾ 2047’ ವಿಷಯದ ಚಿತ್ರದೊಂದಿಗೆ ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಭಾಗವಹಿಸುತ್ತಾರೆ.',
@@ -199,7 +196,7 @@ export const apply = {
         { key: 'medium', en: { label: 'Medium', value: 'Watercolour, acrylic or oil' }, kn: { label: 'ಮಾಧ್ಯಮ', value: 'ಜಲವರ್ಣ, ಆಕ್ರಿಲಿಕ್ ಅಥವಾ ತೈಲವರ್ಣ' } },
         { key: 'size', en: { label: 'Artwork size', value: '14" × 21" minimum, 24" × 30" maximum' }, kn: { label: 'ಕಲಾಕೃತಿಯ ಅಳತೆ', value: 'ಕನಿಷ್ಠ 14" × 21", ಗರಿಷ್ಠ 24" × 30"' } },
         { key: 'entries', en: { label: 'What to send', value: 'Photographs of one to three recent artworks' }, kn: { label: 'ಏನು ಕಳುಹಿಸಬೇಕು', value: 'ಇತ್ತೀಚಿನ ಒಂದರಿಂದ ಮೂರು ಕಲಾಕೃತಿಗಳ ಛಾಯಾಚಿತ್ರಗಳು' } },
-        { key: 'gift', en: { label: 'For every participant', value: 'A certificate' }, kn: { label: 'ಎಲ್ಲ ಭಾಗವಹಿಸುವವರಿಗೆ', value: 'ಪ್ರಮಾಣಪತ್ರ' } },
+        { key: 'gift', en: { label: 'For every participant', value: 'An e-certificate, online, as soon as the fee is paid' }, kn: { label: 'ಎಲ್ಲ ಭಾಗವಹಿಸುವವರಿಗೆ', value: 'ಶುಲ್ಕ ಪಾವತಿಸಿದ ತಕ್ಷಣ ಆನ್‌ಲೈನ್ ಇ-ಪ್ರಮಾಣಪತ್ರ' } },
       ],
       prizes: [
         { value: '₹20,000', en: 'Award', kn: 'ಪ್ರಶಸ್ತಿ' },
@@ -221,7 +218,7 @@ export const apply = {
         { key: 'kind', en: { label: 'Format', value: 'Online drawing competition' }, kn: { label: 'ಸ್ವರೂಪ', value: 'ಆನ್‌ಲೈನ್ ಚಿತ್ರಕಲಾ ಸ್ಪರ್ಧೆ' } },
         { key: 'topic', en: { label: 'Topic, for juniors only', value: 'Vision India 2047' }, kn: { label: 'ವಿಷಯ, ಕಿರಿಯರಿಗೆ ಮಾತ್ರ', value: 'ವಿಷನ್ ಇಂಡಿಯಾ 2047' } },
         { key: 'painting', en: { label: 'What to send', value: 'A photograph of your finished painting' }, kn: { label: 'ಏನು ಕಳುಹಿಸಬೇಕು', value: 'ನಿಮ್ಮ ಪೂರ್ಣಗೊಂಡ ಚಿತ್ರದ ಛಾಯಾಚಿತ್ರ' } },
-        { key: 'gift', en: { label: 'For every participant', value: 'A certificate' }, kn: { label: 'ಎಲ್ಲ ಭಾಗವಹಿಸುವವರಿಗೆ', value: 'ಪ್ರಮಾಣಪತ್ರ' } },
+        { key: 'gift', en: { label: 'For every participant', value: 'An e-certificate, online, as soon as the fee is paid' }, kn: { label: 'ಎಲ್ಲ ಭಾಗವಹಿಸುವವರಿಗೆ', value: 'ಶುಲ್ಕ ಪಾವತಿಸಿದ ತಕ್ಷಣ ಆನ್‌ಲೈನ್ ಇ-ಪ್ರಮಾಣಪತ್ರ' } },
       ],
       prizes: [
         { value: '₹20,000', en: '1st prize', kn: 'ಪ್ರಥಮ ಬಹುಮಾನ', span: 'col-span-2 sm:col-span-1' },
@@ -245,8 +242,8 @@ export const apply = {
       ],
     },
     same: {
-      en: 'Both categories apply with the same form. Your date of birth decides your category. Every participant receives a certificate.',
-      kn: 'ಎರಡೂ ವಿಭಾಗಗಳಿಗೆ ಒಂದೇ ಅರ್ಜಿ. ನಿಮ್ಮ ಜನ್ಮ ದಿನಾಂಕದ ಆಧಾರದಲ್ಲಿ ವಿಭಾಗ ನಿರ್ಧಾರವಾಗುತ್ತದೆ. ಭಾಗವಹಿಸುವ ಪ್ರತಿಯೊಬ್ಬರಿಗೂ ಪ್ರಮಾಣಪತ್ರ ನೀಡಲಾಗುತ್ತದೆ.',
+      en: 'Both categories apply with the same form. Your date of birth decides your category. Every participant receives an e-certificate online as soon as the fee is paid.',
+      kn: 'ಎರಡೂ ವಿಭಾಗಗಳಿಗೆ ಒಂದೇ ಅರ್ಜಿ. ನಿಮ್ಮ ಜನ್ಮ ದಿನಾಂಕದ ಆಧಾರದಲ್ಲಿ ವಿಭಾಗ ನಿರ್ಧಾರವಾಗುತ್ತದೆ. ಶುಲ್ಕ ಪಾವತಿಸಿದ ತಕ್ಷಣ ಭಾಗವಹಿಸುವ ಪ್ರತಿಯೊಬ್ಬರಿಗೂ ಆನ್‌ಲೈನ್ ಇ-ಪ್ರಮಾಣಪತ್ರ ದೊರೆಯುತ್ತದೆ.',
     },
   },
   deadlineLabel: { en: 'Last date to apply', kn: 'ಅರ್ಜಿ ಸಲ್ಲಿಸಲು ಕೊನೆಯ ದಿನ' },

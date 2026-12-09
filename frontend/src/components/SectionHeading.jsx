@@ -48,7 +48,8 @@ export function Eyebrow({ children, dark = false, tile = 'bg-flame', icon, class
   )
 }
 
-export default function SectionHeading({ eyebrow, title, accent, lead, dark = false, tile, className = '' }) {
+/** `sub` is an optional line between the title and the lead (the name of the competition's awards, say). */
+export default function SectionHeading({ eyebrow, title, accent, sub, lead, dark = false, tile, className = '' }) {
   return (
     <header className={`max-w-3xl ${className}`}>
       {eyebrow && (
@@ -63,6 +64,7 @@ export default function SectionHeading({ eyebrow, title, accent, lead, dark = fa
       >
         <Accented text={title} accent={accent} dark={dark} />
       </h2>
+      {sub && <div className="mt-5">{sub}</div>}
       {lead && <p className={`mt-5 max-w-2xl text-lg ${dark ? 'text-white/75' : 'text-ink/75'}`}>{lead}</p>}
     </header>
   )

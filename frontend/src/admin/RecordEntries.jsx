@@ -1,6 +1,6 @@
 // Who has registered for the Golden Book of World Records event:
 // individual students, schools and institutions, and art teachers.
-import { Building2, GraduationCap, Palette, Phone } from 'lucide-react'
+import { Building2, GraduationCap, Paintbrush, Palette, Phone } from 'lucide-react'
 import { useState } from 'react'
 import { StatTile } from './charts'
 import { Avatar, CARD, Empty, day, dayKey, phoneLink, phoneText, plural, when } from './shared'
@@ -25,6 +25,13 @@ function about(entry) {
   return entry.address
 }
 
+/** Who brings their own colours and brushes, as one entry answered it; a dash if it was registered before the form asked. */
+function ownMaterials(entry) {
+  if (entry.ownMaterials === null || entry.ownMaterials === undefined) return '—'
+  if (entry.kind === 'student') return entry.ownMaterials ? 'Yes' : 'No'
+  return `${entry.ownMaterials.toLocaleString('en-IN')} of ${entry.students.toLocaleString('en-IN')}`
+}
+
 export default function RecordEntries({ record, query }) {
   const [kind, setKind] = useState(null)
   if (!record) return <Empty>The record event registrations could not be loaded. Press refresh to try again.</Empty>
@@ -33,6 +40,8 @@ export default function RecordEntries({ record, query }) {
   const shown = entries.filter((entry) => (!kind || entry.kind === kind) && matches(entry, query))
   const filled = Math.min(100, Math.round((totals.students / totals.places) * 100))
   const left = totals.places - totals.students
+  // A server from before the question was added sends no such totals.
+  const materials = totals.materials ?? { bringing: 0, needed: 0, unanswered: totals.students }
 
   return (
     <div className="space-y-5">
@@ -84,6 +93,30 @@ export default function RecordEntries({ record, query }) {
         })}
       </div>
 
+      {/* Colours and brushes: how many sets the organisers have to keep ready at the venue. */}
+      <section className={`${CARD} p-5`}>
+        <h3 className="flex items-center gap-2 text-sm font-semibold text-ink/60">
+          <Paintbrush aria-hidden="true" className="size-4" />
+          Colours and brushes
+        </h3>
+        <dl className="mt-3 grid gap-x-8 gap-y-4 sm:grid-cols-3">
+          <div>
+            <dd className="text-3xl font-bold tracking-tight tabular-nums">{materials.bringing.toLocaleString('en-IN')}</dd>
+            <dt className="mt-0.5 text-sm font-semibold text-ink/65">students bringing their own (Yes)</dt>
+          </div>
+          <div>
+            <dd className="text-3xl font-bold tracking-tight tabular-nums text-[#b3260f]">{materials.needed.toLocaleString('en-IN')}</dd>
+            <dt className="mt-0.5 text-sm font-semibold text-ink/65">students to be given them at the venue (No)</dt>
+          </div>
+          {materials.unanswered > 0 && (
+            <div>
+              <dd className="text-3xl font-bold tracking-tight tabular-nums text-ink/45">{materials.unanswered.toLocaleString('en-IN')}</dd>
+              <dt className="mt-0.5 text-sm font-semibold text-ink/65">students not asked (registered before this question was added)</dt>
+            </div>
+          )}
+        </dl>
+      </section>
+
       <section className={`${CARD} overflow-hidden`}>
         <div className="flex flex-wrap items-center justify-between gap-3 p-5">
           <div>
@@ -126,6 +159,9 @@ export default function RecordEntries({ record, query }) {
                   <th scope="col" className={`${HEAD} text-right`}>
                     Students
                   </th>
+                  <th scope="col" className={`${HEAD} whitespace-nowrap text-right`}>
+                    Own colours
+                  </th>
                   <th scope="col" className={`${HEAD} hidden xl:table-cell`}>
                     Registered
                   </th>
@@ -166,6 +202,7 @@ export default function RecordEntries({ record, query }) {
                     </td>
                     <td className="hidden px-4 py-3 text-ink/80 sm:table-cell">{entry.city}</td>
                     <td className="px-4 py-3 text-right font-bold tabular-nums">{entry.students}</td>
+                    <td className="whitespace-nowrap px-4 py-3 text-right font-semibold tabular-nums text-ink/80">{ownMaterials(entry)}</td>
                     <td className="hidden whitespace-nowrap px-4 py-3 text-ink/70 xl:table-cell">{when(entry.createdAt)}</td>
                   </tr>
                 ))}

@@ -2,7 +2,7 @@
 // the confirmation, and the "check your status" screen.
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowLeft, ArrowRight, Check, Copy, LoaderCircle, Phone, Search, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Copy, FilePlus, LoaderCircle, Phone, Search, X } from 'lucide-react'
 import { BrushPot, Splat } from '../components/ArtKit'
 import DriveImage from '../components/DriveImage'
 import RecordFlow from '../record/RecordFlow'
@@ -15,6 +15,7 @@ import { ApiError, api, submitApplication } from '../lib/api'
 import { useLang } from '../lib/lang'
 import { useApply } from './ApplyProvider'
 import { AboutStep, EMPTY_ABOUT, ReviewStep, WorksStep, categoryOf, checkAbout, checkWorks, emptyWork, worksToSend } from './FormSteps'
+import Certificate from './CertificatePanel'
 import PayPanel from './PayPanel'
 import { prepareImage } from './image'
 import { Field, INPUT, Notice, PRIMARY, SECONDARY, rupees, tenDigits } from './ui'
@@ -274,6 +275,9 @@ function Done({ application, onClose }) {
         </div>
       </div>
 
+      {/* The participation e-certificate is theirs the moment the fee is paid. */}
+      {payment.status === 'paid' && <Certificate application={application} />}
+
       <div>
         <h4 className="font-display text-xl font-extrabold">{t(form.done.next)}</h4>
         <ol className="mt-3 space-y-3">
@@ -460,14 +464,43 @@ function useFormFlow({ fees, chosen, onClose, registerGuard }) {
     setFlow({ phase: 'done', application })
   }
 
+  // Leaves an unpaid application from an earlier visit as it is (it does not count until its fee is
+  // paid) and opens an empty form: for another artist on the same device, or to begin again.
+  const startAgain = () => {
+    store.write(localStorage, SAVED_KEY, null)
+    store.write(sessionStorage, DRAFT_KEY, null)
+    worksRef.current.forEach((work) => work.preview && URL.revokeObjectURL(work.preview))
+    setAbout({ ...EMPTY_ABOUT })
+    setWorks([0, 1, 2].map(() => emptyWork()))
+    setAgree(false)
+    setErrors({})
+    setProblem(null)
+    setStep(0)
+    setFlow({ phase: 'form' })
+  }
+
   if (flow.phase === 'checking') return { content: <Loading /> }
   if (flow.phase === 'done') return { content: <Done application={flow.application} onClose={onClose} /> }
   if (flow.phase === 'pay') {
     return {
       content: (
         <div className="space-y-6">
-          <h3 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{t(form.pay.heading)}</h3>
+          <div>
+            <h3 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{t(form.pay.heading)}</h3>
+            {flow.resumed && <p className="mt-2 text-lg font-medium">{t(form.pay.resumed)(flow.application.name)}</p>}
+          </div>
           <PayPanel application={flow.application} token={flow.token} autoStart={!flow.resumed} onPaid={paid} />
+          {/* Opened again later: the fee can still be paid, but nobody is held to the earlier form. */}
+          {flow.resumed && (
+            <div className="border-t-2 border-dashed border-ink/30 pt-6">
+              <h4 className="font-display text-xl font-extrabold">{t(form.pay.freshHeading)}</h4>
+              <p className="mt-1 text-ink/75">{t(form.pay.freshBody)}</p>
+              <button type="button" onClick={startAgain} className={`${SECONDARY} mt-4 w-full sm:w-auto`}>
+                <FilePlus aria-hidden="true" className="size-5" />
+                {t(form.pay.fresh)}
+              </button>
+            </div>
+          )}
         </div>
       ),
     }
@@ -607,6 +640,8 @@ function StatusFlow() {
             </div>
           </dl>
         </div>
+
+        {application.payment.status === 'paid' && <Certificate application={application} />}
 
         <button type="button" onClick={() => setFound(null)} className={SECONDARY}>
           {t(s.another)}

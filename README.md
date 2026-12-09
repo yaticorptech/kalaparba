@@ -39,9 +39,11 @@ An artist presses **Participate in competition** (or **Apply now** in the header
 review), and pays. The application is complete only when the fee is paid: there is no "pay
 later". Only then do they get a reference such as `KP27-GDEQLR`, and with that reference and
 their mobile number they can come back through **Already applied? Check your status** to see the
-jury's decision. If the payment does not finish, the same screen offers the Pay button again; an
-attempt that is never paid shows to the organisers as **Payment not completed** and does not stop
-the artist from applying afresh.
+jury's decision. If the payment does not finish, the same screen offers the Pay button again, and
+so does the form when it is opened again later on the same device; there it also offers **Fill in
+a new application**, for another artist on that device or to begin again. An attempt that is never
+paid shows to the organisers as **Payment not completed** and does not stop the artist from
+applying afresh.
 
 - **Fees and deadline**: `applicationFee` (senior category, 18 and above), `juniorFee` (junior
   category, 10 to 17) and `applyDeadline`. They are written in **two** places, because the two
@@ -66,6 +68,32 @@ the artist from applying afresh.
 - Other links that open the windows directly: `/?apply=form` (the date of birth picks the competition) and `/?apply=status`. The older `/?apply=form:senior` and `/?apply=form:junior` still work.
 - No email or SMS is sent. The reference is shown on screen and the artist is told to keep it.
 
+### The participation e-certificate
+
+As soon as the fee is paid, the receipt screen shows the artist's **participation e-certificate**
+(senior and junior alike), with **Download certificate (PDF)** and **Save as image**. The same
+certificate is there again any time under **Already applied? Check your status**, for every paid
+application (including one the organisers marked as paid by hand).
+
+- It is drawn in the artist's own browser from what the server says about the application: the
+  name as typed on the form, the category, the application number and the day the fee was paid.
+  Nothing is stored for it, so there is nothing to keep in step.
+- The design and its wording (English) are in `frontend/src/apply/certificate.js`; the panel
+  around it is `frontend/src/apply/CertificatePanel.jsx`, and its labels (English and Kannada) are
+  under `certificate` in `frontend/src/data/apply-form.js`.
+- Its heading is the Kala Parba logo as the organisers drew it (the name in Kannada and English with
+  the emblem): `frontend/public/brand/kala-parba-logo.png`, cut from their Photoshop file. The white outline
+  around its lettering has been taken off so that it sits cleanly on the certificate's cream paper;
+  for a dark background, start again from the Photoshop file.
+- At the top it carries the Sharadhi Prathishtana seal on the left and, in a row on the right, the
+  Government of Karnataka seal, the Karavali Utsava logo and the S. L. Shet Jewellers & Diamond
+  House logo (`karnataka-seal.png` is from a small picture, and `karavali-utsava.png` is the logo
+  dated 2025: replace them when the organisers have better ones), and the president's stamp with signature at the foot
+  (`frontend/public/brand/president-stamp.png`, `sl-shet.png`); it also gives the organisers'
+  phone number for checking an application number. If the stamp cannot be loaded, no certificate
+  is drawn. A practice payment (`PAYMENT_MODE=test`, no money taken) gets the word
+  PRACTICE across the sheet.
+
 ### Registering for the record event
 
 The **Be part of the record** block in the Golden Book of World Records section has three cards:
@@ -77,6 +105,12 @@ form (no payment, so it works even while Razorpay is switched off) and gives a n
   number and the city. A school or institution gives its name, address, the teacher in charge,
   a mobile number, the city and how many students it is bringing. An art teacher gives their
   name, where they teach, a mobile number, the city and the number of students. Email is optional.
+- **Colours and brushes**: every form asks who brings their own, so the organisers know how many
+  sets to keep ready. A student answers **Yes** or **No**; a school or an art teacher types how
+  many of their students will bring them (0 up to the number of students). The organisers'
+  **World record registration** page adds it up (students bringing their own, students to be
+  given them at the venue) and the spreadsheet has both numbers for every registration.
+  Registrations made before the question existed are counted as "not asked".
 - **Last date**: `recordDeadline`, written in both `frontend/src/data/site.js` and
   `backend/settings.mjs` (the test fails while they disagree). `recordPlaces` (1,400) in
   `backend/settings.mjs` is what the organisers' screen counts against; the server does not

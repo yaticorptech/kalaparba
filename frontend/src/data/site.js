@@ -43,6 +43,16 @@ export const site = {
 // The lettering is dark, so the full line is always shown on white.
 export const brand = {
   seal: '/brand/sharadhi-seal.png',
+  // For the participation e-certificate (src/apply/certificate.js): the Kala Parba logo (Kannada
+  // and English lettering with the emblem), the president's stamp with the signature, the S. L. Shet Jewellers & Diamond House
+  // logo, the Government of Karnataka seal and the Karavali Utsava logo, all as the organisers sent
+  // them. (The seal came as a small picture, 143 pixels across; the Karavali Utsava logo is the one
+  // dated 2025.)
+  kalaParbaLogo: '/brand/kala-parba-logo.png',
+  karavaliUtsava: '/brand/karavali-utsava.png',
+  karnatakaSeal: '/brand/karnataka-seal.png',
+  presidentStamp: '/brand/president-stamp.png',
+  slShet: '/brand/sl-shet.png',
   presents: '/brand/sharadhi-presents.png',
   presentsSize: [960, 182],
   // The developer's wordmark for the footer credit. The lettering is white, so it is only for dark backgrounds.

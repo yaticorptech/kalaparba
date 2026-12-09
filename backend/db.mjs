@@ -69,7 +69,8 @@ export function openDb(file) {
       email      TEXT NOT NULL DEFAULT '',
       address    TEXT NOT NULL DEFAULT '',    -- an institution's address
       city       TEXT NOT NULL,
-      students   INTEGER NOT NULL DEFAULT 1   -- how many children this entry brings
+      students   INTEGER NOT NULL DEFAULT 1,  -- how many children this entry brings
+      own_materials INTEGER                   -- how many of them bring their own colours and brushes; empty if it was not asked
     );
     CREATE INDEX IF NOT EXISTS record_entries_phone ON record_entries (phone);
   `)
@@ -88,6 +89,8 @@ export function openDb(file) {
   const has = (table, column) => db.prepare(`PRAGMA table_info(${table})`).all().some((entry) => entry.name === column)
   if (!has('applications', 'order_key')) db.exec('ALTER TABLE applications ADD COLUMN order_key TEXT')
   if (!has('applications', 'drive_folder')) db.exec('ALTER TABLE applications ADD COLUMN drive_folder TEXT')
+  // Registrations from before the form asked who brings their own colours and brushes: left empty, not counted either way.
+  if (!has('record_entries', 'own_materials')) db.exec('ALTER TABLE record_entries ADD COLUMN own_materials INTEGER')
   if (!has('artworks', 'drive_id')) db.exec('ALTER TABLE artworks ADD COLUMN drive_id TEXT')
   return db
 }

@@ -204,12 +204,9 @@ export default function Hero() {
         <div className="relative mx-auto w-full max-w-[17.5rem] sm:max-w-sm lg:max-w-md">
           <div {...tilt} className="tilt">
             <div className="relative rotate-3 rounded-[2rem] border-[3px] border-ink bg-[#edecd2] p-3 shadow-[12px_12px_0_0_var(--accent)] transition-shadow duration-500">
-              {/* The organiser's seal and the Kala Parba logo, in the corner the poster leaves free. */}
+              {/* The organiser's seal, alone, in the corner the poster leaves free. */}
               <div className="absolute left-[4.5%] top-[4.5%] w-[40%] text-center text-ink">
-                <div className="flex items-center justify-center gap-[7%]">
-                  <img src={brand.seal} alt="" className="w-[45%] rounded-full mix-blend-multiply" />
-                  <DriveImage id={assets.emblemColour} alt="" transparent eager width={300} widths={[150, 300]} sizes="6rem" className="w-[45%]" />
-                </div>
+                <img src={brand.seal} alt="" className="mx-auto w-[56%] rounded-full mix-blend-multiply" />
                 <p className="mt-[5%] text-[0.5rem] font-bold leading-tight sm:text-[0.68rem] lg:text-xs">{t(common.presents)}</p>
               </div>
               <DriveCrop
