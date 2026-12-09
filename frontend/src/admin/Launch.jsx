@@ -230,7 +230,7 @@ export default function Launch({ token, onSignedOut }) {
           <div className="relative">
             <h2 className="text-lg font-bold">Launch by hand</h2>
             <p className="mt-1 text-white/75">
-              For a launch ceremony. Every launch screen that is open counts down the last seconds together, and then the website opens for everyone. It takes about fifteen seconds from the press.
+              For a launch ceremony. Every launch screen that is open counts down the last seconds together, and then the website opens for everyone. It takes one minute from the press: the clock uncovers photographs of five of the fair's events, the National Art Competition first, naming each beside the clock, then counts the last ten seconds.
             </p>
             <button
               type="button"
@@ -271,7 +271,7 @@ export default function Launch({ token, onSignedOut }) {
             </a>
             <a {...link('/?launch=final')}>
               <PlayCircle aria-hidden="true" className="size-4" />
-              Rehearse the last ten seconds
+              Rehearse the last minute
               <ExternalLink aria-hidden="true" className="ml-auto size-4 text-ink/45" />
             </a>
             <a {...link(`/?preview=${saved.previewKey}`)}>

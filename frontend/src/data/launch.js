@@ -8,7 +8,18 @@ export const launch = {
   // In place of the countdown, while no time is set.
   soon: { en: 'Launching soon', kn: 'ಶೀಘ್ರದಲ್ಲೇ ಲೋಕಾರ್ಪಣೆ' },
   soonNote: { en: 'The website is about to be launched. Stay on this page.', kn: 'ವೆಬ್‌ಸೈಟ್ ಶೀಘ್ರದಲ್ಲೇ ಲೋಕಾರ್ಪಣೆಯಾಗಲಿದೆ. ಈ ಪುಟದಲ್ಲೇ ಇರಿ.' },
-  // The last ten seconds, and the moment the website opens.
+  // The last minute: the dial uncovers the fair's events, an equal slice of it each, clockwise
+  // from 12 o'clock. `photo` names one of sectionPhotos.highlights (data/curation.js). The name is
+  // written round the edge of its slice, on one line or two (\n starts the second): keep each line
+  // to about fourteen letters.
+  events: [
+    { photo: 'award', en: 'National art\ncompetition', kn: 'ರಾಷ್ಟ್ರೀಯ\nಚಿತ್ರಕಲಾ ಸ್ಪರ್ಧೆ' },
+    { photo: 'record', en: 'World record\nart', kn: 'ವಿಶ್ವ ದಾಖಲೆ\nಚಿತ್ರಕಲೆ' },
+    { photo: 'children', en: 'Children’s art', kn: 'ಮಕ್ಕಳ\nಚಿತ್ರಕಲಾ ಸ್ಪರ್ಧೆ' },
+    { photo: 'rangoli', en: 'Rangoli\ncompetition', kn: 'ರಂಗೋಲಿ ಸ್ಪರ್ಧೆ' },
+    { photo: 'yakshagana', en: 'Yakshagana', kn: 'ಯಕ್ಷಗಾನ' },
+  ],
+  // The last minute and its last ten seconds, and the moment the website opens.
   final: { en: 'Here we go', kn: 'ಲೋಕಾರ್ಪಣೆಗೆ ಕ್ಷಣಗಣನೆ' },
   live: { en: 'We are live!', kn: 'ಲೋಕಾರ್ಪಣೆಯಾಗಿದೆ!' },
   // The Kannada date already ends in "at that time", so it stands on its own.

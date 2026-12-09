@@ -6,7 +6,7 @@
 // Three addresses are for the organisers (their panel links to them):
 //   /?preview=<key>    the website itself, while the launch screen is covering it
 //   /?launch=preview   the launch screen as visitors see it, or would see it
-//   /?launch=final     a rehearsal of the last ten seconds and the opening
+//   /?launch=final     a rehearsal of the last minute and the opening
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { api } from '../lib/api'
 
@@ -15,7 +15,7 @@ const LaunchScreen = lazy(() => import('./LaunchScreen'))
 const REMEMBER_KEY = 'kalaparba-launched'
 const ASK_EVERY_MS = 5000 // how soon a showing screen hears that the organisers pressed Launch now
 const GIVE_UP_MS = 3500 // with no answer from the server, show the website
-const REHEARSAL_SECONDS = 13
+const REHEARSAL_SECONDS = 63 // a few seconds of the plain clock, then the last minute
 
 const remembered = () => {
   try {

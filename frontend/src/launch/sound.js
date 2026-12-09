@@ -1,5 +1,5 @@
-// The launch screen's sounds: the tick and tock of the clock, the drum under the
-// last ten seconds, and the chime as the website opens. They are made in the
+// The launch screen's sounds: the tick and tock of the clock, a ding as each event
+// is uncovered, the drum under the last ten seconds, and the chime as the website opens. They are made in the
 // browser (Web Audio), so there are no sound files to download.
 //
 // A browser does not let a page make sound until the visitor has touched it,
@@ -78,6 +78,11 @@ export function createSound() {
       if (!running()) return
       click(2600, 0.7)
       note({ from: 150, to: 52, length: 0.28, volume: 0.6 })
+    },
+    /** One of the fair's events is being uncovered: two soft rising notes. */
+    announce: () => {
+      if (!running()) return
+      ;[783.99, 1174.66].forEach((pitch, i) => note({ from: pitch, type: 'triangle', at: i * 0.12, length: 0.7, volume: 0.2 }))
     },
     /** The website is open: a rising chord, left to ring. */
     chime: () => {
