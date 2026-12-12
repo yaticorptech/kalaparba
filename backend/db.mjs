@@ -17,13 +17,14 @@ export function openDb(file) {
       name           TEXT NOT NULL,
       phone          TEXT NOT NULL,
       email          TEXT NOT NULL,
-      dob            TEXT NOT NULL,
-      category       TEXT NOT NULL DEFAULT 'senior',      -- senior (18 and above) | junior (10 to 17), by age when applying | mehendi, rangoli (the Mehendi and Rangoli competitions, any age)
+      dob            TEXT NOT NULL,                       -- empty for a stall, which is not asked for one
+      category       TEXT NOT NULL DEFAULT 'senior',      -- senior (18 and above) | junior (10 to 17), by age when applying | mehendi, rangoli (the Mehendi and Rangoli competitions, any age) | stall (a stall for the three days)
       city           TEXT NOT NULL,
       state          TEXT NOT NULL,
       country        TEXT NOT NULL,
       medium         TEXT NOT NULL,
-      bio            TEXT NOT NULL DEFAULT '',
+      bio            TEXT NOT NULL DEFAULT '',            -- about the artist; for a stall, what it will offer
+      business       TEXT NOT NULL DEFAULT '',            -- a stall's name, or the business that runs it
       status         TEXT NOT NULL DEFAULT 'submitted',   -- submitted | selected | not_selected
       payment_status TEXT NOT NULL DEFAULT 'pending',     -- pending | paid
       amount_paise   INTEGER NOT NULL,
@@ -87,6 +88,8 @@ export function openDb(file) {
   }
   // Databases created before the photographs were copied to Google Drive: nothing in them has been copied yet.
   const has = (table, column) => db.prepare(`PRAGMA table_info(${table})`).all().some((entry) => entry.name === column)
+  // Databases created before stalls could be booked: no application in them is a stall.
+  if (!has('applications', 'business')) db.exec("ALTER TABLE applications ADD COLUMN business TEXT NOT NULL DEFAULT ''")
   if (!has('applications', 'order_key')) db.exec('ALTER TABLE applications ADD COLUMN order_key TEXT')
   if (!has('applications', 'drive_folder')) db.exec('ALTER TABLE applications ADD COLUMN drive_folder TEXT')
   // Registrations from before the form asked who brings their own colours and brushes: left empty, not counted either way.

@@ -1,7 +1,7 @@
 // The full-screen application window: the three-step form, the payment step,
 // the confirmation, and the "check your status" screen. The Mehendi competition's
-// registration (one screen, then the fee), the Rangoli competition's (one screen, free)
-// and the record event's free registration open in it too.
+// registration and a stall booking (one screen, then the fee), the Rangoli competition's
+// (one screen, free) and the record event's free registration open in it too.
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowLeft, ArrowRight, Check, Copy, FilePlus, LoaderCircle, Phone, Search, X } from 'lucide-react'
@@ -14,6 +14,7 @@ import { apply as applyCopy } from '../data/content'
 import { form } from '../data/apply-form'
 import { mehendi } from '../data/mehendi'
 import { rangoli } from '../data/rangoli'
+import { stall } from '../data/stall'
 import { assets, site } from '../data/site'
 import { ApiError, api, submitApplication } from '../lib/api'
 import { useLang } from '../lib/lang'
@@ -27,10 +28,15 @@ import { Field, INPUT, Notice, PRIMARY, SECONDARY, rupees, tenDigits } from './u
 
 const SAVED_KEY = 'kalaparba-application' // { ref, token } of an application sent from this browser whose payment did not finish
 const DRAFT_KEY = 'kalaparba-apply-draft' // what has been typed so far (not the photographs)
-const MEHENDI_KEY = 'kalaparba-mehendi' // { ref, token } of a Mehendi registration sent from this browser whose fee is still to be paid
 const MAX_UPLOAD = 10 * 1024 * 1024
-// The competitions held at the venue, by their category on the server: each has wording of its own.
-const EVENTS = { mehendi, rangoli }
+// What is registered for at the venue, by its category on the server: each has wording of its own.
+const EVENTS = { mehendi, rangoli, stall }
+// Those with a fee. `saved` is where this browser keeps { ref, token } of a registration it sent
+// whose fee is still to be paid; `fee` reads the fee from what the server said.
+const PAID_EVENTS = {
+  mehendi: { event: mehendi, saved: 'kalaparba-mehendi', fee: (config) => config.mehendiFee ?? site.mehendiFee },
+  stall: { event: stall, saved: 'kalaparba-stall', fee: (config) => config.stallFee ?? site.stallFee },
+}
 
 const store = {
   read(storage, key) {
@@ -236,7 +242,7 @@ function Done({ application, onClose }) {
   const { t } = useLang()
   const [copied, setCopied] = useState(false)
   const { payment } = application
-  // A Mehendi or Rangoli registration is worded as one, has no jury stage to describe, and no e-certificate.
+  // A Mehendi or Rangoli registration, or a stall booking, is worded as one, has no jury stage to describe, and no e-certificate.
   const event = EVENTS[application.category]
   const words = event ? { ...form.done, ...event.done } : form.done
   const next = event ? event.done.steps : application.category === 'junior' ? [form.done.juniorNext, form.done.juniorVideo] : applyCopy.categories.senior.steps.slice(1)
@@ -643,7 +649,7 @@ function StatusFlow() {
               <dt className="text-xs font-bold uppercase tracking-[0.12em] text-ink/55">{t(s.submitted)}</dt>
               <dd className="font-semibold">{submitted}</dd>
             </div>
-            {/* The art competition has a jury's decision to report; the Mehendi and Rangoli competitions only that the artist is in. */}
+            {/* The art competition has a jury's decision to report; the Mehendi and Rangoli competitions only that the artist is in, a stall that it is booked. */}
             {event ? (
               <div>
                 <dt className="text-xs font-bold uppercase tracking-[0.12em] text-ink/55">{t(event.status.label)}</dt>
@@ -726,23 +732,24 @@ function FormWindow({ fees, chosen, onClose }) {
 }
 
 /**
- * The Mehendi competition's registration: the form, then the fee, then the receipt.
+ * A registration with a fee (the Mehendi competition, a stall): the form, then the fee, then the receipt.
  * A registration from this browser whose fee was not paid is picked up again, as an art entry is.
+ * `event` is its wording, `category` its name on the server, `saved` where this browser remembers it.
  */
-function MehendiWindow({ fee, onClose }) {
+function PaidEventWindow({ event, category, saved: savedKey, fee, onClose }) {
   const { t } = useLang()
   // checking: is an earlier registration still waiting for its fee?  form → pay → done
   const [flow, setFlow] = useState({ phase: 'checking' })
 
   useEffect(() => {
-    const saved = store.read(localStorage, MEHENDI_KEY)
+    const saved = store.read(localStorage, savedKey)
     if (!saved?.ref || !saved?.token) return setFlow({ phase: 'form' })
     let cancelled = false
     api(`/applications/${saved.ref}`, { token: saved.token }).then(
       (application) => {
         if (cancelled) return
         if (application.payment.status === 'pending') return setFlow({ phase: 'pay', application, token: saved.token, resumed: true })
-        store.write(localStorage, MEHENDI_KEY, null)
+        store.write(localStorage, savedKey, null)
         setFlow(application.payment.status === 'paid' ? { phase: 'done', application } : { phase: 'form' })
       },
       () => !cancelled && setFlow({ phase: 'form' }),
@@ -750,41 +757,41 @@ function MehendiWindow({ fee, onClose }) {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [savedKey])
 
   const registered = ({ token, ...application }) => {
     if (application.payment.status !== 'pending') return setFlow({ phase: 'done', application })
-    store.write(localStorage, MEHENDI_KEY, { ref: application.ref, token })
+    store.write(localStorage, savedKey, { ref: application.ref, token })
     setFlow({ phase: 'pay', application, token })
   }
   const paid = (application) => {
-    store.write(localStorage, MEHENDI_KEY, null)
+    store.write(localStorage, savedKey, null)
     setFlow({ phase: 'done', application })
   }
   // Leaves an unpaid registration as it is (it does not count until its fee is paid) and opens an empty form.
   const startAgain = () => {
-    store.write(localStorage, MEHENDI_KEY, null)
+    store.write(localStorage, savedKey, null)
     setFlow({ phase: 'form' })
   }
 
   return (
-    <Shell title={t(mehendi.form.title)} onRequestClose={onClose}>
+    <Shell title={t(event.form.title)} onRequestClose={onClose}>
       {flow.phase === 'checking' && <Loading />}
-      {flow.phase === 'form' && <CompetitionForm event={mehendi} category="mehendi" fee={fee} onRegistered={registered} />}
+      {flow.phase === 'form' && <CompetitionForm event={event} category={category} fee={fee} onRegistered={registered} />}
       {flow.phase === 'pay' && (
         <div className="space-y-6">
           <div>
-            <h3 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{t(mehendi.pay.heading)}</h3>
-            {flow.resumed && <p className="mt-2 text-lg font-medium">{t(mehendi.pay.resumed)(flow.application.name)}</p>}
+            <h3 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{t(event.pay.heading)}</h3>
+            {flow.resumed && <p className="mt-2 text-lg font-medium">{t(event.pay.resumed)(flow.application.name)}</p>}
           </div>
-          <PayPanel application={flow.application} token={flow.token} autoStart={!flow.resumed} onPaid={paid} copy={mehendi.pay} />
+          <PayPanel application={flow.application} token={flow.token} autoStart={!flow.resumed} onPaid={paid} copy={event.pay} />
           {flow.resumed && (
             <div className="border-t-2 border-dashed border-ink/30 pt-6">
-              <h4 className="font-display text-xl font-extrabold">{t(mehendi.pay.freshHeading)}</h4>
-              <p className="mt-1 text-ink/75">{t(mehendi.pay.freshBody)}</p>
+              <h4 className="font-display text-xl font-extrabold">{t(event.pay.freshHeading)}</h4>
+              <p className="mt-1 text-ink/75">{t(event.pay.freshBody)}</p>
               <button type="button" onClick={startAgain} className={`${SECONDARY} mt-4 w-full sm:w-auto`}>
                 <FilePlus aria-hidden="true" className="size-5" />
-                {t(mehendi.pay.fresh)}
+                {t(event.pay.fresh)}
               </button>
             </div>
           )}
@@ -831,13 +838,14 @@ export default function ApplyDialog({ view, config, onClose }) {
       </Shell>
     )
   }
-  // The Mehendi competition is registered for on a form of its own: 'form:mehendi'.
-  const forMehendi = view === 'form:mehendi'
-  if (forMehendi && config?.open) return <MehendiWindow fee={config.mehendiFee ?? site.mehendiFee} onClose={onClose} />
+  // The Mehendi competition and a stall are registered for on a form of their own: 'form:mehendi', 'form:stall'.
+  const category = view.startsWith('form:') ? view.slice(5) : null
+  const paid = Object.hasOwn(PAID_EVENTS, category) ? PAID_EVENTS[category] : null
+  if (paid && config?.open) return <PaidEventWindow key={category} event={paid.event} category={category} saved={paid.saved} fee={paid.fee(config)} onClose={onClose} />
   // 'form' lets the date of birth pick the competition; 'form:senior' and 'form:junior' open it for that one.
   if (view.startsWith('form') && config?.open) return <FormWindow fees={{ senior: config.fee, junior: config.juniorFee ?? config.fee }} chosen={view.split(':')[1]} onClose={onClose} />
   return (
-    <Shell title={t(view === 'status' ? form.status.title : forMehendi ? mehendi.form.title : form.title)} onRequestClose={onClose}>
+    <Shell title={t(view === 'status' ? form.status.title : paid ? paid.event.form.title : form.title)} onRequestClose={onClose}>
       {config === null ? <Loading /> : view === 'status' && config ? <StatusFlow /> : <Unavailable />}
     </Shell>
   )

@@ -24,7 +24,7 @@ const SHADOWS = { accent: 'var(--color-canvas)', ink: '#ffffff' }
  * `to` turns it into a plain link down the page (for example "#competitions"),
  * for a button that should lead to the two competitions and not start anything itself.
  * `category` ('senior' or 'junior') opens the form already set to that competition;
- * 'mehendi' and 'rangoli' open those competitions' registrations. The Rangoli competition is free,
+ * 'mehendi' and 'rangoli' open those competitions' registrations, and 'stall' the stall booking. The Rangoli competition is free,
  * so its button works whenever the server is taking names, payments or not.
  */
 export default function ApplyButton({ variant = 'accent', shadow, label = form.participate, to, category, onClick, className = '' }) {

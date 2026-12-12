@@ -11,6 +11,7 @@ import Record from './sections/Record'
 import Apply from './sections/Apply'
 import Mehendi from './sections/Mehendi'
 import Rangoli from './sections/Rangoli'
+import Stall from './sections/Stall'
 import Programme from './sections/Programme'
 import Gallery from './sections/Gallery'
 import PressBrochure from './sections/PressBrochure'
@@ -47,6 +48,7 @@ export default function App() {
             <Apply />
             <Mehendi />
             <Rangoli />
+            <Stall />
             <Programme />
             <Gallery />
             <PressBrochure />

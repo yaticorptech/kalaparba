@@ -46,7 +46,7 @@ paid shows to the organisers as **Payment not completed** and does not stop the 
 applying afresh.
 
 - **Fees and deadline**: `applicationFee` (senior category, 18 and above), `juniorFee` (junior
-  category, 10 to 17), `mehendiFee` (the Mehendi competition, below) and `applyDeadline`. They are written in **two** places, because the two
+  category, 10 to 17), `mehendiFee` (the Mehendi competition, below), `stallFee` (a stall, below) and `applyDeadline`. They are written in **two** places, because the two
   parts are deployed separately: `frontend/src/data/site.js` (what the site shows) and
   `backend/settings.mjs` (what the server charges and enforces). Change both together and
   deploy both; `npm test` fails while they disagree. The server refuses applications after the deadline.
@@ -176,6 +176,31 @@ links (also `/?apply=form:rangoli`).
   and of the "fees paid" numbers, since there is no fee.
 - **Still to come from the organisers**: the day and time, any prizes and the rest of the
   guidelines. The page says they will be shared shortly.
+
+### Booking a stall
+
+A stall at Kadri Park for all three days: one table and one chair, with breakfast, lunch and
+evening tea, for the stall fee (`stallFee`, ₹5,000). It has its own block on the page, after the
+Rangoli competition (`frontend/src/sections/Stall.jsx`), and its form has the address `/stall`
+for posters and shared links (also `/?apply=form:stall`).
+
+- **The form** is the one the Mehendi and Rangoli competitions use
+  (`frontend/src/apply/CompetitionForm.jsx`), with two differences set out under `form.ask` in
+  `frontend/src/data/stall.js`: it asks for the **stall or business name** and **what the stall
+  will offer**, and it does not ask for a date of birth. Then the fee is paid exactly as an art
+  entry's is, and the booking gets a number such as `ST27-5PK3ZA`. **Check your status** shows
+  it with the mobile number. There is no e-certificate for it.
+- **On the server** a booking is an application of the category `stall`: the stall's name is kept
+  in `business`, what it offers in `bio`, and `dob` is left empty. Payments, the Razorpay
+  webhook, the status check and the spreadsheet work as they do for everything else. One paid
+  stall per mobile number, counted apart from the competitions.
+- **Organisers** see stall bookings on the **Applications** page under their own **Stall
+  bookings** button, marked **Stall**, with the stall's name and what it offers on the booking's
+  own page. The spreadsheet has the name in its last column, **Stall or business name**.
+- **Last date**: the same `applyDeadline` as the art competition. The page says stalls are
+  limited, but the website does not count them: when they are all taken, change the wording or
+  the last date.
+- Wording, English and Kannada: `frontend/src/data/stall.js`.
 
 ### Policy pages
 

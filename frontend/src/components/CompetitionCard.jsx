@@ -8,7 +8,7 @@ import { useLang } from '../lib/lang'
 const FACT_COLOURS = ['bg-azure text-white', 'bg-leaf text-ink', 'bg-sun text-ink', 'bg-berry text-white']
 
 /**
- * The white card of a competition held at the venue (Mehendi, Rangoli): who it is for and what
+ * The white card of a competition held at the venue (Mehendi, Rangoli), or of stall booking: who it is for and what
  * it costs, its facts, the note about what is still to come, the last date and the button that
  * opens its registration. `event` is its wording, `category` its name on the server, `price`
  * what to show as the cost, `icons` an icon for each fact by its key, and `shadow` the colour
@@ -61,7 +61,7 @@ export default function CompetitionCard({ event, category, price, icons, shadow 
           </p>
           {open ? (
             <div className="mt-4 pb-1.5 pr-1.5">
-              <ApplyButton variant="ink" shadow={shadow} label={form.register} category={category} className="w-full" />
+              <ApplyButton variant="ink" shadow={shadow} label={event.button ?? form.register} category={category} className="w-full" />
             </div>
           ) : (
             <p className="mt-4 inline-block rounded-full bg-ink/10 px-4 py-1.5 font-bold">{t(event.closed)}</p>

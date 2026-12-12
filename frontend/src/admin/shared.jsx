@@ -92,6 +92,8 @@ export const AGE_BANDS = [
   ['51+', '51 and over', Infinity],
 ]
 function ageBand(dob, today) {
+  // A stall is not asked for a date of birth: it is in no age band, and is left out of that chart.
+  if (!dob) return null
   const [y, m, d] = dob.split('-').map(Number)
   const [ty, tm, td] = today.split('-').map(Number)
   const age = ty - y - (tm < m || (tm === m && td < d) ? 1 : 0)
@@ -113,13 +115,15 @@ export const NO_FILTERS = { query: '', range: 'all', day: null, category: null, 
 
 // What an artist can enter: the art competition's two age categories, and the Mehendi and Rangoli
 // competitions (registered for with no artwork; Mehendi at its own fee, with numbers that begin MH27,
-// and Rangoli free, with numbers that begin RG27).
-export const VENUE_COMPETITIONS = ['mehendi', 'rangoli']
+// and Rangoli free, with numbers that begin RG27). A stall for the three days is booked the same way
+// (numbers that begin ST27): it has a stall or business name, and no date of birth.
+export const VENUE_COMPETITIONS = ['mehendi', 'rangoli', 'stall']
 export const CATEGORY = {
   senior: { label: 'Senior category', short: 'Senior', ages: 'Ages 18 and above', full: 'Senior (18 and above)', badge: 'bg-ink/[0.07] text-ink/70' },
   junior: { label: 'Junior category', short: 'Junior', ages: 'Ages 10 to 17', full: 'Junior (10 to 17)', badge: 'bg-[#e4ecff] text-[#1b47a6]' },
   mehendi: { label: 'Mehendi competition', short: 'Mehendi', ages: 'Open to all ages', full: 'Mehendi competition (any age)', badge: 'bg-[#ffe0ec] text-[#a3144f]' },
   rangoli: { label: 'Rangoli competition', short: 'Rangoli', ages: 'Open to all ages · free', full: 'Rangoli competition (any age, free)', badge: 'bg-[#dcf5e8] text-[#0a6238]' },
+  stall: { label: 'Stall bookings', short: 'Stall', ages: 'A stall for all three days', full: 'Stall at Kadri Park (all three days)', badge: 'bg-[#ffefc2] text-[#6f4a00]' },
 }
 
 /** Adds what the filters and charts need to each application: its day, age band and fee state. */
@@ -148,6 +152,7 @@ export function passes(item, filters, { skip, today, topStates }) {
     item.name.toLowerCase().includes(words) ||
     item.ref.toLowerCase().includes(words) ||
     (item.city ?? '').toLowerCase().includes(words) ||
+    (item.business ?? '').toLowerCase().includes(words) ||
     (digits.length >= 3 && item.phone.includes(digits))
   )
 }

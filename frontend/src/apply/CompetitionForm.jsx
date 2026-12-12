@@ -1,10 +1,11 @@
 // The registration form for a competition held at the venue (Mehendi, Rangoli): who
-// the artist is and how to reach them, on one screen. There is nothing to upload. The
+// the artist is and how to reach them, on one screen. A stall is booked on it too: it
+// asks for the stall's name and what it will offer, and not for a date of birth. There is nothing to upload. The
 // server keeps it as an application of that category (backend/app.mjs). Where there is
 // a registration fee it is then paid exactly as an art entry's is (PayPanel); where
 // there is none, the registration is complete as soon as it is sent.
 import { useRef, useState } from 'react'
-import { HandHeart, LoaderCircle, MapPin, Phone, UserRound } from 'lucide-react'
+import { HandHeart, LoaderCircle, MapPin, Phone, Store, UserRound } from 'lucide-react'
 import { INDIAN_STATES, form } from '../data/apply-form'
 import { policies, policyCopy } from '../data/policies'
 import { ApiError, submitApplication } from '../lib/api'
@@ -12,17 +13,19 @@ import { useLang } from '../lib/lang'
 import { DobField } from './FormSteps'
 import { ErrorText, Field, Group, INPUT, Notice, PRIMARY, rupees, tenDigits } from './ui'
 
-const EMPTY = { name: '', phone: '', email: '', dob: '', city: '', state: '', agree: false }
+const EMPTY = { name: '', business: '', bio: '', phone: '', email: '', dob: '', city: '', state: '', agree: false }
 const today = () => new Date().toLocaleDateString('en-CA') // YYYY-MM-DD, by this device's clock
 
-/** What is wrong with each box, by the same rules the server applies. */
-function check(v) {
+/** What is wrong with each box, by the same rules the server applies. `ask` says which boxes this form has. */
+function check(v, ask) {
   const errors = {}
   if (v.name.trim().length < 2) errors.name = 'required'
   if (!/^[6-9]\d{9}$/.test(v.phone)) errors.phone = 'phone'
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email.trim())) errors.email = 'email'
   // Any age can take part; the date only has to be a real birthday.
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(v.dob) || v.dob < '1900-01-01' || v.dob > today()) errors.dob = 'dob'
+  if (ask.dob && (!/^\d{4}-\d{2}-\d{2}$/.test(v.dob) || v.dob < '1900-01-01' || v.dob > today())) errors.dob = 'dob'
+  if (ask.business && v.business.trim().length < 2) errors.business = 'required'
+  if (ask.offer && v.bio.trim().length < 3) errors.bio = 'required'
   if (v.city.trim().length < 2) errors.city = 'required'
   if (v.state.trim().length < 2) errors.state = 'choose'
   if (!v.agree) errors.agree = 'agree'
@@ -33,13 +36,15 @@ function check(v) {
 const SERVER_CODES = { phone: 'phone', email: 'email', dob: 'dob', state: 'choose', agree: 'agree' }
 
 /**
- * `event` is the competition's wording (src/data/mehendi.js, rangoli.js) and `category` its name on
+ * `event` is the competition's wording (src/data/mehendi.js, rangoli.js, stall.js) and `category` its name on
  * the server. `fee` is in rupees, 0 for a free competition. `onRegistered` is given the saved
  * registration (with its token), so that a fee can be paid.
  */
 export default function CompetitionForm({ event, category, fee, onRegistered }) {
   const { lang, t } = useLang()
   const copy = event.form
+  // A competition asks for the artist's date of birth; a stall for its name and what it will offer instead.
+  const ask = { dob: true, business: null, offer: null, ...copy.ask }
   const f = form.fields
   const [values, setValues] = useState(EMPTY)
   const [errors, setErrors] = useState({})
@@ -57,7 +62,7 @@ export default function CompetitionForm({ event, category, fee, onRegistered }) 
   const submit = async (event) => {
     event.preventDefault()
     if (sending) return
-    const found = check(values)
+    const found = check(values, ask)
     setErrors(found)
     setProblem(Object.keys(found).length ? t(form.fixErrors) : null)
     if (Object.keys(found).length) return showFirstProblem()
@@ -65,7 +70,10 @@ export default function CompetitionForm({ event, category, fee, onRegistered }) 
     setSending(true)
     try {
       const data = new FormData()
-      const { agree, ...answers } = values
+      const { agree, dob, business, bio, ...answers } = values
+      if (ask.dob) answers.dob = dob
+      if (ask.business) answers.business = business
+      if (ask.offer) answers.bio = bio
       for (const [key, value] of Object.entries({ ...answers, category, lang, agree: 'yes' })) data.set(key, value)
       onRegistered(await submitApplication(data))
     } catch (failure) {
@@ -89,11 +97,21 @@ export default function CompetitionForm({ event, category, fee, onRegistered }) 
         <p className="mt-2 text-lg text-ink/80">{t(copy.about)(rupees(fee))}</p>
       </div>
 
-      <Group icon={UserRound} tint="bg-berry text-white" title={t(copy.groups.artist)}>
+      <Group icon={ask.business ? Store : UserRound} tint="bg-berry text-white" title={t(copy.groups.artist)}>
         <Field label={t(f.name.label)} hint={t(copy.nameHint)} error={errors.name}>
           {text('name', { type: 'text', autoComplete: 'name', maxLength: 80 })}
         </Field>
-        <DobField label={t(f.dob.label)} value={values.dob} onChange={(dob) => set('dob', dob)} error={errors.dob} minAge={0} />
+        {ask.dob && <DobField label={t(f.dob.label)} value={values.dob} onChange={(dob) => set('dob', dob)} error={errors.dob} minAge={0} />}
+        {ask.business && (
+          <Field label={t(ask.business.label)} hint={t(ask.business.hint)} error={errors.business}>
+            {text('business', { type: 'text', autoComplete: 'organization', maxLength: 100 })}
+          </Field>
+        )}
+        {ask.offer && (
+          <Field label={t(ask.offer.label)} hint={t(ask.offer.hint)} error={errors.bio}>
+            {(field) => <textarea {...field} rows={3} maxLength={600} value={values.bio} onChange={(e) => set('bio', e.target.value)} className={INPUT} />}
+          </Field>
+        )}
       </Group>
 
       <Group icon={Phone} tint="bg-azure text-white" title={t(copy.groups.contact)} hint={t(copy.groups.contactHint)}>

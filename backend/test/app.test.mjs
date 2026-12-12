@@ -35,6 +35,7 @@ async function start(overrides = {}, deps = {}) {
     feeRupees: 1000,
     juniorFeeRupees: 500,
     mehendiFeeRupees: 500,
+    stallFeeRupees: 5000,
     deadline: new Date('2026-12-21T23:59:59+05:30'),
     recordDeadline: new Date('2026-12-21T23:59:59+05:30'),
     recordPlaces: 1400,
@@ -295,6 +296,82 @@ describe('the Mehendi competition', () => {
     const painting = (await call('POST', '/api/applications', { body: form() })).json
     await call('PATCH', `/api/admin/applications/${painting.ref}`, { headers, body: { markPaidOffline: true } })
     assert.equal((await call('POST', '/api/applications', { body: mehendi() })).status, 201)
+  })
+})
+
+describe('booking a stall', () => {
+  // What its form sends: who runs the stall, its name and what it will offer. No date of birth, nothing about paintings.
+  const stall = (overrides = {}) => form({ category: 'stall', business: 'Henna House', bio: 'Mehendi designs and mehendi cones.', dob: undefined, medium: undefined, title1: undefined, medium1: undefined, size1: undefined, title2: undefined, medium2: undefined, size2: undefined, title3: undefined, medium3: undefined, size3: undefined, ...overrides }, { photos: [] })
+
+  test('is booked with no date of birth and no photographs, at the stall fee, and gets a number of its own', async () => {
+    const { call, store, dataDir } = await start()
+    assert.equal((await call('GET', '/api/config')).json.stallFee, 5000)
+
+    const created = await call('POST', '/api/applications', { body: stall() })
+    assert.equal(created.status, 201)
+    assert.match(created.json.ref, /^ST27-[A-Z2-9]{6}$/)
+    assert.equal(created.json.category, 'stall')
+    assert.deepEqual(created.json.payment, { status: 'pending', amount: 5000, paidAt: null, paymentId: null, mode: null })
+
+    const saved = await store.applications.byRef(created.json.ref)
+    assert.equal(saved.business, 'Henna House')
+    assert.equal(saved.bio, 'Mehendi designs and mehendi cones.')
+    assert.equal(saved.dob, '')
+    assert.equal(saved.medium, '')
+    assert.deepEqual(saved.artworks, [])
+    assert.equal(fs.existsSync(path.join(dataDir, 'uploads', created.json.ref)), false)
+  })
+
+  test('asks for the stall\'s name and what it offers, and for how to reach whoever runs it', async () => {
+    const { call } = await start()
+    const empty = await call('POST', '/api/applications', { body: stall({ name: '', business: '', bio: '', phone: '123', email: 'nobody', city: '', state: '', agree: undefined }) })
+    assert.equal(empty.status, 400)
+    assert.deepEqual(Object.keys(empty.json.fields).sort(), ['agree', 'bio', 'business', 'city', 'email', 'name', 'phone', 'state'])
+    // A date of birth sent anyway is not kept, and a wrong one is not a reason to refuse.
+    const created = await call('POST', '/api/applications', { body: stall({ dob: 'not a date' }) })
+    assert.equal(created.status, 201)
+  })
+
+  test('is paid for like any entry, one paid stall per phone number, and shows for the organisers', async () => {
+    const { call } = await start()
+    const headers = await adminLogin(call)
+    const created = (await call('POST', '/api/applications', { body: stall() })).json
+    const token = { 'x-application-token': created.token }
+    assert.equal((await call('POST', `/api/applications/${created.ref}/order`, { headers: token })).json.amount, 500000)
+    assert.equal((await call('POST', '/api/status', { body: { ref: created.ref, phone: '9845012345' } })).status, 404, 'not booked until the fee is paid')
+    assert.equal((await call('POST', `/api/applications/${created.ref}/test-pay`, { headers: token })).json.payment.status, 'paid')
+
+    assert.equal((await call('POST', '/api/applications', { body: stall() })).json.error, 'duplicate', 'a second stall from the same phone')
+    // Whoever runs a stall may also enter the competitions: each is counted apart.
+    const mehendi = await call('POST', '/api/applications', { body: stall({ category: 'mehendi', dob: '1990-05-20' }) })
+    assert.equal(mehendi.status, 201)
+    assert.equal(mehendi.json.category, 'mehendi')
+    assert.equal((await call('POST', '/api/applications', { body: form() })).status, 201)
+
+    const status = await call('POST', '/api/status', { body: { ref: created.ref, phone: '9845012345' } })
+    assert.equal(status.json.category, 'stall')
+    assert.equal(status.json.payment.amount, 5000)
+
+    const list = (await call('GET', '/api/admin/applications', { headers })).json
+    const listed = list.applications.find((item) => item.ref === created.ref)
+    assert.equal(listed.category, 'stall')
+    assert.equal(listed.business, 'Henna House')
+    assert.equal(listed.bio, 'Mehendi designs and mehendi cones.')
+    assert.equal(listed.dob, '')
+    assert.equal(list.applications.find((item) => item.ref === mehendi.json.ref).business, '', 'only a stall has a business name')
+    const detail = (await call('GET', `/api/admin/applications/${created.ref}`, { headers })).json
+    assert.equal(detail.business, 'Henna House')
+
+    const csv = (await call('GET', '/api/admin/export.csv', { headers })).text
+    assert.match(csv.split('\r\n')[0], /,Stall or business name$/)
+    assert.match(csv, new RegExp(`${created.ref},[^\n]*,,stall,[^\n]*,paid,5000,[^\n]*,Henna House\r\n`))
+  })
+
+  test('closes with the art competition: after the last date, or while payments are off', async () => {
+    const late = await start({}, { now: () => new Date('2026-12-22T00:00:00+05:30') })
+    assert.equal((await late.call('POST', '/api/applications', { body: stall() })).status, 403)
+    const off = await start({ paymentMode: 'off' })
+    assert.equal((await off.call('POST', '/api/applications', { body: stall() })).status, 403)
   })
 })
 
@@ -901,6 +978,7 @@ describe('running apart from the website', () => {
     assert.equal(settings.applicationFee, site.applicationFee)
     assert.equal(settings.juniorFee, site.juniorFee)
     assert.equal(settings.mehendiFee, site.mehendiFee)
+    assert.equal(settings.stallFee, site.stallFee)
     assert.equal(settings.applyDeadline, site.applyDeadline)
     assert.equal(settings.recordDeadline, site.recordDeadline)
   })

@@ -34,7 +34,7 @@ export default function Applications({ everyone, today, filters, setFilters, onO
 
   return (
     <div className="space-y-4">
-      <div role="group" aria-label="Competition" className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-5">
+      <div role="group" aria-label="Competition" className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
         {COMPETITIONS.map(([key, label, note]) => {
           const on = filters.category === key
           const total = key ? byCategory.filter((item) => item.category === key).length : byCategory.length

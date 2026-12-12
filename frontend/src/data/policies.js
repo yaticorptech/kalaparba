@@ -10,6 +10,7 @@ const rupees = (amount) => `₹${amount.toLocaleString('en-IN')}`
 const SENIOR = rupees(site.applicationFee)
 const JUNIOR = rupees(site.juniorFee)
 const MEHENDI = rupees(site.mehendiFee)
+const STALL = rupees(site.stallFee)
 const PHONE = site.phoneDisplay
 
 export const UPDATED = { en: '8 December 2026', kn: '8 ಡಿಸೆಂಬರ್ 2026' }
@@ -107,6 +108,7 @@ export const policies = {
             p(`Junior category: ${JUNIOR} for each application.`, `ಕಿರಿಯರ ವಿಭಾಗ: ಪ್ರತಿ ಅರ್ಜಿಗೆ ${JUNIOR}.`),
             p(`Mehendi competition: ${MEHENDI} for each registration.`, `ಮೆಹೆಂದಿ ಸ್ಪರ್ಧೆ: ಪ್ರತಿ ನೋಂದಣಿಗೆ ${MEHENDI}.`),
             p('Rangoli competition: registration is free.', 'ರಂಗೋಲಿ ಸ್ಪರ್ಧೆ: ನೋಂದಣಿ ಉಚಿತ.'),
+            p(`A stall at Kadri Park: ${STALL} for all three days.`, `ಕದ್ರಿ ಪಾರ್ಕ್‌ನಲ್ಲಿ ಮಳಿಗೆ: ಮೂರೂ ದಿನಗಳಿಗೆ ${STALL}.`),
           ),
           p(
             'Fees are in Indian rupees and are paid online on this website through Razorpay, by UPI, card or net banking. We do not see or store your card, UPI or bank details. Your application is complete only when the fee is paid.',
@@ -339,6 +341,7 @@ export const policies = {
             p(`Junior category (10 to 17): ${JUNIOR}.`, `ಕಿರಿಯರ ವಿಭಾಗ (10ರಿಂದ 17 ವರ್ಷ): ${JUNIOR}.`),
             p(`Mehendi competition (any age): ${MEHENDI}.`, `ಮೆಹೆಂದಿ ಸ್ಪರ್ಧೆ (ಯಾವುದೇ ವಯಸ್ಸು): ${MEHENDI}.`),
             p('Rangoli competition (any age): free, so there is nothing to refund.', 'ರಂಗೋಲಿ ಸ್ಪರ್ಧೆ (ಯಾವುದೇ ವಯಸ್ಸು): ಉಚಿತ; ಆದ್ದರಿಂದ ಮರುಪಾವತಿಯ ಪ್ರಶ್ನೆ ಇಲ್ಲ.'),
+            p(`A stall at Kadri Park, for all three days: ${STALL}.`, `ಕದ್ರಿ ಪಾರ್ಕ್‌ನಲ್ಲಿ ಮಳಿಗೆ, ಮೂರೂ ದಿನಗಳಿಗೆ: ${STALL}.`),
           ),
           p(
             'The fee is charged once, in Indian rupees, when you apply. It is paid through Razorpay by UPI, card or net banking.',

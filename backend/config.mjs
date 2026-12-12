@@ -37,6 +37,7 @@ export function loadConfig(env = process.env) {
     feeRupees: settings.applicationFee,
     juniorFeeRupees: settings.juniorFee,
     mehendiFeeRupees: settings.mehendiFee,
+    stallFeeRupees: settings.stallFee,
     deadline: new Date(settings.applyDeadline),
     recordDeadline: new Date(settings.recordDeadline),
     recordPlaces: settings.recordPlaces,

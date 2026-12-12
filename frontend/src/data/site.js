@@ -13,6 +13,8 @@ export const site = {
   juniorFee: 500, // junior category: 10 to 17
   // Registration fee for the Mehendi competition (open to every age). Also in backend/settings.mjs.
   mehendiFee: 500,
+  // Fee for a stall at Kadri Park for all three days. Also in backend/settings.mjs.
+  stallFee: 5000,
 
   phone: '9916777241',
   phoneDisplay: '99167 77241',

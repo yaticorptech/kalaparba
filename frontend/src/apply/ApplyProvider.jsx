@@ -7,11 +7,12 @@ const ApplyDialog = lazy(() => import('./ApplyDialog'))
 const ApplyContext = createContext({ ready: false, online: false, hasServer: false, recordOpen: false, rangoliOpen: false, openForm() {}, openStatus() {}, openRecord() {} })
 
 // Each competition's form has an address of its own, for advertisements and shared links:
-// /senior and /junior for the art competition, /mehendi and /rangoli for those competitions. The address
+// /senior and /junior for the art competition, /mehendi and /rangoli for those competitions, /stall for
+// booking a stall. The address
 // bar shows it whenever that form is open and goes back to / when it closes. Anything after
 // a "?" (an advertisement's tracking tags, say) is kept.
-const COMPETITIONS = ['senior', 'junior', 'mehendi', 'rangoli']
-const pathCategory = () => window.location.pathname.match(/^\/(senior|junior|mehendi|rangoli)\/?$/)?.[1] ?? null
+const COMPETITIONS = ['senior', 'junior', 'mehendi', 'rangoli', 'stall']
+const pathCategory = () => window.location.pathname.match(/^\/(senior|junior|mehendi|rangoli|stall)\/?$/)?.[1] ?? null
 // The record event's registration has one too: /record. It is shown the same way, whichever
 // button or link opened the registration.
 const pathRecord = () => /^\/record\/?$/.test(window.location.pathname)
@@ -20,6 +21,7 @@ const TITLES = {
   junior: 'Junior category · Apply · Kala Parba 2027',
   mehendi: 'Mehendi competition · Register · Kala Parba 2027',
   rangoli: 'Rangoli competition · Register · Kala Parba 2027',
+  stall: 'Book a stall · Kala Parba 2027',
   record: 'Record event registration · Kala Parba 2027',
 }
 const showAddress = (path) => {
@@ -30,7 +32,7 @@ const showAddress = (path) => {
   window.history.replaceState(window.history.state, '', `${path}${rest ? `?${rest}` : ''}`)
 }
 
-// A link can also open a window directly: /?apply=form (or form:senior, form:junior, form:mehendi, form:rangoli,
+// A link can also open a window directly: /?apply=form (or form:senior, form:junior, form:mehendi, form:rangoli, form:stall,
 // the older way to open it for one competition), /?apply=status, or /?apply=record for the
 // record event registration (/?apply=record:institution or record:teacher to start on that tab).
 const linkedView = () => {
@@ -38,7 +40,7 @@ const linkedView = () => {
   if (category) return `form:${category}`
   if (pathRecord()) return 'record'
   const wanted = new URLSearchParams(window.location.search).get('apply') ?? ''
-  return wanted === 'status' || /^form(:(senior|junior|mehendi|rangoli))?$/.test(wanted) || /^record(:(student|institution|teacher))?$/.test(wanted) ? wanted : null
+  return wanted === 'status' || /^form(:(senior|junior|mehendi|rangoli|stall))?$/.test(wanted) || /^record(:(student|institution|teacher))?$/.test(wanted) ? wanted : null
 }
 
 /**
@@ -114,8 +116,8 @@ export function ApplyProvider({ children }) {
       recordOpen: config === null || Boolean(config?.record?.open),
       // The Rangoli competition is free too, and is open on the same terms.
       rangoliOpen: config === null || Boolean(config?.rangoli?.open),
-      // With 'senior' or 'junior' the form opens for that competition, and with 'mehendi' or 'rangoli' that
-      // competition's registration; without, the date of birth decides between senior and junior.
+      // With 'senior' or 'junior' the form opens for that competition, with 'mehendi' or 'rangoli' that
+      // competition's registration, and with 'stall' the stall booking; without, the date of birth decides between senior and junior.
       // (Buttons also call this with their click event, which is ignored.)
       openForm: (category) => setView(COMPETITIONS.includes(category) ? `form:${category}` : 'form'),
       openStatus: () => setView('status'),

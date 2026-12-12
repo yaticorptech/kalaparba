@@ -176,8 +176,13 @@ export default function Detail({ token, reference, backLabel, onBack, onChanged,
 
       <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
         <section className={`${CARD} self-start p-5 sm:p-6`}>
-          <h3 className="text-base font-bold">The artist</h3>
+          <h3 className="text-base font-bold">{application.category === 'stall' ? 'The stall' : 'The artist'}</h3>
           <dl className="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-2">
+            {application.category === 'stall' && (
+              <div className="sm:col-span-2">
+                <Fact label="Stall or business name">{application.business}</Fact>
+              </div>
+            )}
             <Fact label="Phone">
               <a href={phoneLink(application)} className="inline-flex items-center gap-1.5 text-[#1b47a6] underline decoration-2 underline-offset-2">
                 <Phone aria-hidden="true" className="size-4" />
@@ -192,7 +197,8 @@ export default function Detail({ token, reference, backLabel, onBack, onChanged,
                 </a>
               )}
             </Fact>
-            <Fact label="Date of birth">{day(application.dob)}</Fact>
+            {/* A stall is not asked for a date of birth. */}
+            {application.dob && <Fact label="Date of birth">{day(application.dob)}</Fact>}
             <Fact label="Category">{(CATEGORY[application.category] ?? CATEGORY.senior).full}</Fact>
             {/* The Mehendi and Rangoli competitions have no painting medium to name. */}
             {!VENUE_COMPETITIONS.includes(application.category) && <Fact label="Works in">{mediaLabel(application.medium) || 'Any medium (junior)'}</Fact>}
@@ -201,7 +207,7 @@ export default function Detail({ token, reference, backLabel, onBack, onChanged,
               {when(application.createdAt)} · {application.lang === 'kn' ? 'in Kannada' : 'in English'}
             </Fact>
             <div className="sm:col-span-2">
-              <Fact label="About the artist">{application.bio && <span className="whitespace-pre-line font-medium">{application.bio}</span>}</Fact>
+              <Fact label={application.category === 'stall' ? 'What the stall will offer' : 'About the artist'}>{application.bio && <span className="whitespace-pre-line font-medium">{application.bio}</span>}</Fact>
             </div>
           </dl>
         </section>
@@ -252,7 +258,9 @@ export default function Detail({ token, reference, backLabel, onBack, onChanged,
             <h3 className="text-base font-bold">Decision</h3>
             <p className="mt-0.5 text-sm text-ink/60">
               {VENUE_COMPETITIONS.includes(application.category)
-                ? 'For your own records. This competition has no selection stage, so the artist sees only that they are registered.'
+                ? application.category === 'stall'
+                  ? 'For your own records. A stall has no selection stage: whoever booked it sees only that it is booked.'
+                  : 'For your own records. This competition has no selection stage, so the artist sees only that they are registered.'
                 : 'The artist sees this when they check their status on the website.'}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">

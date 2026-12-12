@@ -10,14 +10,15 @@ import fs from 'node:fs'
 import { MongoClient } from 'mongodb'
 import { openDb } from './db.mjs'
 
-// Competitions held at the venue, each one of its own: asked for by name, open to every age, nothing to upload.
-export const VENUE_COMPETITIONS = ['mehendi', 'rangoli']
-// Which competition a category belongs to: the art competition (senior and junior together), or one of those.
+// What is registered for at the venue, each one of its own: the Mehendi and Rangoli competitions and a
+// stall for the three days. Asked for by name, open to every age, nothing to upload.
+export const VENUE_COMPETITIONS = ['mehendi', 'rangoli', 'stall']
+// Which of them a category belongs to: the art competition (senior and junior together), or one of those.
 export const competitionOf = (category) => (VENUE_COMPETITIONS.includes(category) ? category : 'art')
 
 // What a new application starts with, beyond what the form gives.
 const NEW_APPLICATION = { status: 'submitted', order_id: null, order_key: null, payment_id: null, payment_mode: null, paid_at: null, admin_note: '', drive_folder: null }
-const APPLICATION_FIELDS = ['ref', 'token', 'created_at', 'lang', 'name', 'phone', 'email', 'dob', 'category', 'city', 'state', 'country', 'medium', 'bio', 'payment_status', 'amount_paise']
+const APPLICATION_FIELDS = ['ref', 'token', 'created_at', 'lang', 'name', 'phone', 'email', 'dob', 'category', 'city', 'state', 'country', 'medium', 'bio', 'business', 'payment_status', 'amount_paise']
 const ARTWORK_FIELDS = ['position', 'title', 'medium', 'size', 'file', 'mime', 'bytes']
 const RECORD_FIELDS = ['ref', 'created_at', 'lang', 'kind', 'name', 'class', 'school', 'contact', 'phone', 'email', 'address', 'city', 'students', 'own_materials']
 const pick = (fields, from) => Object.fromEntries(fields.map((field) => [field, from[field]]))
@@ -88,7 +89,7 @@ export function sqliteStore(file) {
         return whole(q.byOrder.get(orderId))
       },
       // Has this phone number an entry that counts (paid, or free) in the same competition? `competition`
-      // is 'art' (senior and junior together), 'mehendi' or 'rangoli'; someone may enter each of them.
+      // is 'art' (senior and junior together), 'mehendi', 'rangoli' or 'stall'; someone may enter each of them.
       async paidWithPhone(phone, competition = 'art') {
         return q.paidWithPhone.all(phone).some((row) => competitionOf(row.category) === competition)
       },

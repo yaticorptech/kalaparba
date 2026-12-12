@@ -10,6 +10,9 @@ export const settings = {
   // The Mehendi competition at Kadri Park is a competition of its own, open to every age.
   // Registration is online only, and the registration fee is paid with it.
   mehendiFee: 500,
+  // A stall at Kadri Park for all three days of Kala Parba (one table and one chair, with breakfast,
+  // lunch and evening tea). Booked online, and the stall fee is paid with it.
+  stallFee: 5000,
   // Last moment to apply, local time in Mangaluru (IST).
   applyDeadline: '2026-12-28T23:59:59+05:30',
 

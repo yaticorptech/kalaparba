@@ -2,6 +2,7 @@
 // (one to three for the senior category, one for the junior category), pay the participation fee, and can look up their status.
 // The Mehendi competition is registered for the same way, with no photographs: details, then the registration fee.
 // The Rangoli competition is the same again without a fee: the details alone register the artist.
+// A stall for the three days is booked the same way too: who runs it and what it offers, then the stall fee.
 // Organisers sign in to review, select and export the applications.
 import crypto from 'node:crypto'
 import fs from 'node:fs'
@@ -23,7 +24,7 @@ const CLASSES = Array.from({ length: 10 }, (_, i) => String(i + 3))
 // Two age categories, decided by the artist's age on the day they apply.
 const JUNIOR_MIN_AGE = 10
 const SENIOR_MIN_AGE = 18
-const REF_PREFIX = { art: 'KP27', mehendi: 'MH27', rangoli: 'RG27' }
+const REF_PREFIX = { art: 'KP27', mehendi: 'MH27', rangoli: 'RG27', stall: 'ST27' }
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024
 const REF_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789' // no 0/O or 1/I, so it survives being read out over the phone
 const SESSION_HOURS = 12
@@ -56,28 +57,36 @@ function ageOn(dob, now) {
  * Returns { values, artworks } or { fields } naming what is wrong with each input.
  * The art competition's category comes from the date of birth. The Mehendi and Rangoli competitions
  * are asked for by name (`category: 'mehendi'` or `'rangoli'`): open to every age, with no artwork to send.
+ * A stall (`category: 'stall'`) is asked for by name as well. It is run by a business, not entered by an
+ * artist: no date of birth is asked, and it gives its name and what it will offer instead.
  */
 function validate(body, files, now) {
   const fields = {}
   const venue = VENUE_COMPETITIONS.includes(body.category) ? body.category : null
+  const stall = venue === 'stall'
   let junior = false
   const values = {
     lang: body.lang === 'kn' ? 'kn' : 'en',
     name: clean(body.name, 80),
     phone: normalisePhone(body.phone),
     email: clean(body.email, 120).toLowerCase(),
-    dob: clean(body.dob, 10),
+    dob: stall ? '' : clean(body.dob, 10),
     city: clean(body.city, 60),
     state: clean(body.state, 60),
     country: 'India', // the form is for artists in India; every applicant pays the fee online
     medium: '',
-    bio: clean(body.bio, 600),
+    bio: clean(body.bio, 600), // for a stall: what it will offer
+    business: stall ? clean(body.business, 100) : '',
   }
 
   if (values.name.length < 2) fields.name = 'required'
   if (!values.phone) fields.phone = 'invalid'
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(values.email)) fields.email = 'invalid'
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(values.dob) || Number.isNaN(Date.parse(values.dob))) fields.dob = 'invalid'
+  if (stall) {
+    values.category = 'stall'
+    if (values.business.length < 2) fields.business = 'required'
+    if (values.bio.length < 3) fields.bio = 'required'
+  } else if (!/^\d{4}-\d{2}-\d{2}$/.test(values.dob) || Number.isNaN(Date.parse(values.dob))) fields.dob = 'invalid'
   else {
     const age = ageOn(values.dob, now)
     if (venue) {
@@ -212,7 +221,7 @@ export function createApp(config, { store: given, now = () => new Date(), fetchI
   driveSync.kick()
   const payments = createPayments({ mode: config.paymentMode, ...config.razorpay, fetchImpl })
   // The Rangoli competition is free: its registration is complete as soon as it is sent.
-  const fees = { senior: config.feeRupees, junior: config.juniorFeeRupees ?? config.feeRupees, mehendi: config.mehendiFeeRupees ?? config.feeRupees, rangoli: 0 }
+  const fees = { senior: config.feeRupees, junior: config.juniorFeeRupees ?? config.feeRupees, mehendi: config.mehendiFeeRupees ?? config.feeRupees, rangoli: 0, stall: config.stallFeeRupees ?? config.feeRupees }
   const feePaise = (category) => (fees[category] ?? fees.senior) * 100
   const isOpen = () => config.paymentMode !== 'off' && now() <= config.deadline
   // Nothing is paid for the Rangoli competition, so it does not depend on payments being switched on.
@@ -324,6 +333,7 @@ export function createApp(config, { store: given, now = () => new Date(), fetchI
       fee: fees.senior,
       juniorFee: fees.junior,
       mehendiFee: fees.mehendi,
+      stallFee: fees.stall,
       deadline: config.deadline.toISOString(),
       paymentMode: config.paymentMode,
       media: MEDIA,
@@ -507,6 +517,7 @@ export function createApp(config, { store: given, now = () => new Date(), fetchI
     country: row.country,
     medium: row.medium,
     bio: row.bio,
+    business: row.business ?? '', // only a stall has one; entries from before stalls have none
     status: row.status,
     note: row.admin_note,
     payment: {
@@ -613,10 +624,10 @@ export function createApp(config, { store: given, now = () => new Date(), fetchI
 
   admin.get('/export.csv', async (req, res) => {
     const rows = await store.applications.list()
-    const header = ['Reference', 'Submitted', 'Name', 'Phone', 'Email', 'Date of birth', 'Category', 'City', 'State', 'Country', 'Medium', 'Artworks', 'Status', 'Payment', 'Amount (₹)', 'Payment ID', 'Paid at', 'Paid through', 'About the artist', 'Organiser note', 'Photographs in Google Drive']
+    const header = ['Reference', 'Submitted', 'Name', 'Phone', 'Email', 'Date of birth', 'Category', 'City', 'State', 'Country', 'Medium', 'Artworks', 'Status', 'Payment', 'Amount (₹)', 'Payment ID', 'Paid at', 'Paid through', 'About the artist (a stall: what it offers)', 'Organiser note', 'Photographs in Google Drive', 'Stall or business name']
     const lines = rows.map((row) => {
       const titles = row.artworks.map((work) => [work.title, [work.medium, work.size].filter(Boolean).join(', ')].filter(Boolean).join(' — ')).join('; ')
-      return [row.ref, row.created_at, row.name, row.phone, row.email, row.dob, row.category, row.city, row.state, row.country, row.medium.replaceAll(',', ', '), titles, row.status, row.payment_status, row.amount_paise / 100, row.payment_id, row.paid_at, row.payment_mode, row.bio, row.admin_note, row.drive_folder ? folderUrl(row.drive_folder) : '']
+      return [row.ref, row.created_at, row.name, row.phone, row.email, row.dob, row.category, row.city, row.state, row.country, row.medium.replaceAll(',', ', '), titles, row.status, row.payment_status, row.amount_paise / 100, row.payment_id, row.paid_at, row.payment_mode, row.bio, row.admin_note, row.drive_folder ? folderUrl(row.drive_folder) : '', row.business ?? '']
     })
     res.set({ 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="kala-parba-applications.csv"' })
     res.send(`﻿${[header, ...lines].map((line) => line.map(csvCell).join(',')).join('\r\n')}\r\n`)
