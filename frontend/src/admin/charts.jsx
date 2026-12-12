@@ -168,7 +168,7 @@ export function TrendChart({ days, before = 0, isLit, pickedDay, onPick, classNa
         <ul className="mb-4 flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold">
           <li className="flex items-center gap-2">
             <Swatch colour={COLOURS.paid} />
-            Paid
+            Paid or free
           </li>
           <li className="flex items-center gap-2">
             <Swatch colour={COLOURS.pending} />
@@ -184,7 +184,7 @@ export function TrendChart({ days, before = 0, isLit, pickedDay, onPick, classNa
               <tr>
                 <th className="py-2 font-bold">Day</th>
                 <th className="py-2 text-right font-bold">Applications</th>
-                <th className="py-2 text-right font-bold">Paid</th>
+                <th className="py-2 text-right font-bold">Paid or free</th>
                 <th className="py-2 text-right font-bold">Not paid</th>
                 <th className="py-2 text-right font-bold">Total so far</th>
               </tr>
@@ -292,7 +292,7 @@ export function TrendChart({ days, before = 0, isLit, pickedDay, onPick, classNa
                   <>
                     <p className="text-base font-bold">{plural(hovered.paid + hovered.pending, 'application')}</p>
                     {[
-                      [COLOURS.paid, hovered.paid, 'paid'],
+                      [COLOURS.paid, hovered.paid, 'paid or free'],
                       [COLOURS.pending, hovered.pending, 'not paid yet'],
                     ].map(([colour, value, label]) => (
                       <p key={label} className="flex items-center gap-2">

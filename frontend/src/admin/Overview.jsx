@@ -7,6 +7,7 @@ import {
   Avatar,
   BTN_LIGHT,
   CARD,
+  CATEGORY,
   DateRange,
   Empty,
   FilterChips,
@@ -42,6 +43,7 @@ export default function Overview({ everyone, today, filters, setFilters, go, onO
   const shown = view()
   const byDate = view('date')
   const byFee = view('fee')
+  const byCategory = view('category')
   const byDecision = view('decision')
   const byMedium = view('medium')
   const byAge = view('age')
@@ -59,8 +61,10 @@ export default function Overview({ everyone, today, filters, setFilters, go, onO
   const dayIsLit = (key) => (filters.range === 'today' ? key === today : filters.range === '7d' ? key >= shiftDay(today, -6) : filters.range === 'day' ? key === filters.day : true)
   const fortnight = days.slice(-14)
 
-  const paid = byFee.filter((item) => item.fee === 'paid')
-  const unpaid = byFee.filter((item) => item.fee === 'pending')
+  // Fees are counted among the entries that have one: a free registration (the Rangoli competition) is left out.
+  const charged = byFee.filter((item) => item.payment.mode !== 'free')
+  const paid = charged.filter((item) => item.fee === 'paid')
+  const unpaid = charged.filter((item) => item.fee === 'pending')
   const online = paid.filter((item) => item.payment.mode === 'razorpay')
   const direct = paid.filter((item) => item.payment.mode === 'offline')
   const trial = paid.filter((item) => item.payment.mode === 'test')
@@ -103,7 +107,7 @@ export default function Overview({ everyone, today, filters, setFilters, go, onO
           stripe="#1fbf75"
           label="Fees paid"
           value={paid.length}
-          sub={`${percent(paid.length, byFee.length)} of applications`}
+          sub={`${percent(paid.length, charged.length)} of applications${charged.length < byFee.length ? ' with a fee' : ''}`}
           trend={fortnight.map((day) => day.paid)}
           pressed={filters.fee === 'paid'}
           dimmed={filters.fee === 'pending'}
@@ -146,12 +150,12 @@ export default function Overview({ everyone, today, filters, setFilters, go, onO
         <ChartCard title="Fees collected" note="Money received online and paid to you directly.">
           <p className="text-5xl font-bold tracking-tight">{rupees(money(online) + money(direct))}</p>
           <div className="mt-4">
-            <Meter value={paid.length} total={byFee.length} label={`${paid.length} of ${byFee.length} fees paid`} />
+            <Meter value={paid.length} total={charged.length} label={`${paid.length} of ${charged.length} fees paid`} />
             <p className="mt-1.5 text-sm text-ink/60">
               <span className="font-bold text-ink">
-                {paid.length} of {byFee.length}
+                {paid.length} of {charged.length}
               </span>{' '}
-              fees paid ({percent(paid.length, byFee.length)})
+              fees paid ({percent(paid.length, charged.length)})
             </p>
           </div>
           <dl className="mt-4 space-y-2 border-t border-ink/[0.08] pt-4 text-sm">
@@ -188,27 +192,39 @@ export default function Overview({ everyone, today, filters, setFilters, go, onO
       </div>
 
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-        <SegmentedCard
-          title="Decision"
-          note="What the artists have been told."
-          parts={[
-            { key: 'selected', label: 'Selected', count: selected, colour: COLOURS.paid },
-            { key: 'submitted', label: 'To review', count: toReview, colour: COLOURS.review },
-            { key: 'not_selected', label: 'Not selected', count: notSelected, colour: COLOURS.neutral },
-          ]}
-          picked={filters.decision}
-          onPick={(key) => toggle('decision', key)}
-        >
-          <div className="mt-auto border-t border-ink/[0.08] pt-4">
-            <Meter value={selected + notSelected} total={byDecision.length} colour={COLOURS.series} track="#d5e4ff" label={`${selected + notSelected} of ${byDecision.length} decided`} />
-            <p className="mt-1.5 text-sm text-ink/60">
-              <span className="font-bold text-ink">
-                {selected + notSelected} of {byDecision.length}
-              </span>{' '}
-              decided ({percent(selected + notSelected, byDecision.length)})
-            </p>
-          </div>
-        </SegmentedCard>
+        <div className="flex flex-col gap-5">
+          {/* How many have entered each competition; pressing one shows only that competition everywhere on the page. */}
+          <RankedBars
+            title="By competition"
+            note="Senior and junior are the art competition."
+            rows={Object.entries(CATEGORY).map(([key, { label }]) => ({ key, label, count: count(byCategory, (item) => item.category === key) }))}
+            picked={filters.category}
+            onPick={(key) => toggle('category', key)}
+            labelWidth="10.5rem"
+          />
+          <SegmentedCard
+            className="flex-1"
+            title="Decision"
+            note="What the artists have been told."
+            parts={[
+              { key: 'selected', label: 'Selected', count: selected, colour: COLOURS.paid },
+              { key: 'submitted', label: 'To review', count: toReview, colour: COLOURS.review },
+              { key: 'not_selected', label: 'Not selected', count: notSelected, colour: COLOURS.neutral },
+            ]}
+            picked={filters.decision}
+            onPick={(key) => toggle('decision', key)}
+          >
+            <div className="mt-auto border-t border-ink/[0.08] pt-4">
+              <Meter value={selected + notSelected} total={byDecision.length} colour={COLOURS.series} track="#d5e4ff" label={`${selected + notSelected} of ${byDecision.length} decided`} />
+              <p className="mt-1.5 text-sm text-ink/60">
+                <span className="font-bold text-ink">
+                  {selected + notSelected} of {byDecision.length}
+                </span>{' '}
+                decided ({percent(selected + notSelected, byDecision.length)})
+              </p>
+            </div>
+          </SegmentedCard>
+        </div>
 
         <div className="flex flex-col gap-5">
           <RankedBars

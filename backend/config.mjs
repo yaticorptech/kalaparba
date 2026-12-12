@@ -36,6 +36,7 @@ export function loadConfig(env = process.env) {
     trustProxy: env.TRUST_PROXY ? Number(env.TRUST_PROXY) || env.TRUST_PROXY : false,
     feeRupees: settings.applicationFee,
     juniorFeeRupees: settings.juniorFee,
+    mehendiFeeRupees: settings.mehendiFee,
     deadline: new Date(settings.applyDeadline),
     recordDeadline: new Date(settings.recordDeadline),
     recordPlaces: settings.recordPlaces,

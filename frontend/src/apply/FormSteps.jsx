@@ -100,8 +100,10 @@ const isoDate = ({ d, m, y }) => {
 /**
  * Date of birth as three lists (day, month, year). A birthday decades back is
  * a long way to scroll in a calendar; three lists take three taps.
+ * `minAge` is the youngest age the list of years allows for (the art competition's 10;
+ * the Mehendi competition, open to every age, passes 0).
  */
-function DobField({ label, value, onChange, error }) {
+export function DobField({ label, value, onChange, error, minAge = JUNIOR_MIN_AGE }) {
   const { lang, t } = useLang()
   const id = useId()
   const [parts, setParts] = useState(() => {
@@ -113,7 +115,7 @@ function DobField({ label, value, onChange, error }) {
     setParts(next)
     onChange(isoDate(next))
   }
-  const latest = new Date().getFullYear() - JUNIOR_MIN_AGE
+  const latest = new Date().getFullYear() - minAge
   const months = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleDateString(lang === 'kn' ? 'kn-IN' : 'en-IN', { month: 'long' }))
   const names = { d: t(form.dobParts.day), m: t(form.dobParts.month), y: t(form.dobParts.year) }
   const box = (key, autoComplete, options) => (

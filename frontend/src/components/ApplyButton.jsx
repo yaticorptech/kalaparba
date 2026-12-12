@@ -23,11 +23,14 @@ const SHADOWS = { accent: 'var(--color-canvas)', ink: '#ffffff' }
  * `label` replaces the full-size wording: a bilingual { en, kn } pair.
  * `to` turns it into a plain link down the page (for example "#competitions"),
  * for a button that should lead to the two competitions and not start anything itself.
- * `category` ('senior' or 'junior') opens the form already set to that competition.
+ * `category` ('senior' or 'junior') opens the form already set to that competition;
+ * 'mehendi' and 'rangoli' open those competitions' registrations. The Rangoli competition is free,
+ * so its button works whenever the server is taking names, payments or not.
  */
 export default function ApplyButton({ variant = 'accent', shadow, label = form.participate, to, category, onClick, className = '' }) {
   const { t } = useLang()
-  const { ready, online, openForm } = useApply()
+  const { ready, online: paying, rangoliOpen, openForm } = useApply()
+  const online = category === 'rangoli' ? rangoliOpen : paying
   const props = {
     className: `inline-flex items-center justify-center gap-2 rounded-full font-bold ${STYLES[variant]} ${className}`,
     style: (shadow ?? SHADOWS[variant]) ? { '--pane-shadow': shadow ?? SHADOWS[variant] } : undefined,

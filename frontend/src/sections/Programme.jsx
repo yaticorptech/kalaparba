@@ -53,7 +53,7 @@ export default function Programme() {
   return (
     <section id="programme" className="relative overflow-hidden bg-canvas pb-24 pt-32 lg:pb-32 lg:pt-44">
       <div aria-hidden="true" className="dots absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent_45%)]" />
-      <PaintEdge kind="drip" className="bg-sun" />
+      <PaintEdge kind="drip" className="bg-leaf" />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal className="relative">

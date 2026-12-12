@@ -11,8 +11,8 @@ import { ApiError, api } from '../lib/api'
 import { useLang } from '../lib/lang'
 
 export const RECORD_KINDS = ['student', 'institution', 'teacher']
-// Students of classes 5 to 12 take part (the server checks the same: backend/app.mjs).
-const CLASSES = Array.from({ length: 8 }, (_, i) => String(i + 5))
+// Students of classes 3 to 12 take part (the server checks the same: backend/app.mjs).
+const CLASSES = Array.from({ length: 10 }, (_, i) => String(i + 3))
 const MAX_STUDENTS = 1400
 // `ownMaterials`: who brings their own colours and brushes. A student answers 'yes' or 'no'; a group types how many of its students do.
 const EMPTY = { name: '', class: '', school: '', contact: '', phone: '', email: '', address: '', city: '', students: '', ownMaterials: '', agree: false }

@@ -46,7 +46,7 @@ paid shows to the organisers as **Payment not completed** and does not stop the 
 applying afresh.
 
 - **Fees and deadline**: `applicationFee` (senior category, 18 and above), `juniorFee` (junior
-  category, 10 to 17) and `applyDeadline`. They are written in **two** places, because the two
+  category, 10 to 17), `mehendiFee` (the Mehendi competition, below) and `applyDeadline`. They are written in **two** places, because the two
   parts are deployed separately: `frontend/src/data/site.js` (what the site shows) and
   `backend/settings.mjs` (what the server charges and enforces). Change both together and
   deploy both; `npm test` fails while they disagree. The server refuses applications after the deadline.
@@ -101,10 +101,10 @@ The **Be part of the record** block in the Golden Book of World Records section 
 form (no payment, so it works even while Razorpay is switched off) and gives a number such as
 `GB27-NM55NT`. The registration has an address of its own for posters and shared links,
 `/record`: the address bar shows it whenever the registration is open, whichever card or link
-opened it, and goes back to `/` when it closes. Only students of classes 5 to 12 take part
+opened it, and goes back to `/` when it closes. Only students of classes 3 to 12 take part
 (the form offers those classes and the server checks the same).
 
-- A student gives their name, class (5 to 12), school, a parent or guardian's name, a mobile
+- A student gives their name, class (3 to 12), school, a parent or guardian's name, a mobile
   number and the city. A school or institution gives its name, address, the teacher in charge,
   a mobile number, the city and how many students it is bringing. An art teacher gives their
   name, where they teach, a mobile number, the city and the number of students. Email is optional.
@@ -127,6 +127,55 @@ opened it, and goes back to `/` when it closes. Only students of classes 5 to 12
   `frontend/src/record/RecordFlow.jsx`; the block on the page is in `frontend/src/sections/Record.jsx`.
 - Links that open the form directly: `/?apply=record`, or `/?apply=record:student`,
   `/?apply=record:institution`, `/?apply=record:teacher`.
+
+### The Mehendi competition
+
+A competition of its own, beside the art competition: mehendi artists of any age register online
+and pay a registration fee (`mehendiFee`, ₹500). It has its own block on the page, after the art
+competition (`frontend/src/sections/Mehendi.jsx`), and its registration has the address `/mehendi`
+for posters and shared links (also `/?apply=form:mehendi`). The form itself is shared with the
+Rangoli competition: `frontend/src/apply/CompetitionForm.jsx`.
+
+- **The form** is one screen: name, date of birth, mobile number, email, city and state. There is
+  nothing to upload. Then the fee is paid exactly as an art entry's is, and the artist gets a
+  registration number such as `MH27-5PK3ZA`. With that number and their mobile number,
+  **Check your status** shows that they are registered. There is no e-certificate for it.
+- **On the server** a registration is an application of the category `mehendi`, so payments, the
+  Razorpay webhook, the status check and the spreadsheet all work as they do for the art
+  competition. Any age is accepted; one paid registration per mobile number. The same person may
+  also enter the art competition: the two are counted apart.
+- **Organisers** see Mehendi registrations on the **Applications** page, under their own
+  **Mehendi competition** button and marked **Mehendi** in the list. They have no artworks and no
+  jury decision; the decision buttons are there only for the organisers' own records.
+- **Last date**: the same `applyDeadline` as the art competition.
+- **Still to come from the organisers**: the day and time, the prize amounts and the guidelines.
+  The page says they will be shared shortly. Wording, English and Kannada:
+  `frontend/src/data/mehendi.js`.
+
+### The Rangoli competition
+
+Another competition of its own, after the Mehendi one on the page
+(`frontend/src/sections/Rangoli.jsx`). **Registration is free**, and **rangoli of gods or
+goddesses is not allowed**. Its registration has the address `/rangoli` for posters and shared
+links (also `/?apply=form:rangoli`).
+
+- **The rule is put as a polite request ("We kindly request you not to draw…"), four times**, so nobody registers without seeing it: beside the heading on
+  the page, in the facts on the card, in a box on the form just above the box the artist ticks
+  (whose wording also promises it), and as the first step on the receipt. Its wording is `rule`
+  in `frontend/src/data/rangoli.js`.
+- **The form** asks the same as the Mehendi form (name, date of birth, mobile number, email, city
+  and state). There is no payment step: sending the form completes the registration and shows a
+  number such as `RG27-5PK3ZA`. **Check your status** shows it with the mobile number.
+- **On the server** it is an application of the category `rangoli` with nothing to pay: it is
+  saved as complete at once, marked as paid through `free` with an amount of 0. Because no money
+  is involved it stays open while payments are switched off (`PAYMENT_MODE=off`), until
+  `applyDeadline`. Any age is accepted; one registration per mobile number, counted apart from the
+  art and Mehendi competitions.
+- **Organisers** see Rangoli registrations on the **Applications** page under their own
+  **Rangoli competition** button, marked **Rangoli**. They are left out of the **Payments** page
+  and of the "fees paid" numbers, since there is no fee.
+- **Still to come from the organisers**: the day and time, any prizes and the rest of the
+  guidelines. The page says they will be shared shortly.
 
 ### Policy pages
 

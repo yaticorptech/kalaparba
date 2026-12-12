@@ -9,6 +9,8 @@ import About from './sections/About'
 import Highlights from './sections/Highlights'
 import Record from './sections/Record'
 import Apply from './sections/Apply'
+import Mehendi from './sections/Mehendi'
+import Rangoli from './sections/Rangoli'
 import Programme from './sections/Programme'
 import Gallery from './sections/Gallery'
 import PressBrochure from './sections/PressBrochure'
@@ -43,6 +45,8 @@ export default function App() {
             <Highlights />
             <Record />
             <Apply />
+            <Mehendi />
+            <Rangoli />
             <Programme />
             <Gallery />
             <PressBrochure />

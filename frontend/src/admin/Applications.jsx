@@ -1,4 +1,4 @@
-// Every application in one sortable table, with the same filters as the overview. The two
+// Every application in one sortable table, with the same filters as the overview. The
 // competitions are judged apart, so the first choice on the page is which one to look at.
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
@@ -7,7 +7,7 @@ import { BTN_LIGHT, CARD, CATEGORY, DateRange, Empty, FilterChips, MEDIA, NO_FIL
 
 const PER_PAGE = 20
 const TABS = [[null, 'All'], ...Object.entries(STATUS).map(([key, { label }]) => [key, label])]
-const COMPETITIONS = [...Object.entries(CATEGORY).map(([key, { label, ages }]) => [key, label, ages]), [null, 'Both together', 'Every application']]
+const COMPETITIONS = [...Object.entries(CATEGORY).map(([key, { label, ages }]) => [key, label, ages]), [null, 'All together', 'Every application']]
 
 export default function Applications({ everyone, today, filters, setFilters, onOpen }) {
   const [sort, setSort] = useState({ key: 'applied', down: true })
@@ -34,7 +34,7 @@ export default function Applications({ everyone, today, filters, setFilters, onO
 
   return (
     <div className="space-y-4">
-      <div role="group" aria-label="Competition" className="grid gap-2.5 sm:grid-cols-3">
+      <div role="group" aria-label="Competition" className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-5">
         {COMPETITIONS.map(([key, label, note]) => {
           const on = filters.category === key
           const total = key ? byCategory.filter((item) => item.category === key).length : byCategory.length

@@ -7,6 +7,9 @@ export const settings = {
   // Participation fees in rupees. The artist's age on the day they apply decides the category.
   applicationFee: 1000, // senior category: 18 and above
   juniorFee: 500, // junior category: 10 to 17
+  // The Mehendi competition at Kadri Park is a competition of its own, open to every age.
+  // Registration is online only, and the registration fee is paid with it.
+  mehendiFee: 500,
   // Last moment to apply, local time in Mangaluru (IST).
   applyDeadline: '2026-12-28T23:59:59+05:30',
 

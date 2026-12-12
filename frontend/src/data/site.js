@@ -11,6 +11,8 @@ export const site = {
   // The artist's age on the day they apply decides the category.
   applicationFee: 1000, // senior category: 18 and above
   juniorFee: 500, // junior category: 10 to 17
+  // Registration fee for the Mehendi competition (open to every age). Also in backend/settings.mjs.
+  mehendiFee: 500,
 
   phone: '9916777241',
   phoneDisplay: '99167 77241',

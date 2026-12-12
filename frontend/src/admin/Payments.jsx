@@ -16,14 +16,16 @@ const FIRST = 12
 
 export default function Payments({ everyone, paymentMode, onOpen }) {
   const [all, setAll] = useState(false)
-  const paid = everyone.filter((item) => item.fee === 'paid').sort((a, b) => (b.payment.paidAt ?? '').localeCompare(a.payment.paidAt ?? ''))
-  const unpaid = everyone.filter((item) => item.fee === 'pending').sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+  // A free registration (the Rangoli competition) has no payment to show.
+  const charged = everyone.filter((item) => item.payment.mode !== 'free')
+  const paid = charged.filter((item) => item.fee === 'paid').sort((a, b) => (b.payment.paidAt ?? '').localeCompare(a.payment.paidAt ?? ''))
+  const unpaid = charged.filter((item) => item.fee === 'pending').sort((a, b) => a.createdAt.localeCompare(b.createdAt))
   const online = paid.filter((item) => item.payment.mode === 'razorpay')
   const direct = paid.filter((item) => item.payment.mode === 'offline')
   const trial = paid.filter((item) => item.payment.mode === 'test')
   const showTrial = trial.length > 0 || paymentMode === 'test'
 
-  if (everyone.length === 0) return <Empty>No one has applied yet, so there are no payments to show.</Empty>
+  if (charged.length === 0) return <Empty>No one has applied to a competition with a fee yet, so there are no payments to show.</Empty>
 
   return (
     <div className="space-y-5">

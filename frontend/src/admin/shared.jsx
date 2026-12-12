@@ -29,8 +29,11 @@ export const STATUS = {
 export const PAYMENT = {
   paid: { label: 'Paid', tone: 'bg-[#dcf5e8] text-[#0a6238]', dot: '#12995a' },
   pending: { label: 'Not paid', tone: 'bg-[#ffefc2] text-[#6f4a00]', dot: '#f2a600' },
+  free: { label: 'Free', tone: 'bg-[#e4ecff] text-[#1b47a6]', dot: '#2f7bff' },
 }
-export const PAID_THROUGH = { razorpay: 'Razorpay', test: 'Test payment', offline: 'Paid to organisers' }
+/** The badge for an application's fee: paid, not paid, or free (a competition with no fee). */
+export const paymentBadge = (payment) => (payment.mode === 'free' ? PAYMENT.free : (PAYMENT[payment.status] ?? PAYMENT.pending))
+export const PAID_THROUGH = { razorpay: 'Razorpay', test: 'Test payment', offline: 'Paid to organisers', free: 'Free registration' }
 
 export const CARD = 'rounded-2xl border border-ink/[0.08] bg-white shadow-[0_1px_2px_rgb(14_11_38/0.05),0_12px_28px_-20px_rgb(14_11_38/0.35)]'
 const BUTTON = 'inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-bold transition-colors disabled:pointer-events-none disabled:opacity-55'
@@ -82,7 +85,7 @@ export const dayFull = (key) => noon(key).toLocaleDateString('en-IN', { weekday:
 // ---- Filters ----------------------------------------------------------------
 
 export const AGE_BANDS = [
-  ['10-17', '10 to 17 (junior)', 17],
+  ['10-17', 'Up to 17', 17],
   ['18-25', '18 to 25', 25],
   ['26-35', '26 to 35', 35],
   ['36-50', '36 to 50', 50],
@@ -92,7 +95,8 @@ function ageBand(dob, today) {
   const [y, m, d] = dob.split('-').map(Number)
   const [ty, tm, td] = today.split('-').map(Number)
   const age = ty - y - (tm < m || (tm === m && td < d) ? 1 : 0)
-  return AGE_BANDS.find(([, , upTo]) => age <= upTo)[0]
+  // A date of birth that cannot be read is counted in the last band; it never stops the page.
+  return (AGE_BANDS.find(([, , upTo]) => age <= upTo) ?? AGE_BANDS[AGE_BANDS.length - 1])[0]
 }
 
 export const MEDIA = ['watercolour', 'acrylic', 'oil']
@@ -107,8 +111,16 @@ export const RANGES = [
 ]
 export const NO_FILTERS = { query: '', range: 'all', day: null, category: null, fee: null, decision: null, medium: null, age: null, state: null }
 
-// The two competitions an artist applies to.
-export const CATEGORY = { senior: { label: 'Senior category', short: 'Senior', ages: 'Ages 18 and above' }, junior: { label: 'Junior category', short: 'Junior', ages: 'Ages 10 to 17' } }
+// What an artist can enter: the art competition's two age categories, and the Mehendi and Rangoli
+// competitions (registered for with no artwork; Mehendi at its own fee, with numbers that begin MH27,
+// and Rangoli free, with numbers that begin RG27).
+export const VENUE_COMPETITIONS = ['mehendi', 'rangoli']
+export const CATEGORY = {
+  senior: { label: 'Senior category', short: 'Senior', ages: 'Ages 18 and above', full: 'Senior (18 and above)', badge: 'bg-ink/[0.07] text-ink/70' },
+  junior: { label: 'Junior category', short: 'Junior', ages: 'Ages 10 to 17', full: 'Junior (10 to 17)', badge: 'bg-[#e4ecff] text-[#1b47a6]' },
+  mehendi: { label: 'Mehendi competition', short: 'Mehendi', ages: 'Open to all ages', full: 'Mehendi competition (any age)', badge: 'bg-[#ffe0ec] text-[#a3144f]' },
+  rangoli: { label: 'Rangoli competition', short: 'Rangoli', ages: 'Open to all ages · free', full: 'Rangoli competition (any age, free)', badge: 'bg-[#dcf5e8] text-[#0a6238]' },
+}
 
 /** Adds what the filters and charts need to each application: its day, age band and fee state. */
 export const enrich = (applications, today) =>

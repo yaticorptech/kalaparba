@@ -1,5 +1,7 @@
 // The application server: artists submit their details and artwork photographs
 // (one to three for the senior category, one for the junior category), pay the participation fee, and can look up their status.
+// The Mehendi competition is registered for the same way, with no photographs: details, then the registration fee.
+// The Rangoli competition is the same again without a fee: the details alone register the artist.
 // Organisers sign in to review, select and export the applications.
 import crypto from 'node:crypto'
 import fs from 'node:fs'
@@ -10,17 +12,18 @@ import multer from 'multer'
 import { createDrive, folderUrl } from './drive.mjs'
 import { createDriveSync } from './drive-sync.mjs'
 import { createPayments } from './payments.mjs'
-import { sqliteStore } from './store.mjs'
+import { VENUE_COMPETITIONS, competitionOf, sqliteStore } from './store.mjs'
 
 export const MEDIA = ['watercolour', 'acrylic', 'oil']
 export const STATUSES = ['submitted', 'selected', 'not_selected']
 // Who can put their name down for the Golden Book of World Records event.
 export const RECORD_KINDS = ['student', 'institution', 'teacher']
-// The record event is for students of classes 5 to 12.
-const CLASSES = Array.from({ length: 8 }, (_, i) => String(i + 5))
+// The record event is for students of classes 3 to 12.
+const CLASSES = Array.from({ length: 10 }, (_, i) => String(i + 3))
 // Two age categories, decided by the artist's age on the day they apply.
 const JUNIOR_MIN_AGE = 10
 const SENIOR_MIN_AGE = 18
+const REF_PREFIX = { art: 'KP27', mehendi: 'MH27', rangoli: 'RG27' }
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024
 const REF_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789' // no 0/O or 1/I, so it survives being read out over the phone
 const SESSION_HOURS = 12
@@ -49,9 +52,14 @@ function ageOn(dob, now) {
   return age
 }
 
-/** Returns { values, artworks } or { fields } naming what is wrong with each input. */
+/**
+ * Returns { values, artworks } or { fields } naming what is wrong with each input.
+ * The art competition's category comes from the date of birth. The Mehendi and Rangoli competitions
+ * are asked for by name (`category: 'mehendi'` or `'rangoli'`): open to every age, with no artwork to send.
+ */
 function validate(body, files, now) {
   const fields = {}
+  const venue = VENUE_COMPETITIONS.includes(body.category) ? body.category : null
   let junior = false
   const values = {
     lang: body.lang === 'kn' ? 'kn' : 'en',
@@ -72,7 +80,11 @@ function validate(body, files, now) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(values.dob) || Number.isNaN(Date.parse(values.dob))) fields.dob = 'invalid'
   else {
     const age = ageOn(values.dob, now)
-    if (age < JUNIOR_MIN_AGE) fields.dob = 'under_age'
+    if (venue) {
+      // Any age; only a date that cannot be a birthday (in the future, or over a century ago) is refused.
+      if (age < 0 || age > 110) fields.dob = 'invalid'
+      else values.category = venue
+    } else if (age < JUNIOR_MIN_AGE) fields.dob = 'under_age'
     else if (age > 110) fields.dob = 'invalid'
     else {
       values.category = age < SENIOR_MIN_AGE ? 'junior' : 'senior'
@@ -84,7 +96,7 @@ function validate(body, files, now) {
   // The medium rule belongs to the senior category, which sends one to three artworks (of any size).
   // A junior sends one finished painting on the set topic, in any medium.
   // A senior names one or more main media; they are stored together, as 'watercolour,oil'.
-  if (!junior) {
+  if (!junior && !venue) {
     const named = clean(body.medium, 60).split(',').map((medium) => medium.trim())
     if (named[0] === '' || named.some((medium) => !MEDIA.includes(medium))) fields.medium = 'required'
     else values.medium = MEDIA.filter((medium) => named.includes(medium)).join(',')
@@ -92,7 +104,8 @@ function validate(body, files, now) {
   if (body.agree !== 'yes') fields.agree = 'required'
 
   // Only the first artwork is compulsory. A second or third counts once it has a photograph or a title.
-  const sent = (junior ? [1] : [1, 2, 3]).map((n) => {
+  // The Mehendi and Rangoli competitions are held at the venue: there is nothing to send.
+  const sent = (venue ? [] : junior ? [1] : [1, 2, 3]).map((n) => {
     const upload = files?.[`photo${n}`]?.[0]
     if (n > 1 && !upload && !clean(body[`title${n}`], 100)) return null
     const image = upload && sniffImage(upload.buffer)
@@ -198,8 +211,12 @@ export function createApp(config, { store: given, now = () => new Date(), fetchI
   const driveSync = createDriveSync({ store, drive, uploadsDir, now, log, retryMs: driveRetryMs })
   driveSync.kick()
   const payments = createPayments({ mode: config.paymentMode, ...config.razorpay, fetchImpl })
-  const feePaise = (category) => (category === 'junior' ? (config.juniorFeeRupees ?? config.feeRupees) : config.feeRupees) * 100
+  // The Rangoli competition is free: its registration is complete as soon as it is sent.
+  const fees = { senior: config.feeRupees, junior: config.juniorFeeRupees ?? config.feeRupees, mehendi: config.mehendiFeeRupees ?? config.feeRupees, rangoli: 0 }
+  const feePaise = (category) => (fees[category] ?? fees.senior) * 100
   const isOpen = () => config.paymentMode !== 'off' && now() <= config.deadline
+  // Nothing is paid for the Rangoli competition, so it does not depend on payments being switched on.
+  const rangoliOpen = () => now() <= config.deadline
   const recordOpen = () => now() <= config.recordDeadline
   /** What someone sees after registering for the record event. */
   const recordReceipt = (row) => ({ ref: row.ref, kind: row.kind, name: row.name, students: row.students })
@@ -304,11 +321,13 @@ export function createApp(config, { store: given, now = () => new Date(), fetchI
   app.get('/api/config', (req, res) => {
     res.json({
       open: isOpen(),
-      fee: config.feeRupees,
-      juniorFee: config.juniorFeeRupees ?? config.feeRupees,
+      fee: fees.senior,
+      juniorFee: fees.junior,
+      mehendiFee: fees.mehendi,
       deadline: config.deadline.toISOString(),
       paymentMode: config.paymentMode,
       media: MEDIA,
+      rangoli: { open: rangoliOpen() },
       // The record event takes names without a fee, so it does not depend on payments being switched on.
       record: { open: recordOpen(), deadline: config.recordDeadline.toISOString(), places: config.recordPlaces },
     })
@@ -350,29 +369,33 @@ export function createApp(config, { store: given, now = () => new Date(), fetchI
   }).fields([1, 2, 3].map((n) => ({ name: `photo${n}`, maxCount: 1 })))
 
   app.post('/api/applications', rateLimit({ max: 8, windowMs: 60 * 60 * 1000 }), upload, async (req, res) => {
-    if (!isOpen()) return res.status(403).json({ error: 'closed' })
+    if (!(req.body?.category === 'rangoli' ? rangoliOpen() : isOpen())) return res.status(403).json({ error: 'closed' })
     const result = validate(req.body ?? {}, req.files, now())
     if (result.fields) return res.status(400).json({ error: 'validation', fields: result.fields })
     const { values, artworks } = result
 
-    if (await store.applications.paidWithPhone(values.phone)) return res.status(409).json({ error: 'duplicate' })
+    // One entry that counts (paid, or free) for each phone number in a competition; the same person may enter several competitions.
+    const competition = competitionOf(values.category)
+    if (await store.applications.paidWithPhone(values.phone, competition)) return res.status(409).json({ error: 'duplicate' })
 
     const token = crypto.randomBytes(24).toString('hex')
     let ref
     let saved = false
     for (let attempt = 0; attempt < 5 && !saved; attempt += 1) {
       // A clash on the random reference: draw again.
-      ref = `KP27-${Array.from({ length: 6 }, () => REF_ALPHABET[crypto.randomInt(REF_ALPHABET.length)]).join('')}`
+      ref = `${REF_PREFIX[competition]}-${Array.from({ length: 6 }, () => REF_ALPHABET[crypto.randomInt(REF_ALPHABET.length)]).join('')}`
       saved = await store.applications.insert({ ...values, ref, token, created_at: now().toISOString(), payment_status: 'pending', amount_paise: feePaise(values.category) })
     }
     if (!saved) throw new Error('Could not allocate an application reference')
+    // With no fee to wait for, the registration counts from this moment.
+    if (feePaise(values.category) === 0) await markPaid(ref, '', 'free')
 
     // The photographs are written first and recorded second, so nothing is ever recorded that is not there.
     const folder = path.join(uploadsDir, ref)
-    fs.mkdirSync(folder, { recursive: true })
+    if (artworks.length) fs.mkdirSync(folder, { recursive: true })
     const saving = artworks.map((work) => ({ position: work.position, title: work.title, medium: work.medium, size: work.size, file: `${ref}/${work.position}.${work.image.ext}`, mime: work.image.mime, bytes: work.buffer.length, buffer: work.buffer }))
     for (const work of saving) fs.writeFileSync(path.join(uploadsDir, work.file), work.buffer)
-    await store.applications.addArtworks(ref, saving)
+    if (saving.length) await store.applications.addArtworks(ref, saving)
 
     res.status(201).json({ ...publicView(await findByRef(ref)), token })
     driveSync.kick() // on to Google Drive; the artist does not wait for it
@@ -393,7 +416,7 @@ export function createApp(config, { store: given, now = () => new Date(), fetchI
   app.post('/api/applications/:ref/order', payLimit, withToken, async (req, res) => {
     const row = req.application
     if (row.payment_status === 'paid') return res.status(409).json({ error: 'already_paid', application: publicView(row) })
-    if (row.payment_status !== 'pending' || config.paymentMode === 'off') return res.status(400).json({ error: 'not_payable' })
+    if (row.payment_status !== 'pending' || row.amount_paise === 0 || config.paymentMode === 'off') return res.status(400).json({ error: 'not_payable' })
 
     // An order belongs to the keys that made it. One left over from the practice screen, or from
     // other keys (test keys since swapped for live ones), means nothing to Razorpay now and its

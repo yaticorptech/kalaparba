@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Check, ExternalLink, LoaderCircle, Mail, Phone } from 'lucide-react'
 import { api, apiUrl } from '../lib/api'
-import { Avatar, BTN_DARK, BTN_LIGHT, Badge, CARD, INPUT, PAID_THROUGH, PAYMENT, STATUS, capital, day, mediaLabel, phoneLink, phoneText, rupees, when } from './shared'
+import { Avatar, BTN_DARK, BTN_LIGHT, Badge, CARD, CATEGORY, INPUT, PAID_THROUGH, STATUS, VENUE_COMPETITIONS, capital, day, mediaLabel, paymentBadge, phoneLink, phoneText, rupees, when } from './shared'
 
 /** An artwork photo. It needs the organiser's sign-in, so it is fetched and shown from memory. */
 function Artwork({ token, reference, work }) {
@@ -141,7 +141,7 @@ export default function Detail({ token, reference, backLabel, onBack, onChanged,
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Badge kind={PAYMENT[payment.status] ?? PAYMENT.pending} />
+          <Badge kind={paymentBadge(payment)} />
           <Badge kind={STATUS[application.status]} />
         </div>
       </div>
@@ -193,8 +193,9 @@ export default function Detail({ token, reference, backLabel, onBack, onChanged,
               )}
             </Fact>
             <Fact label="Date of birth">{day(application.dob)}</Fact>
-            <Fact label="Category">{application.category === 'junior' ? 'Junior (10 to 17)' : 'Senior (18 and above)'}</Fact>
-            <Fact label="Works in">{mediaLabel(application.medium) || 'Any medium (junior)'}</Fact>
+            <Fact label="Category">{(CATEGORY[application.category] ?? CATEGORY.senior).full}</Fact>
+            {/* The Mehendi and Rangoli competitions have no painting medium to name. */}
+            {!VENUE_COMPETITIONS.includes(application.category) && <Fact label="Works in">{mediaLabel(application.medium) || 'Any medium (junior)'}</Fact>}
             <Fact label="Lives in">{[application.city, application.state].filter(Boolean).join(', ')}</Fact>
             <Fact label="Applied">
               {when(application.createdAt)} · {application.lang === 'kn' ? 'in Kannada' : 'in English'}
@@ -208,7 +209,12 @@ export default function Detail({ token, reference, backLabel, onBack, onChanged,
         <div className="space-y-5">
           <section className={`${CARD} p-5 sm:p-6`}>
             <h3 className="text-base font-bold">Fee</h3>
-            {payment.status === 'paid' ? (
+            {payment.mode === 'free' ? (
+              <>
+                <p className="mt-2 text-3xl font-bold tracking-tight">Free</p>
+                <p className="mt-1 text-sm text-ink/70">This competition has no fee. Registered on {when(payment.paidAt)}.</p>
+              </>
+            ) : payment.status === 'paid' ? (
               <>
                 <p className="mt-2 text-3xl font-bold tracking-tight">{rupees(payment.amount)}</p>
                 <p className="mt-1 text-sm text-ink/70">
@@ -244,7 +250,11 @@ export default function Detail({ token, reference, backLabel, onBack, onChanged,
 
           <section className={`${CARD} p-5 sm:p-6`}>
             <h3 className="text-base font-bold">Decision</h3>
-            <p className="mt-0.5 text-sm text-ink/60">The artist sees this when they check their status on the website.</p>
+            <p className="mt-0.5 text-sm text-ink/60">
+              {VENUE_COMPETITIONS.includes(application.category)
+                ? 'For your own records. This competition has no selection stage, so the artist sees only that they are registered.'
+                : 'The artist sees this when they check their status on the website.'}
+            </p>
             <div className="mt-3 flex flex-wrap gap-2">
               {Object.entries(STATUS).map(([value, { label }]) => (
                 <button

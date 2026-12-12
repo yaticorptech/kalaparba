@@ -4,18 +4,22 @@ import { api } from '../lib/api'
 // The form is only downloaded when someone opens it.
 const ApplyDialog = lazy(() => import('./ApplyDialog'))
 
-const ApplyContext = createContext({ ready: false, online: false, hasServer: false, recordOpen: false, openForm() {}, openStatus() {}, openRecord() {} })
+const ApplyContext = createContext({ ready: false, online: false, hasServer: false, recordOpen: false, rangoliOpen: false, openForm() {}, openStatus() {}, openRecord() {} })
 
 // Each competition's form has an address of its own, for advertisements and shared links:
-// /senior and /junior. The address bar shows it whenever that form is open and goes back to /
-// when it closes. Anything after a "?" (an advertisement's tracking tags, say) is kept.
-const pathCategory = () => window.location.pathname.match(/^\/(senior|junior)\/?$/)?.[1] ?? null
+// /senior and /junior for the art competition, /mehendi and /rangoli for those competitions. The address
+// bar shows it whenever that form is open and goes back to / when it closes. Anything after
+// a "?" (an advertisement's tracking tags, say) is kept.
+const COMPETITIONS = ['senior', 'junior', 'mehendi', 'rangoli']
+const pathCategory = () => window.location.pathname.match(/^\/(senior|junior|mehendi|rangoli)\/?$/)?.[1] ?? null
 // The record event's registration has one too: /record. It is shown the same way, whichever
 // button or link opened the registration.
 const pathRecord = () => /^\/record\/?$/.test(window.location.pathname)
 const TITLES = {
   senior: 'Senior category · Apply · Kala Parba 2027',
   junior: 'Junior category · Apply · Kala Parba 2027',
+  mehendi: 'Mehendi competition · Register · Kala Parba 2027',
+  rangoli: 'Rangoli competition · Register · Kala Parba 2027',
   record: 'Record event registration · Kala Parba 2027',
 }
 const showAddress = (path) => {
@@ -26,15 +30,15 @@ const showAddress = (path) => {
   window.history.replaceState(window.history.state, '', `${path}${rest ? `?${rest}` : ''}`)
 }
 
-// A link can also open a window directly: /?apply=form (or form:senior, form:junior, the older
-// way to open it for one competition), /?apply=status, or /?apply=record for the
+// A link can also open a window directly: /?apply=form (or form:senior, form:junior, form:mehendi, form:rangoli,
+// the older way to open it for one competition), /?apply=status, or /?apply=record for the
 // record event registration (/?apply=record:institution or record:teacher to start on that tab).
 const linkedView = () => {
   const category = pathCategory()
   if (category) return `form:${category}`
   if (pathRecord()) return 'record'
   const wanted = new URLSearchParams(window.location.search).get('apply') ?? ''
-  return wanted === 'status' || /^form(:(senior|junior))?$/.test(wanted) || /^record(:(student|institution|teacher))?$/.test(wanted) ? wanted : null
+  return wanted === 'status' || /^form(:(senior|junior|mehendi|rangoli))?$/.test(wanted) || /^record(:(student|institution|teacher))?$/.test(wanted) ? wanted : null
 }
 
 /**
@@ -108,9 +112,12 @@ export function ApplyProvider({ children }) {
       hasServer: config === null || Boolean(config),
       // Registering for the record event is free, so it is open whenever the server says so, payments or not.
       recordOpen: config === null || Boolean(config?.record?.open),
-      // With 'senior' or 'junior' the form opens for that competition; without, the date of birth decides.
+      // The Rangoli competition is free too, and is open on the same terms.
+      rangoliOpen: config === null || Boolean(config?.rangoli?.open),
+      // With 'senior' or 'junior' the form opens for that competition, and with 'mehendi' or 'rangoli' that
+      // competition's registration; without, the date of birth decides between senior and junior.
       // (Buttons also call this with their click event, which is ignored.)
-      openForm: (category) => setView(category === 'senior' || category === 'junior' ? `form:${category}` : 'form'),
+      openForm: (category) => setView(COMPETITIONS.includes(category) ? `form:${category}` : 'form'),
       openStatus: () => setView('status'),
       openRecord: (who) => setView(who ? `record:${who}` : 'record'),
     }),

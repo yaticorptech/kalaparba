@@ -34,6 +34,7 @@ async function start(overrides = {}, deps = {}) {
     trustProxy: false,
     feeRupees: 1000,
     juniorFeeRupees: 500,
+    mehendiFeeRupees: 500,
     deadline: new Date('2026-12-21T23:59:59+05:30'),
     recordDeadline: new Date('2026-12-21T23:59:59+05:30'),
     recordPlaces: 1400,
@@ -229,6 +230,143 @@ describe('applying', () => {
     const abroad = await call('POST', '/api/applications', { body: form({ country: 'Nepal', phone: '+977 9812345678' }) })
     assert.equal(abroad.status, 400)
     assert.equal(abroad.json.fields.phone, 'invalid')
+  })
+})
+
+describe('the Mehendi competition', () => {
+  // What its form sends: who the artist is, and nothing about paintings.
+  const mehendi = (overrides = {}) => form({ category: 'mehendi', medium: undefined, bio: undefined, title1: undefined, medium1: undefined, size1: undefined, title2: undefined, medium2: undefined, size2: undefined, title3: undefined, medium3: undefined, size3: undefined, ...overrides }, { photos: [] })
+
+  test('is registered for with no photographs, at its own fee, and gets a number of its own', async () => {
+    const { call, store, dataDir } = await start()
+    assert.equal((await call('GET', '/api/config')).json.mehendiFee, 500)
+
+    const created = await call('POST', '/api/applications', { body: mehendi() })
+    assert.equal(created.status, 201)
+    assert.match(created.json.ref, /^MH27-[A-Z2-9]{6}$/)
+    assert.equal(created.json.category, 'mehendi')
+    assert.deepEqual(created.json.payment, { status: 'pending', amount: 500, paidAt: null, paymentId: null, mode: null })
+
+    const saved = await store.applications.byRef(created.json.ref)
+    assert.equal(saved.medium, '')
+    assert.deepEqual(saved.artworks, [])
+    assert.equal(fs.existsSync(path.join(dataDir, 'uploads', created.json.ref)), false, 'no folder is made for photographs that will never come')
+  })
+
+  test('is open to every age, and still asks for everything else', async () => {
+    const { call } = await start()
+    assert.equal((await call('POST', '/api/applications', { body: mehendi({ dob: '2019-06-01', phone: '98450 11111' }) })).status, 201, 'a child of seven')
+    assert.equal((await call('POST', '/api/applications', { body: mehendi({ dob: '1950-06-01', phone: '98450 22222' }) })).status, 201)
+    assert.deepEqual((await call('POST', '/api/applications', { body: mehendi({ dob: '2027-06-01' }) })).json.fields, { dob: 'invalid' }, 'a date still to come')
+
+    const empty = await call('POST', '/api/applications', { body: mehendi({ name: '', phone: '123', email: 'nobody', dob: '', city: '', state: '', agree: undefined }) })
+    assert.equal(empty.status, 400)
+    assert.deepEqual(Object.keys(empty.json.fields).sort(), ['agree', 'city', 'dob', 'email', 'name', 'phone', 'state'])
+  })
+
+  test('is paid for like any entry; one paid entry per phone number, apart from the art competition', async () => {
+    const { call } = await start()
+    const headers = await adminLogin(call)
+    const created = (await call('POST', '/api/applications', { body: mehendi() })).json
+    const token = { 'x-application-token': created.token }
+    const order = await call('POST', `/api/applications/${created.ref}/order`, { headers: token })
+    assert.equal(order.json.amount, 50000)
+    assert.equal((await call('POST', `/api/applications/${created.ref}/test-pay`, { headers: token })).json.payment.status, 'paid')
+
+    assert.equal((await call('POST', '/api/applications', { body: mehendi() })).json.error, 'duplicate', 'a second Mehendi entry from the same phone')
+    // The same artist may also enter the art competition, and having done so does not block the Mehendi one.
+    const painting = await call('POST', '/api/applications', { body: form() })
+    assert.equal(painting.status, 201)
+    assert.equal(painting.json.category, 'senior')
+    await call('PATCH', `/api/admin/applications/${painting.json.ref}`, { headers, body: { markPaidOffline: true } })
+    assert.equal((await call('POST', '/api/applications', { body: form() })).json.error, 'duplicate')
+
+    const status = await call('POST', '/api/status', { body: { ref: created.ref, phone: '9845012345' } })
+    assert.equal(status.json.category, 'mehendi')
+    const list = (await call('GET', '/api/admin/applications', { headers })).json
+    assert.deepEqual(list.applications.map((item) => item.category).sort(), ['mehendi', 'senior'])
+    const csv = (await call('GET', '/api/admin/export.csv', { headers })).text
+    assert.match(csv, new RegExp(`${created.ref},[^\n]*,mehendi,`))
+  })
+
+  test('a painting entry paid first does not block a Mehendi entry from the same phone', async () => {
+    const { call } = await start()
+    const headers = await adminLogin(call)
+    const painting = (await call('POST', '/api/applications', { body: form() })).json
+    await call('PATCH', `/api/admin/applications/${painting.ref}`, { headers, body: { markPaidOffline: true } })
+    assert.equal((await call('POST', '/api/applications', { body: mehendi() })).status, 201)
+  })
+})
+
+describe('the Rangoli competition', () => {
+  // What its form sends: who the artist is. Nothing about paintings, and nothing to pay.
+  const rangoli = (overrides = {}) => form({ category: 'rangoli', medium: undefined, bio: undefined, title1: undefined, medium1: undefined, size1: undefined, title2: undefined, medium2: undefined, size2: undefined, title3: undefined, medium3: undefined, size3: undefined, ...overrides }, { photos: [] })
+
+  test('is free: the registration is complete as soon as it is sent, with a number of its own', async () => {
+    const { call, store, dataDir, clock } = await start()
+    assert.deepEqual((await call('GET', '/api/config')).json.rangoli, { open: true })
+
+    const created = await call('POST', '/api/applications', { body: rangoli() })
+    assert.equal(created.status, 201)
+    assert.match(created.json.ref, /^RG27-[A-Z2-9]{6}$/)
+    assert.equal(created.json.category, 'rangoli')
+    assert.deepEqual(created.json.payment, { status: 'paid', amount: 0, paidAt: clock.now.toISOString(), paymentId: '', mode: 'free' })
+
+    const saved = await store.applications.byRef(created.json.ref)
+    assert.deepEqual(saved.artworks, [])
+    assert.equal(fs.existsSync(path.join(dataDir, 'uploads', created.json.ref)), false)
+    // There is nothing to pay, so no payment can be started for it.
+    const order = await call('POST', `/api/applications/${created.json.ref}/order`, { headers: { 'x-application-token': created.json.token } })
+    assert.equal(order.json.error, 'already_paid')
+
+    const status = await call('POST', '/api/status', { body: { ref: created.json.ref, phone: '9845012345' } })
+    assert.equal(status.status, 200)
+    assert.equal(status.json.category, 'rangoli')
+  })
+
+  test('is open to every age, asks for the same details, and takes one entry per phone number', async () => {
+    const { call } = await start()
+    assert.equal((await call('POST', '/api/applications', { body: rangoli({ dob: '2019-06-01', phone: '98450 11111' }) })).status, 201, 'a child of seven')
+    assert.equal((await call('POST', '/api/applications', { body: rangoli({ dob: '1950-06-01', phone: '98450 22222' }) })).status, 201)
+    const empty = await call('POST', '/api/applications', { body: rangoli({ name: '', phone: '123', email: 'nobody', dob: '', city: '', state: '', agree: undefined }) })
+    assert.equal(empty.status, 400)
+    assert.deepEqual(Object.keys(empty.json.fields).sort(), ['agree', 'city', 'dob', 'email', 'name', 'phone', 'state'], 'agree carries the rule against rangoli of gods')
+
+    assert.equal((await call('POST', '/api/applications', { body: rangoli({ phone: '98450 11111' }) })).json.error, 'duplicate')
+  })
+
+  test('is counted apart from the art and Mehendi competitions, and shows on the organisers\' pages', async () => {
+    const { call } = await start()
+    const headers = await adminLogin(call)
+    const entry = (await call('POST', '/api/applications', { body: rangoli() })).json
+    // The same phone number can still enter the other two, and paying for them is not blocked.
+    const painting = await call('POST', '/api/applications', { body: form() })
+    assert.equal(painting.status, 201)
+    const mehendi = await call('POST', '/api/applications', { body: rangoli({ category: 'mehendi' }) })
+    assert.equal(mehendi.status, 201)
+    assert.match(mehendi.json.ref, /^MH27-/)
+    assert.equal(mehendi.json.payment.status, 'pending')
+    await call('PATCH', `/api/admin/applications/${painting.json.ref}`, { headers, body: { markPaidOffline: true } })
+    await call('PATCH', `/api/admin/applications/${mehendi.json.ref}`, { headers, body: { markPaidOffline: true } })
+    assert.equal((await call('POST', '/api/applications', { body: rangoli() })).json.error, 'duplicate')
+
+    const list = (await call('GET', '/api/admin/applications', { headers })).json
+    assert.deepEqual(list.applications.map((item) => item.category).sort(), ['mehendi', 'rangoli', 'senior'])
+    assert.equal(list.applications.find((item) => item.ref === entry.ref).payment.mode, 'free')
+    assert.equal(list.totals.collected, 0)
+    const csv = (await call('GET', '/api/admin/export.csv', { headers })).text
+    assert.match(csv, new RegExp(`${entry.ref},[^\n]*,rangoli,[^\n]*,paid,0,,[^\n]*,free,`))
+  })
+
+  test('stays open while payments are switched off, and closes after the last date', async () => {
+    const { call, clock } = await start({ paymentMode: 'off' })
+    assert.equal((await call('GET', '/api/config')).json.open, false)
+    assert.equal((await call('POST', '/api/applications', { body: rangoli() })).status, 201)
+    assert.equal((await call('POST', '/api/applications', { body: rangoli({ category: 'mehendi', phone: '98450 33333' }) })).json.error, 'closed', 'a competition with a fee cannot be entered')
+
+    clock.now = new Date('2026-12-22T00:00:01+05:30')
+    assert.deepEqual((await call('GET', '/api/config')).json.rangoli, { open: false })
+    assert.equal((await call('POST', '/api/applications', { body: rangoli({ phone: '98450 44444' }) })).json.error, 'closed')
   })
 })
 
@@ -762,6 +900,7 @@ describe('running apart from the website', () => {
     const { settings } = await import('../settings.mjs')
     assert.equal(settings.applicationFee, site.applicationFee)
     assert.equal(settings.juniorFee, site.juniorFee)
+    assert.equal(settings.mehendiFee, site.mehendiFee)
     assert.equal(settings.applyDeadline, site.applyDeadline)
     assert.equal(settings.recordDeadline, site.recordDeadline)
   })
@@ -834,8 +973,9 @@ describe('registering for the record event', () => {
     assert.deepEqual(Object.keys(guide.json.fields).sort(), ['city', 'name', 'phone', 'school', 'students'])
 
     assert.deepEqual((await call('POST', '/api/record', { body: { ...student, class: '13' } })).json.fields, { class: 'required' })
-    // Classes 1 to 4 are too young for the record event.
-    assert.deepEqual((await call('POST', '/api/record', { body: { ...student, class: '4' } })).json.fields, { class: 'required' })
+    // Classes 1 and 2 are too young for the record event; class 3 is the youngest that takes part.
+    assert.deepEqual((await call('POST', '/api/record', { body: { ...student, class: '2' } })).json.fields, { class: 'required' })
+    assert.equal((await call('POST', '/api/record', { body: { ...student, name: 'Tanvi Shetty', class: '3' } })).status, 201)
     assert.deepEqual((await call('POST', '/api/record', { body: { ...institution, students: 5000 } })).json.fields, { students: 'invalid' })
     assert.deepEqual((await call('POST', '/api/record', { body: { ...institution, students: 2.5 } })).json.fields, { students: 'invalid' })
     assert.deepEqual((await call('POST', '/api/record', { body: { ...teacher, email: 'not-an-email' } })).json.fields, { email: 'invalid' })

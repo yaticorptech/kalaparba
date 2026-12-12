@@ -10,6 +10,11 @@ import fs from 'node:fs'
 import { MongoClient } from 'mongodb'
 import { openDb } from './db.mjs'
 
+// Competitions held at the venue, each one of its own: asked for by name, open to every age, nothing to upload.
+export const VENUE_COMPETITIONS = ['mehendi', 'rangoli']
+// Which competition a category belongs to: the art competition (senior and junior together), or one of those.
+export const competitionOf = (category) => (VENUE_COMPETITIONS.includes(category) ? category : 'art')
+
 // What a new application starts with, beyond what the form gives.
 const NEW_APPLICATION = { status: 'submitted', order_id: null, order_key: null, payment_id: null, payment_mode: null, paid_at: null, admin_note: '', drive_folder: null }
 const APPLICATION_FIELDS = ['ref', 'token', 'created_at', 'lang', 'name', 'phone', 'email', 'dob', 'category', 'city', 'state', 'country', 'medium', 'bio', 'payment_status', 'amount_paise']
@@ -25,7 +30,7 @@ export function sqliteStore(file) {
   const q = {
     byRef: db.prepare('SELECT * FROM applications WHERE ref = ?'),
     byOrder: db.prepare('SELECT * FROM applications WHERE order_id = ?'),
-    paidWithPhone: db.prepare("SELECT 1 FROM applications WHERE phone = ? AND payment_status = 'paid'"),
+    paidWithPhone: db.prepare("SELECT category FROM applications WHERE phone = ? AND payment_status = 'paid'"),
     insert: db.prepare(`INSERT INTO applications (${APPLICATION_FIELDS.join(', ')}) VALUES (${APPLICATION_FIELDS.map(() => '?').join(', ')})`),
     addArtwork: db.prepare(`INSERT INTO artworks (application_id, ${ARTWORK_FIELDS.join(', ')}) VALUES ((SELECT id FROM applications WHERE ref = ?), ${ARTWORK_FIELDS.map(() => '?').join(', ')})`),
     artworksOf: db.prepare('SELECT position, title, medium, size, file, mime, bytes, drive_id FROM artworks WHERE application_id = ? ORDER BY position'),
@@ -82,8 +87,10 @@ export function sqliteStore(file) {
       async byOrder(orderId) {
         return whole(q.byOrder.get(orderId))
       },
-      async paidWithPhone(phone) {
-        return Boolean(q.paidWithPhone.get(phone))
+      // Has this phone number an entry that counts (paid, or free) in the same competition? `competition`
+      // is 'art' (senior and junior together), 'mehendi' or 'rangoli'; someone may enter each of them.
+      async paidWithPhone(phone, competition = 'art') {
+        return q.paidWithPhone.all(phone).some((row) => competitionOf(row.category) === competition)
       },
       async insert(row) {
         return unlessTaken(() => q.insert.run(...APPLICATION_FIELDS.map((field) => row[field])))
@@ -215,8 +222,8 @@ export async function mongoStore(uri, { dbName, importFrom, log = console } = {}
       async byOrder(orderId) {
         return (await applications.findOne({ order_id: orderId }, plain)) ?? undefined
       },
-      async paidWithPhone(phone) {
-        return Boolean(await applications.findOne({ phone, payment_status: 'paid' }, { projection: { _id: 1 } }))
+      async paidWithPhone(phone, competition = 'art') {
+        return Boolean(await applications.findOne({ phone, payment_status: 'paid', category: competition === 'art' ? { $nin: VENUE_COMPETITIONS } : competition }, { projection: { _id: 1 } }))
       },
       async insert(row) {
         return unlessTaken(() => applications.insertOne({ ...pick(APPLICATION_FIELDS, row), ...NEW_APPLICATION, artworks: [] }))

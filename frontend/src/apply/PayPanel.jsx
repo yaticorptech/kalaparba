@@ -11,9 +11,10 @@ import { Notice, PRIMARY, SECONDARY, rupees } from './ui'
  * Collects the fee for an application that has been sent but is not complete
  * until the fee is paid. The artist is given the reference only afterwards.
  * `autoStart` opens the payment window straight away (used right after the
- * form is submitted).
+ * form is submitted). `copy` replaces the wording about an application, for
+ * the Mehendi competition's registration: { pending, description }.
  */
-export default function PayPanel({ application, token, autoStart = false, onPaid }) {
+export default function PayPanel({ application, token, autoStart = false, onPaid, copy = form.pay }) {
   const { t } = useLang()
   const [busy, setBusy] = useState(null) // 'opening' | 'confirming'
   const [error, setError] = useState(null)
@@ -40,7 +41,7 @@ export default function PayPanel({ application, token, autoStart = false, onPaid
         setTesting(true)
         return
       }
-      const receipt = await payWithRazorpay(order, { name: 'Kala Parba 2027', description: `${t(form.pay.description)} · ${ref}` })
+      const receipt = await payWithRazorpay(order, { name: 'Kala Parba 2027', description: `${t(copy.description)} · ${ref}` })
       setBusy('confirming')
       try {
         onPaid(await api(`/applications/${ref}/verify`, { method: 'POST', token, body: receipt }))
@@ -82,7 +83,7 @@ export default function PayPanel({ application, token, autoStart = false, onPaid
     <div className="space-y-5">
       <div className="pane rounded-3xl bg-white p-5 sm:p-7">
         <p className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{fee}</p>
-        <p className="mt-2 text-lg font-medium">{t(form.pay.pending)}</p>
+        <p className="mt-2 text-lg font-medium">{t(copy.pending)}</p>
       </div>
 
       {error && <Notice>{error}</Notice>}

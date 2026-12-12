@@ -1,6 +1,6 @@
 // The applications table, used on the overview (latest few) and on the Applications screen.
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronRight } from 'lucide-react'
-import { Avatar, Badge, CATEGORY, PAYMENT, STATUS, ago, mediaLabel, phoneText, when } from './shared'
+import { Avatar, Badge, CATEGORY, STATUS, ago, mediaLabel, paymentBadge, phoneText, when } from './shared'
 
 const HEAD = 'px-4 py-3 text-left text-xs font-bold uppercase tracking-[0.08em] text-ink/55'
 const CELL = 'px-4 py-3 align-middle'
@@ -81,8 +81,8 @@ export default function ApplicationsTable({ rows, onOpen, sort, onSort, compact 
                     </button>
                     <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-semibold text-ink/50">
                       <span className="whitespace-nowrap">{item.ref}</span>
-                      <span className={`rounded px-1.5 py-px text-[0.68rem] font-bold uppercase tracking-wide ${item.category === 'junior' ? 'bg-[#e4ecff] text-[#1b47a6]' : 'bg-ink/[0.07] text-ink/70'}`}>
-                        {CATEGORY[item.category]?.short ?? 'Senior'}
+                      <span className={`rounded px-1.5 py-px text-[0.68rem] font-bold uppercase tracking-wide ${(CATEGORY[item.category] ?? CATEGORY.senior).badge}`}>
+                        {(CATEGORY[item.category] ?? CATEGORY.senior).short}
                       </span>
                     </span>
                   </span>
@@ -99,7 +99,7 @@ export default function ApplicationsTable({ rows, onOpen, sort, onSort, compact 
                 <span className="block text-xs text-ink/55">{when(item.createdAt)}</span>
               </td>
               <td className={CELL}>
-                <Badge kind={PAYMENT[item.payment.status] ?? PAYMENT.pending} />
+                <Badge kind={paymentBadge(item.payment)} />
               </td>
               <td className={`${CELL} max-sm:hidden`}>
                 <Badge kind={STATUS[item.status]} />

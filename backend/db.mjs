@@ -18,7 +18,7 @@ export function openDb(file) {
       phone          TEXT NOT NULL,
       email          TEXT NOT NULL,
       dob            TEXT NOT NULL,
-      category       TEXT NOT NULL DEFAULT 'senior',      -- senior (18 and above) | junior (10 to 17), by age when applying
+      category       TEXT NOT NULL DEFAULT 'senior',      -- senior (18 and above) | junior (10 to 17), by age when applying | mehendi, rangoli (the Mehendi and Rangoli competitions, any age)
       city           TEXT NOT NULL,
       state          TEXT NOT NULL,
       country        TEXT NOT NULL,
@@ -30,7 +30,7 @@ export function openDb(file) {
       order_id       TEXT,
       order_key      TEXT,                                -- the Razorpay key that made the order ('' for the practice screen)
       payment_id     TEXT,
-      payment_mode   TEXT,                                -- razorpay | test | offline
+      payment_mode   TEXT,                                -- razorpay | test | offline | free (the Rangoli competition: nothing to pay)
       paid_at        TEXT,
       admin_note     TEXT NOT NULL DEFAULT '',
       drive_folder   TEXT                                 -- this application's folder in Google Drive, once made
@@ -62,7 +62,7 @@ export function openDb(file) {
       lang       TEXT NOT NULL DEFAULT 'en',
       kind       TEXT NOT NULL,               -- student | institution | teacher
       name       TEXT NOT NULL,               -- the student, the institution, or the teacher
-      class      TEXT NOT NULL DEFAULT '',    -- a student's class, 5 to 12
+      class      TEXT NOT NULL DEFAULT '',    -- a student's class, 3 to 12
       school     TEXT NOT NULL DEFAULT '',    -- a student's school; where a teacher teaches
       contact    TEXT NOT NULL DEFAULT '',    -- a student's parent or guardian; an institution's teacher in charge
       phone      TEXT NOT NULL,
