@@ -10,9 +10,14 @@ const ApplyContext = createContext({ ready: false, online: false, hasServer: fal
 // /senior and /junior. The address bar shows it whenever that form is open and goes back to /
 // when it closes. Anything after a "?" (an advertisement's tracking tags, say) is kept.
 const pathCategory = () => window.location.pathname.match(/^\/(senior|junior)\/?$/)?.[1] ?? null
-// The record event's registration has one too: /record.
+// The record event's registration has one too: /record. It is shown the same way, whichever
+// button or link opened the registration.
 const pathRecord = () => /^\/record\/?$/.test(window.location.pathname)
-const TITLES = { senior: 'Senior category · Apply · Kala Parba 2027', junior: 'Junior category · Apply · Kala Parba 2027' }
+const TITLES = {
+  senior: 'Senior category · Apply · Kala Parba 2027',
+  junior: 'Junior category · Apply · Kala Parba 2027',
+  record: 'Record event registration · Kala Parba 2027',
+}
 const showAddress = (path) => {
   const query = new URLSearchParams(window.location.search)
   query.delete('apply')
@@ -40,6 +45,7 @@ export function ApplyProvider({ children }) {
   const [config, setConfig] = useState(null) // null: still asking. false: no server answered.
   const [view, setView] = useState(linkedView) // 'form' | 'form:<category>' | 'status' | 'record' | 'record:<who>' | null
   const [arrived] = useState(pathCategory) // the competition whose address the visitor came in by, if any
+  const [arrivedAtRecord] = useState(pathRecord) // whether the visitor came in by /record
 
   // While a competition's form is open, the address and the tab's title are that competition's.
   const formFor = view?.startsWith('form:') ? view.slice(5) : null
@@ -53,14 +59,26 @@ export function ApplyProvider({ children }) {
     }
   }, [formFor])
 
+  // The same for the record event's registration: /record, on any of its three tabs.
+  const onRecord = view === 'record' || Boolean(view?.startsWith('record:'))
+  useEffect(() => {
+    if (!onRecord) return
+    const title = document.title
+    if (!pathRecord()) showAddress('/record')
+    document.title = TITLES.record
+    return () => {
+      document.title = title
+    }
+  }, [onRecord])
+
   const close = () => {
     const category = pathCategory()
     const record = pathRecord()
     setView(null)
-    // Someone who came in by /record is left at the record event's part of the page.
     if (record) {
       showAddress('/')
-      requestAnimationFrame(() => document.getElementById('record')?.scrollIntoView())
+      // Someone who came in by /record is left at the record event's part of the page.
+      if (arrivedAtRecord) requestAnimationFrame(() => document.getElementById('record')?.scrollIntoView())
       return
     }
     if (!category) return

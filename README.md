@@ -100,8 +100,9 @@ The **Be part of the record** block in the Golden Book of World Records section 
 **For Students**, **For School / Institution** and **For Art Teachers**. Each opens a short, free
 form (no payment, so it works even while Razorpay is switched off) and gives a number such as
 `GB27-NM55NT`. The registration has an address of its own for posters and shared links,
-`/record`; only students of classes 5 to 12 take part (the form offers those classes and the
-server checks the same).
+`/record`: the address bar shows it whenever the registration is open, whichever card or link
+opened it, and goes back to `/` when it closes. Only students of classes 5 to 12 take part
+(the form offers those classes and the server checks the same).
 
 - A student gives their name, class (5 to 12), school, a parent or guardian's name, a mobile
   number and the city. A school or institution gives its name, address, the teacher in charge,
