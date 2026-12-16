@@ -1,7 +1,20 @@
 // Wording for the Mehendi competition: its section on the page, its registration
 // form, the payment step and the receipt. Each entry is { en, kn }.
-// The fee is in src/data/site.js (and backend/settings.mjs); the last date is the
-// same as the art competition's (`apply.deadline` in src/data/content.js).
+// The fee and the last date (`mehendiDeadline`) are in src/data/site.js (and
+// backend/settings.mjs); the last date is later than the art competition's.
+
+// What every competition held at the venue tells an artist after registering. The Rangoli
+// competition uses these as they are; the Mehendi competition has its own, further down.
+export const venueSteps = [
+  {
+    en: 'The organisers will share the competition guidelines, with the day and time, shortly.',
+    kn: 'ಸ್ಪರ್ಧೆಯ ನಿಯಮಗಳು, ದಿನ ಮತ್ತು ಸಮಯವನ್ನು ಆಯೋಜಕರು ಶೀಘ್ರದಲ್ಲೇ ತಿಳಿಸುತ್ತಾರೆ.',
+  },
+  {
+    en: 'Come to Kadri Park, Mangaluru, on the day of the competition with your registration number.',
+    kn: 'ಸ್ಪರ್ಧೆಯ ದಿನ ನಿಮ್ಮ ನೋಂದಣಿ ಸಂಖ್ಯೆಯೊಂದಿಗೆ ಮಂಗಳೂರಿನ ಕದ್ರಿ ಪಾರ್ಕ್‌ಗೆ ಬನ್ನಿ.',
+  },
+]
 
 export const mehendi = {
   eyebrow: { en: 'Calling all mehendi artists', kn: 'ಮೆಹೆಂದಿ ಕಲಾವಿದರಿಗೆ ಆಹ್ವಾನ' },
@@ -20,8 +33,12 @@ export const mehendi = {
   facts: [
     { key: 'where', en: { label: 'Where', value: 'Kadri Park, Mangaluru' }, kn: { label: 'ಸ್ಥಳ', value: 'ಕದ್ರಿ ಪಾರ್ಕ್, ಮಂಗಳೂರು' } },
     { key: 'when', en: { label: 'When', value: 'During Kala Parba, 8 to 10 January 2027' }, kn: { label: 'ಯಾವಾಗ', value: 'ಕಲಾಪರ್ಬದ ವೇಳೆ, 2027ರ ಜನವರಿ 8ರಿಂದ 10' } },
-    { key: 'prizes', en: { label: 'Prizes', value: 'Attractive cash prizes' }, kn: { label: 'ಬಹುಮಾನ', value: 'ಆಕರ್ಷಕ ನಗದು ಬಹುಮಾನಗಳು' } },
+    { key: 'prizes', en: { label: 'Prizes', value: 'Attractive cash prizes for the winners' }, kn: { label: 'ಬಹುಮಾನ', value: 'ವಿಜೇತರಿಗೆ ಆಕರ್ಷಕ ನಗದು ಬಹುಮಾನಗಳು' } },
+    // A certificate from the organisers, not the online e-certificate of the art competition.
+    { key: 'certificate', en: { label: 'Certificate', value: 'A certificate will be provided' }, kn: { label: 'ಪ್ರಮಾಣಪತ್ರ', value: 'ಪ್ರಮಾಣಪತ್ರ ನೀಡಲಾಗುವುದು' } },
     { key: 'register', en: { label: 'Registration', value: 'Online only, and compulsory' }, kn: { label: 'ನೋಂದಣಿ', value: 'ಆನ್‌ಲೈನ್ ಮಾತ್ರ, ಕಡ್ಡಾಯ' } },
+    // Cones are not given at the venue: every artist comes with their own.
+    { key: 'bring', en: { label: 'What to bring', value: 'Your own mehendi cones' }, kn: { label: 'ಏನು ತರಬೇಕು', value: 'ನಿಮ್ಮದೇ ಮೆಹೆಂದಿ ಕೋನ್‌ಗಳು' } },
   ],
   // The organisers have said the rest follows; nothing here promises a day or an amount.
   note: {
@@ -29,13 +46,15 @@ export const mehendi = {
     kn: 'ಸ್ಪರ್ಧೆಯ ದಿನ, ಸಮಯ ಮತ್ತು ನಿಯಮಗಳನ್ನು ಶೀಘ್ರದಲ್ಲೇ ತಿಳಿಸಲಾಗುವುದು.',
   },
   deadlineLabel: { en: 'Last date to register', kn: 'ನೋಂದಣಿಗೆ ಕೊನೆಯ ದಿನ' },
+  // The day in `site.mehendiDeadline`, as the card shows it.
+  deadline: { en: '6 January 2027', kn: '6 ಜನವರಿ 2027' },
   closed: { en: 'Registration has closed', kn: 'ನೋಂದಣಿ ಮುಕ್ತಾಯವಾಗಿದೆ' },
 
   form: {
     title: { en: 'Mehendi competition registration', kn: 'ಮೆಹೆಂದಿ ಸ್ಪರ್ಧೆ ನೋಂದಣಿ' },
     about: {
-      en: (fee) => `Mehendi Competition at Kadri Park, Mangaluru, during Kala Parba, 8 to 10 January 2027. Fill in your details and pay the registration fee of ${fee} to take part.`,
-      kn: (fee) => `ಕಲಾಪರ್ಬದ ವೇಳೆ (2027ರ ಜನವರಿ 8ರಿಂದ 10) ಮಂಗಳೂರಿನ ಕದ್ರಿ ಪಾರ್ಕ್‌ನಲ್ಲಿ ಮೆಹೆಂದಿ ಸ್ಪರ್ಧೆ. ಭಾಗವಹಿಸಲು ನಿಮ್ಮ ವಿವರ ತುಂಬಿ, ${fee} ನೋಂದಣಿ ಶುಲ್ಕ ಪಾವತಿಸಿ.`,
+      en: (fee) => `Mehendi Competition at Kadri Park, Mangaluru, during Kala Parba, 8 to 10 January 2027. Fill in your details and pay the registration fee of ${fee} to take part. Bring your own mehendi cones to the competition.`,
+      kn: (fee) => `ಕಲಾಪರ್ಬದ ವೇಳೆ (2027ರ ಜನವರಿ 8ರಿಂದ 10) ಮಂಗಳೂರಿನ ಕದ್ರಿ ಪಾರ್ಕ್‌ನಲ್ಲಿ ಮೆಹೆಂದಿ ಸ್ಪರ್ಧೆ. ಭಾಗವಹಿಸಲು ನಿಮ್ಮ ವಿವರ ತುಂಬಿ, ${fee} ನೋಂದಣಿ ಶುಲ್ಕ ಪಾವತಿಸಿ. ಸ್ಪರ್ಧೆಗೆ ನಿಮ್ಮದೇ ಮೆಹೆಂದಿ ಕೋನ್‌ಗಳನ್ನು ತನ್ನಿ.`,
     },
     groups: {
       artist: { en: 'The artist', kn: 'ಕಲಾವಿದರ ವಿವರ' },
@@ -89,13 +108,14 @@ export const mehendi = {
       kn: 'ಇದನ್ನು ಬರೆದಿಟ್ಟುಕೊಳ್ಳಿ ಅಥವಾ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ತೆಗೆದುಕೊಳ್ಳಿ; ಸ್ಪರ್ಧೆಗೆ ಬರುವಾಗ ತನ್ನಿ. ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯೊಂದಿಗೆ “ಸ್ಥಿತಿ ನೋಡಿ” ಅಡಿಯಲ್ಲಿ ನಿಮ್ಮ ನೋಂದಣಿಯನ್ನೂ ಇದು ತೋರಿಸುತ್ತದೆ.',
     },
     steps: [
+      venueSteps[0],
       {
-        en: 'The organisers will share the competition guidelines, with the day and time, shortly.',
-        kn: 'ಸ್ಪರ್ಧೆಯ ನಿಯಮಗಳು, ದಿನ ಮತ್ತು ಸಮಯವನ್ನು ಆಯೋಜಕರು ಶೀಘ್ರದಲ್ಲೇ ತಿಳಿಸುತ್ತಾರೆ.',
+        en: 'Come to Kadri Park, Mangaluru, on the day of the competition with your registration number and your own mehendi cones.',
+        kn: 'ಸ್ಪರ್ಧೆಯ ದಿನ ನಿಮ್ಮ ನೋಂದಣಿ ಸಂಖ್ಯೆ ಮತ್ತು ನಿಮ್ಮದೇ ಮೆಹೆಂದಿ ಕೋನ್‌ಗಳೊಂದಿಗೆ ಮಂಗಳೂರಿನ ಕದ್ರಿ ಪಾರ್ಕ್‌ಗೆ ಬನ್ನಿ.',
       },
       {
-        en: 'Come to Kadri Park, Mangaluru, on the day of the competition with your registration number.',
-        kn: 'ಸ್ಪರ್ಧೆಯ ದಿನ ನಿಮ್ಮ ನೋಂದಣಿ ಸಂಖ್ಯೆಯೊಂದಿಗೆ ಮಂಗಳೂರಿನ ಕದ್ರಿ ಪಾರ್ಕ್‌ಗೆ ಬನ್ನಿ.',
+        en: 'There are attractive cash prizes for the winners. A certificate will be provided by the organisers; it is not issued online.',
+        kn: 'ವಿಜೇತರಿಗೆ ಆಕರ್ಷಕ ನಗದು ಬಹುಮಾನಗಳಿವೆ. ಪ್ರಮಾಣಪತ್ರವನ್ನು ಆಯೋಜಕರು ನೀಡುತ್ತಾರೆ; ಅದು ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಸಿಗುವುದಿಲ್ಲ.',
       },
     ],
   },

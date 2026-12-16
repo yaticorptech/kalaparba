@@ -841,7 +841,9 @@ export default function ApplyDialog({ view, config, onClose }) {
   // The Mehendi competition and a stall are registered for on a form of their own: 'form:mehendi', 'form:stall'.
   const category = view.startsWith('form:') ? view.slice(5) : null
   const paid = Object.hasOwn(PAID_EVENTS, category) ? PAID_EVENTS[category] : null
-  if (paid && config?.open) return <PaidEventWindow key={category} event={paid.event} category={category} saved={paid.saved} fee={paid.fee(config)} onClose={onClose} />
+  // The Mehendi competition stays open until its own last date, after the art competition has closed.
+  const paidOpen = category === 'mehendi' ? (config?.mehendi?.open ?? config?.open) : config?.open
+  if (paid && paidOpen) return <PaidEventWindow key={category} event={paid.event} category={category} saved={paid.saved} fee={paid.fee(config)} onClose={onClose} />
   // 'form' lets the date of birth pick the competition; 'form:senior' and 'form:junior' open it for that one.
   if (view.startsWith('form') && config?.open) return <FormWindow fees={{ senior: config.fee, junior: config.juniorFee ?? config.fee }} chosen={view.split(':')[1]} onClose={onClose} />
   return (

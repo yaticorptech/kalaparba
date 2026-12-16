@@ -46,7 +46,7 @@ paid shows to the organisers as **Payment not completed** and does not stop the 
 applying afresh.
 
 - **Fees and deadline**: `applicationFee` (senior category, 18 and above), `juniorFee` (junior
-  category, 10 to 17), `mehendiFee` (the Mehendi competition, below), `stallFee` (a stall, below) and `applyDeadline`. They are written in **two** places, because the two
+  category, 10 to 17), `mehendiFee` (the Mehendi competition, below), `stallFee` (a stall, below), `applyDeadline` and `mehendiDeadline` (the Mehendi competition's own last date). They are written in **two** places, because the two
   parts are deployed separately: `frontend/src/data/site.js` (what the site shows) and
   `backend/settings.mjs` (what the server charges and enforces). Change both together and
   deploy both; `npm test` fails while they disagree. The server refuses applications after the deadline.
@@ -131,7 +131,7 @@ opened it, and goes back to `/` when it closes. Only students of classes 3 to 12
 ### The Mehendi competition
 
 A competition of its own, beside the art competition: mehendi artists of any age register online
-and pay a registration fee (`mehendiFee`, ₹500). It has its own block on the page, after the art
+and pay a registration fee (`mehendiFee`, ₹350). It has its own block on the page, after the art
 competition (`frontend/src/sections/Mehendi.jsx`), and its registration has the address `/mehendi`
 for posters and shared links (also `/?apply=form:mehendi`). The form itself is shared with the
 Rangoli competition: `frontend/src/apply/CompetitionForm.jsx`.
@@ -139,7 +139,8 @@ Rangoli competition: `frontend/src/apply/CompetitionForm.jsx`.
 - **The form** is one screen: name, date of birth, mobile number, email, city and state. There is
   nothing to upload. Then the fee is paid exactly as an art entry's is, and the artist gets a
   registration number such as `MH27-5PK3ZA`. With that number and their mobile number,
-  **Check your status** shows that they are registered. There is no e-certificate for it.
+  **Check your status** shows that they are registered. There is no e-certificate for it: the page
+  says a certificate will be provided, and the organisers give that one themselves.
 - **On the server** a registration is an application of the category `mehendi`, so payments, the
   Razorpay webhook, the status check and the spreadsheet all work as they do for the art
   competition. Any age is accepted; one paid registration per mobile number. The same person may
@@ -147,7 +148,12 @@ Rangoli competition: `frontend/src/apply/CompetitionForm.jsx`.
 - **Organisers** see Mehendi registrations on the **Applications** page, under their own
   **Mehendi competition** button and marked **Mehendi** in the list. They have no artworks and no
   jury decision; the decision buttons are there only for the organisers' own records.
-- **Last date**: the same `applyDeadline` as the art competition.
+- **Last date**: its own, `mehendiDeadline` (6 January 2027), later than the art competition's.
+  Like the fees it is written in `frontend/src/data/site.js` and `backend/settings.mjs`; the day as
+  the card words it is `deadline` in `frontend/src/data/mehendi.js`, and the terms page names it too.
+  After the art competition closes, the Mehendi card and its form at `/mehendi` go on working.
+- **What to bring**: artists bring their own mehendi cones. The card on the page, the form and the
+  receipt after payment all say so.
 - **Still to come from the organisers**: the day and time, the prize amounts and the guidelines.
   The page says they will be shared shortly. Wording, English and Kannada:
   `frontend/src/data/mehendi.js`.
@@ -179,8 +185,8 @@ links (also `/?apply=form:rangoli`).
 
 ### Booking a stall
 
-A stall at Kadri Park for all three days: one table and one chair, with breakfast, lunch and
-evening tea, for the stall fee (`stallFee`, ₹5,000). It has its own block on the page, after the
+A stall at Kadri Park for all three days: a space with one table and one chair (the organisers
+put up no stall structure, and the page says so), with breakfast, lunch and evening tea, for the stall fee (`stallFee`, ₹3,000). It has its own block on the page, after the
 Rangoli competition (`frontend/src/sections/Stall.jsx`), and its form has the address `/stall`
 for posters and shared links (also `/?apply=form:stall`).
 

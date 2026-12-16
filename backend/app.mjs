@@ -226,6 +226,10 @@ export function createApp(config, { store: given, now = () => new Date(), fetchI
   const isOpen = () => config.paymentMode !== 'off' && now() <= config.deadline
   // Nothing is paid for the Rangoli competition, so it does not depend on payments being switched on.
   const rangoliOpen = () => now() <= config.deadline
+  // The Mehendi competition has a last date of its own, later than the art competition's.
+  const mehendiDeadline = config.mehendiDeadline ?? config.deadline
+  const mehendiOpen = () => config.paymentMode !== 'off' && now() <= mehendiDeadline
+  const openFor = (category) => (category === 'rangoli' ? rangoliOpen() : category === 'mehendi' ? mehendiOpen() : isOpen())
   const recordOpen = () => now() <= config.recordDeadline
   /** What someone sees after registering for the record event. */
   const recordReceipt = (row) => ({ ref: row.ref, kind: row.kind, name: row.name, students: row.students })
@@ -338,6 +342,7 @@ export function createApp(config, { store: given, now = () => new Date(), fetchI
       paymentMode: config.paymentMode,
       media: MEDIA,
       rangoli: { open: rangoliOpen() },
+      mehendi: { open: mehendiOpen(), deadline: mehendiDeadline.toISOString() },
       // The record event takes names without a fee, so it does not depend on payments being switched on.
       record: { open: recordOpen(), deadline: config.recordDeadline.toISOString(), places: config.recordPlaces },
     })
@@ -379,7 +384,7 @@ export function createApp(config, { store: given, now = () => new Date(), fetchI
   }).fields([1, 2, 3].map((n) => ({ name: `photo${n}`, maxCount: 1 })))
 
   app.post('/api/applications', rateLimit({ max: 8, windowMs: 60 * 60 * 1000 }), upload, async (req, res) => {
-    if (!(req.body?.category === 'rangoli' ? rangoliOpen() : isOpen())) return res.status(403).json({ error: 'closed' })
+    if (!openFor(req.body?.category)) return res.status(403).json({ error: 'closed' })
     const result = validate(req.body ?? {}, req.files, now())
     if (result.fields) return res.status(400).json({ error: 'validation', fields: result.fields })
     const { values, artworks } = result

@@ -12,9 +12,9 @@ export const site = {
   applicationFee: 1000, // senior category: 18 and above
   juniorFee: 500, // junior category: 10 to 17
   // Registration fee for the Mehendi competition (open to every age). Also in backend/settings.mjs.
-  mehendiFee: 500,
+  mehendiFee: 350,
   // Fee for a stall at Kadri Park for all three days. Also in backend/settings.mjs.
-  stallFee: 5000,
+  stallFee: 3000,
 
   phone: '9916777241',
   phoneDisplay: '99167 77241',
@@ -32,6 +32,9 @@ export const site = {
   eventStart: '2027-01-08T09:30:00+05:30',
   eventEnd: '2027-01-10T21:00:00+05:30',
   applyDeadline: '2026-12-28T23:59:59+05:30',
+  // Last moment to register for the Mehendi competition, which stays open after the art competition
+  // has closed. Also in backend/settings.mjs; the day as the page words it is in src/data/mehendi.js.
+  mehendiDeadline: '2027-01-06T23:59:59+05:30',
   // Last moment to register for the Golden Book of World Records event (free). Also in backend/settings.mjs.
   recordDeadline: '2026-12-28T23:59:59+05:30',
 

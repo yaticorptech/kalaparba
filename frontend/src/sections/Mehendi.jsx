@@ -1,4 +1,4 @@
-import { CalendarDays, Laptop, MapPin, Megaphone, Trophy } from 'lucide-react'
+import { Award, CalendarDays, Cone, Laptop, MapPin, Megaphone, Trophy } from 'lucide-react'
 import CompetitionCard from '../components/CompetitionCard'
 import PaintEdge from '../components/PaintEdge'
 import Reveal from '../components/Reveal'
@@ -8,7 +8,7 @@ import { mehendi } from '../data/mehendi'
 import { site } from '../data/site'
 import { useLang } from '../lib/lang'
 
-const FACT_ICONS = { where: MapPin, when: CalendarDays, prizes: Trophy, register: Laptop }
+const FACT_ICONS = { where: MapPin, when: CalendarDays, prizes: Trophy, certificate: Award, register: Laptop, bring: Cone }
 
 /**
  * The Mehendi competition: a competition of its own beside the art competition, held at
@@ -45,7 +45,7 @@ export default function Mehendi() {
           </Reveal>
 
           <Reveal delay={90}>
-            <CompetitionCard event={mehendi} category="mehendi" price={`₹${site.mehendiFee.toLocaleString('en-IN')}`} icons={FACT_ICONS} shadow="var(--color-berry)" />
+            <CompetitionCard event={mehendi} category="mehendi" price={`₹${site.mehendiFee.toLocaleString('en-IN')}`} icons={FACT_ICONS} shadow="var(--color-berry)" deadline={site.mehendiDeadline} />
           </Reveal>
         </div>
       </div>

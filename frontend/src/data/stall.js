@@ -21,7 +21,8 @@ export const stall = {
   facts: [
     { key: 'where', en: { label: 'Where', value: 'Kadri Park, Mangaluru' }, kn: { label: 'ಸ್ಥಳ', value: 'ಕದ್ರಿ ಪಾರ್ಕ್, ಮಂಗಳೂರು' } },
     { key: 'when', en: { label: 'When', value: '8 to 10 January 2027' }, kn: { label: 'ಯಾವಾಗ', value: '2027ರ ಜನವರಿ 8ರಿಂದ 10' } },
-    { key: 'provided', en: { label: 'Provided', value: 'One table and one chair' }, kn: { label: 'ಒದಗಿಸಲಾಗುವುದು', value: 'ಒಂದು ಮೇಜು ಮತ್ತು ಒಂದು ಕುರ್ಚಿ' } },
+    // The organisers put up no stall: what is booked is a space, with a table and a chair on it.
+    { key: 'provided', en: { label: 'Provided', value: 'Space only, with one table and one chair' }, kn: { label: 'ಒದಗಿಸಲಾಗುವುದು', value: 'ಸ್ಥಳ ಮಾತ್ರ, ಒಂದು ಮೇಜು ಮತ್ತು ಒಂದು ಕುರ್ಚಿಯೊಂದಿಗೆ' } },
     {
       key: 'food',
       en: { label: 'Complimentary', value: 'Breakfast, lunch and evening tea on all three days' },
@@ -35,8 +36,8 @@ export const stall = {
     { key: 'register', en: { label: 'Booking', value: 'Online, on this website' }, kn: { label: 'ನೋಂದಣಿ', value: 'ಆನ್‌ಲೈನ್, ಈ ಜಾಲತಾಣದಲ್ಲಿ' } },
   ],
   note: {
-    en: `Want to know more before you book? Call the organisers on ${site.phoneDisplay}.`,
-    kn: `ನೋಂದಾಯಿಸುವ ಮೊದಲು ಹೆಚ್ಚಿನ ಮಾಹಿತಿ ಬೇಕೆ? ಆಯೋಜಕರಿಗೆ ${site.phoneDisplay} ಸಂಖ್ಯೆಗೆ ಕರೆ ಮಾಡಿ.`,
+    en: `A stall structure is not provided: you get a space at the venue with one table and one chair. Want to know more before you book? Call the organisers on ${site.phoneDisplay}.`,
+    kn: `ಮಳಿಗೆಯ ರಚನೆಯನ್ನು (ಸ್ಟಾಲ್) ಒದಗಿಸುವುದಿಲ್ಲ: ಒಂದು ಮೇಜು ಮತ್ತು ಒಂದು ಕುರ್ಚಿಯೊಂದಿಗೆ ಸ್ಥಳವನ್ನು ಮಾತ್ರ ನೀಡಲಾಗುವುದು. ನೋಂದಾಯಿಸುವ ಮೊದಲು ಹೆಚ್ಚಿನ ಮಾಹಿತಿ ಬೇಕೆ? ಆಯೋಜಕರಿಗೆ ${site.phoneDisplay} ಸಂಖ್ಯೆಗೆ ಕರೆ ಮಾಡಿ.`,
   },
   deadlineLabel: { en: 'Last date to book', kn: 'ನೋಂದಣಿಗೆ ಕೊನೆಯ ದಿನ' },
   closed: { en: 'Stall booking has closed', kn: 'ಮಳಿಗೆ ನೋಂದಣಿ ಮುಕ್ತಾಯವಾಗಿದೆ' },
@@ -45,8 +46,8 @@ export const stall = {
   form: {
     title: { en: 'Stall registration', kn: 'ಮಳಿಗೆ ನೋಂದಣಿ' },
     about: {
-      en: (fee) => `A stall at Kala Parba, Kadri Park, Mangaluru, for all three days: 8 to 10 January 2027. Fill in your details and pay the stall fee of ${fee} to book it.`,
-      kn: (fee) => `ಮಂಗಳೂರಿನ ಕದ್ರಿ ಪಾರ್ಕ್‌ನಲ್ಲಿ ಕಲಾಪರ್ಬದ ಮೂರೂ ದಿನಗಳಿಗೆ (2027ರ ಜನವರಿ 8ರಿಂದ 10) ಒಂದು ಮಳಿಗೆ. ಕಾಯ್ದಿರಿಸಲು ನಿಮ್ಮ ವಿವರ ತುಂಬಿ, ${fee} ಮಳಿಗೆ ಶುಲ್ಕ ಪಾವತಿಸಿ.`,
+      en: (fee) => `A space for your stall at Kala Parba, Kadri Park, Mangaluru, for all three days: 8 to 10 January 2027. You get the space with one table and one chair; a stall structure is not provided. Fill in your details and pay the stall fee of ${fee} to book it.`,
+      kn: (fee) => `ಮಂಗಳೂರಿನ ಕದ್ರಿ ಪಾರ್ಕ್‌ನಲ್ಲಿ ಕಲಾಪರ್ಬದ ಮೂರೂ ದಿನಗಳಿಗೆ (2027ರ ಜನವರಿ 8ರಿಂದ 10) ನಿಮ್ಮ ಮಳಿಗೆಗೆ ಸ್ಥಳ. ಒಂದು ಮೇಜು ಮತ್ತು ಒಂದು ಕುರ್ಚಿಯೊಂದಿಗೆ ಸ್ಥಳವನ್ನು ನೀಡಲಾಗುವುದು; ಮಳಿಗೆಯ ರಚನೆಯನ್ನು (ಸ್ಟಾಲ್) ಒದಗಿಸುವುದಿಲ್ಲ. ಕಾಯ್ದಿರಿಸಲು ನಿಮ್ಮ ವಿವರ ತುಂಬಿ, ${fee} ಮಳಿಗೆ ಶುಲ್ಕ ಪಾವತಿಸಿ.`,
     },
     groups: {
       artist: { en: 'Your stall', kn: 'ನಿಮ್ಮ ಮಳಿಗೆ' },
@@ -67,8 +68,8 @@ export const stall = {
       },
     },
     feeNote: {
-      en: 'For all three days, with one table, one chair, and breakfast, lunch and evening tea. Paid through Razorpay by UPI, card or net banking. Your stall is booked once the fee is paid.',
-      kn: 'ಮೂರೂ ದಿನಗಳಿಗೆ; ಒಂದು ಮೇಜು, ಒಂದು ಕುರ್ಚಿ ಹಾಗೂ ಉಪಾಹಾರ, ಮಧ್ಯಾಹ್ನದ ಊಟ ಮತ್ತು ಸಂಜೆಯ ಚಹಾ ಸೇರಿ. ರೇಜರ್‌ಪೇ ಮೂಲಕ UPI, ಕಾರ್ಡ್ ಅಥವಾ ನೆಟ್ ಬ್ಯಾಂಕಿಂಗ್‌ನಲ್ಲಿ ಪಾವತಿ. ಶುಲ್ಕ ಪಾವತಿಯಾದ ನಂತರ ನಿಮ್ಮ ಮಳಿಗೆಯನ್ನು ಕಾಯ್ದಿರಿಸಲಾಗುತ್ತದೆ.',
+      en: 'For all three days: a space with one table and one chair (no stall structure), and breakfast, lunch and evening tea. Paid through Razorpay by UPI, card or net banking. Your stall is booked once the fee is paid.',
+      kn: 'ಮೂರೂ ದಿನಗಳಿಗೆ: ಒಂದು ಮೇಜು ಮತ್ತು ಒಂದು ಕುರ್ಚಿಯೊಂದಿಗೆ ಸ್ಥಳ (ಮಳಿಗೆಯ ರಚನೆ ಇಲ್ಲ), ಹಾಗೂ ಉಪಾಹಾರ, ಮಧ್ಯಾಹ್ನದ ಊಟ ಮತ್ತು ಸಂಜೆಯ ಚಹಾ. ರೇಜರ್‌ಪೇ ಮೂಲಕ UPI, ಕಾರ್ಡ್ ಅಥವಾ ನೆಟ್ ಬ್ಯಾಂಕಿಂಗ್‌ನಲ್ಲಿ ಪಾವತಿ. ಶುಲ್ಕ ಪಾವತಿಯಾದ ನಂತರ ನಿಮ್ಮ ಮಳಿಗೆಯನ್ನು ಕಾಯ್ದಿರಿಸಲಾಗುತ್ತದೆ.',
     },
     agree: {
       en: 'I am booking a stall at Kala Parba 2027 and accept the rules the organisers set for stalls.',
@@ -113,12 +114,12 @@ export const stall = {
     },
     steps: [
       {
-        en: 'The organisers will contact you with the details of your stall: where it is, and when to set up.',
-        kn: 'ನಿಮ್ಮ ಮಳಿಗೆಯ ವಿವರಗಳೊಂದಿಗೆ ಆಯೋಜಕರು ನಿಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸುತ್ತಾರೆ: ಅದು ಎಲ್ಲಿದೆ ಮತ್ತು ಯಾವಾಗ ಸಿದ್ಧಪಡಿಸಬೇಕು.',
+        en: 'The organisers will contact you with the details of your space: where it is, and when to set up.',
+        kn: 'ನಿಮ್ಮ ಸ್ಥಳದ ವಿವರಗಳೊಂದಿಗೆ ಆಯೋಜಕರು ನಿಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸುತ್ತಾರೆ: ಅದು ಎಲ್ಲಿದೆ ಮತ್ತು ಯಾವಾಗ ಸಿದ್ಧಪಡಿಸಬೇಕು.',
       },
       {
-        en: 'Come to Kadri Park, Mangaluru, with your booking number. One table and one chair will be provided.',
-        kn: 'ನಿಮ್ಮ ನೋಂದಣಿ ಸಂಖ್ಯೆಯೊಂದಿಗೆ ಮಂಗಳೂರಿನ ಕದ್ರಿ ಪಾರ್ಕ್‌ಗೆ ಬನ್ನಿ. ಒಂದು ಮೇಜು ಮತ್ತು ಒಂದು ಕುರ್ಚಿ ಒದಗಿಸಲಾಗುವುದು.',
+        en: 'Come to Kadri Park, Mangaluru, with your booking number. You will be given a space with one table and one chair; a stall structure is not provided.',
+        kn: 'ನಿಮ್ಮ ನೋಂದಣಿ ಸಂಖ್ಯೆಯೊಂದಿಗೆ ಮಂಗಳೂರಿನ ಕದ್ರಿ ಪಾರ್ಕ್‌ಗೆ ಬನ್ನಿ. ಒಂದು ಮೇಜು ಮತ್ತು ಒಂದು ಕುರ್ಚಿಯೊಂದಿಗೆ ಸ್ಥಳವನ್ನು ನೀಡಲಾಗುವುದು; ಮಳಿಗೆಯ ರಚನೆಯನ್ನು (ಸ್ಟಾಲ್) ಒದಗಿಸುವುದಿಲ್ಲ.',
       },
     ],
   },

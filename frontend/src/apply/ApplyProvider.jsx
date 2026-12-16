@@ -4,7 +4,7 @@ import { api } from '../lib/api'
 // The form is only downloaded when someone opens it.
 const ApplyDialog = lazy(() => import('./ApplyDialog'))
 
-const ApplyContext = createContext({ ready: false, online: false, hasServer: false, recordOpen: false, rangoliOpen: false, openForm() {}, openStatus() {}, openRecord() {} })
+const ApplyContext = createContext({ ready: false, online: false, hasServer: false, recordOpen: false, rangoliOpen: false, mehendiOpen: false, openForm() {}, openStatus() {}, openRecord() {} })
 
 // Each competition's form has an address of its own, for advertisements and shared links:
 // /senior and /junior for the art competition, /mehendi and /rangoli for those competitions, /stall for
@@ -116,6 +116,9 @@ export function ApplyProvider({ children }) {
       recordOpen: config === null || Boolean(config?.record?.open),
       // The Rangoli competition is free too, and is open on the same terms.
       rangoliOpen: config === null || Boolean(config?.rangoli?.open),
+      // The Mehendi competition has a last date of its own, later than the art competition's. (A server
+      // that does not say so yet is one that still closes them together.)
+      mehendiOpen: config === null || Boolean(config?.mehendi?.open ?? config?.open),
       // With 'senior' or 'junior' the form opens for that competition, with 'mehendi' or 'rangoli' that
       // competition's registration, and with 'stall' the stall booking; without, the date of birth decides between senior and junior.
       // (Buttons also call this with their click event, which is ignored.)

@@ -39,6 +39,7 @@ export function loadConfig(env = process.env) {
     mehendiFeeRupees: settings.mehendiFee,
     stallFeeRupees: settings.stallFee,
     deadline: new Date(settings.applyDeadline),
+    mehendiDeadline: new Date(settings.mehendiDeadline),
     recordDeadline: new Date(settings.recordDeadline),
     recordPlaces: settings.recordPlaces,
     // The organisers' user ID (an email address, say). Capitals do not matter. If unset, the password alone signs in.

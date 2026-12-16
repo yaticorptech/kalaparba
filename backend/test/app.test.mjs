@@ -34,9 +34,10 @@ async function start(overrides = {}, deps = {}) {
     trustProxy: false,
     feeRupees: 1000,
     juniorFeeRupees: 500,
-    mehendiFeeRupees: 500,
-    stallFeeRupees: 5000,
+    mehendiFeeRupees: 350,
+    stallFeeRupees: 3000,
     deadline: new Date('2026-12-21T23:59:59+05:30'),
+    mehendiDeadline: new Date('2026-12-30T23:59:59+05:30'),
     recordDeadline: new Date('2026-12-21T23:59:59+05:30'),
     recordPlaces: 1400,
     adminPassword: 'organiser-pass',
@@ -240,18 +241,34 @@ describe('the Mehendi competition', () => {
 
   test('is registered for with no photographs, at its own fee, and gets a number of its own', async () => {
     const { call, store, dataDir } = await start()
-    assert.equal((await call('GET', '/api/config')).json.mehendiFee, 500)
+    assert.equal((await call('GET', '/api/config')).json.mehendiFee, 350)
 
     const created = await call('POST', '/api/applications', { body: mehendi() })
     assert.equal(created.status, 201)
     assert.match(created.json.ref, /^MH27-[A-Z2-9]{6}$/)
     assert.equal(created.json.category, 'mehendi')
-    assert.deepEqual(created.json.payment, { status: 'pending', amount: 500, paidAt: null, paymentId: null, mode: null })
+    assert.deepEqual(created.json.payment, { status: 'pending', amount: 350, paidAt: null, paymentId: null, mode: null })
 
     const saved = await store.applications.byRef(created.json.ref)
     assert.equal(saved.medium, '')
     assert.deepEqual(saved.artworks, [])
     assert.equal(fs.existsSync(path.join(dataDir, 'uploads', created.json.ref)), false, 'no folder is made for photographs that will never come')
+  })
+
+  test('stays open after the art competition has closed, until its own last date', async () => {
+    const { call, clock } = await start()
+    clock.now = new Date('2026-12-22T00:00:01+05:30')
+    const config = (await call('GET', '/api/config')).json
+    assert.equal(config.open, false)
+    assert.deepEqual(config.mehendi, { open: true, deadline: new Date('2026-12-30T23:59:59+05:30').toISOString() })
+    assert.equal((await call('POST', '/api/applications', { body: form() })).status, 403, 'the art competition has closed')
+    assert.equal((await call('POST', '/api/applications', { body: mehendi() })).status, 201)
+
+    clock.now = new Date('2026-12-31T00:00:01+05:30')
+    assert.equal((await call('GET', '/api/config')).json.mehendi.open, false)
+    const late = await call('POST', '/api/applications', { body: mehendi({ phone: '98450 33333' }) })
+    assert.equal(late.status, 403)
+    assert.equal(late.json.error, 'closed')
   })
 
   test('is open to every age, and still asks for everything else', async () => {
@@ -271,7 +288,7 @@ describe('the Mehendi competition', () => {
     const created = (await call('POST', '/api/applications', { body: mehendi() })).json
     const token = { 'x-application-token': created.token }
     const order = await call('POST', `/api/applications/${created.ref}/order`, { headers: token })
-    assert.equal(order.json.amount, 50000)
+    assert.equal(order.json.amount, 35000)
     assert.equal((await call('POST', `/api/applications/${created.ref}/test-pay`, { headers: token })).json.payment.status, 'paid')
 
     assert.equal((await call('POST', '/api/applications', { body: mehendi() })).json.error, 'duplicate', 'a second Mehendi entry from the same phone')
@@ -305,13 +322,13 @@ describe('booking a stall', () => {
 
   test('is booked with no date of birth and no photographs, at the stall fee, and gets a number of its own', async () => {
     const { call, store, dataDir } = await start()
-    assert.equal((await call('GET', '/api/config')).json.stallFee, 5000)
+    assert.equal((await call('GET', '/api/config')).json.stallFee, 3000)
 
     const created = await call('POST', '/api/applications', { body: stall() })
     assert.equal(created.status, 201)
     assert.match(created.json.ref, /^ST27-[A-Z2-9]{6}$/)
     assert.equal(created.json.category, 'stall')
-    assert.deepEqual(created.json.payment, { status: 'pending', amount: 5000, paidAt: null, paymentId: null, mode: null })
+    assert.deepEqual(created.json.payment, { status: 'pending', amount: 3000, paidAt: null, paymentId: null, mode: null })
 
     const saved = await store.applications.byRef(created.json.ref)
     assert.equal(saved.business, 'Henna House')
@@ -337,7 +354,7 @@ describe('booking a stall', () => {
     const headers = await adminLogin(call)
     const created = (await call('POST', '/api/applications', { body: stall() })).json
     const token = { 'x-application-token': created.token }
-    assert.equal((await call('POST', `/api/applications/${created.ref}/order`, { headers: token })).json.amount, 500000)
+    assert.equal((await call('POST', `/api/applications/${created.ref}/order`, { headers: token })).json.amount, 300000)
     assert.equal((await call('POST', '/api/status', { body: { ref: created.ref, phone: '9845012345' } })).status, 404, 'not booked until the fee is paid')
     assert.equal((await call('POST', `/api/applications/${created.ref}/test-pay`, { headers: token })).json.payment.status, 'paid')
 
@@ -350,7 +367,7 @@ describe('booking a stall', () => {
 
     const status = await call('POST', '/api/status', { body: { ref: created.ref, phone: '9845012345' } })
     assert.equal(status.json.category, 'stall')
-    assert.equal(status.json.payment.amount, 5000)
+    assert.equal(status.json.payment.amount, 3000)
 
     const list = (await call('GET', '/api/admin/applications', { headers })).json
     const listed = list.applications.find((item) => item.ref === created.ref)
@@ -364,7 +381,7 @@ describe('booking a stall', () => {
 
     const csv = (await call('GET', '/api/admin/export.csv', { headers })).text
     assert.match(csv.split('\r\n')[0], /,Stall or business name$/)
-    assert.match(csv, new RegExp(`${created.ref},[^\n]*,,stall,[^\n]*,paid,5000,[^\n]*,Henna House\r\n`))
+    assert.match(csv, new RegExp(`${created.ref},[^\n]*,,stall,[^\n]*,paid,3000,[^\n]*,Henna House\r\n`))
   })
 
   test('closes with the art competition: after the last date, or while payments are off', async () => {
@@ -980,6 +997,7 @@ describe('running apart from the website', () => {
     assert.equal(settings.mehendiFee, site.mehendiFee)
     assert.equal(settings.stallFee, site.stallFee)
     assert.equal(settings.applyDeadline, site.applyDeadline)
+    assert.equal(settings.mehendiDeadline, site.mehendiDeadline)
     assert.equal(settings.recordDeadline, site.recordDeadline)
   })
 })

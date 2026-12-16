@@ -12,12 +12,14 @@ const FACT_COLOURS = ['bg-azure text-white', 'bg-leaf text-ink', 'bg-sun text-in
  * it costs, its facts, the note about what is still to come, the last date and the button that
  * opens its registration. `event` is its wording, `category` its name on the server, `price`
  * what to show as the cost, `icons` an icon for each fact by its key, and `shadow` the colour
- * of the button's offset shadow. Someone who came in by the competition's address and closes
- * the form is left at this card.
+ * of the button's offset shadow. `deadline` is its last moment to register, for a competition
+ * that closes on a day of its own (its wording then has that day as `event.deadline`); without
+ * it, the art competition's last date applies. Someone who came in by the competition's
+ * address and closes the form is left at this card.
  */
-export default function CompetitionCard({ event, category, price, icons, shadow }) {
+export default function CompetitionCard({ event, category, price, icons, shadow, deadline = site.applyDeadline }) {
   const { t } = useLang()
-  const open = Date.now() <= new Date(site.applyDeadline).getTime()
+  const open = Date.now() <= new Date(deadline).getTime()
 
   return (
     <article id={`category-${category}`} className="pane scroll-mt-28 overflow-hidden rounded-[2rem] bg-white">
@@ -57,7 +59,7 @@ export default function CompetitionCard({ event, category, price, icons, shadow 
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold">
             <CalendarClock aria-hidden="true" className="size-4 shrink-0" />
             <span className="uppercase tracking-[0.12em] text-ink/60">{t(event.deadlineLabel)}</span>
-            <span className="font-display text-base font-extrabold">{t(apply.deadline)}</span>
+            <span className="font-display text-base font-extrabold">{t(event.deadline ?? apply.deadline)}</span>
           </p>
           {open ? (
             <div className="mt-4 pb-1.5 pr-1.5">

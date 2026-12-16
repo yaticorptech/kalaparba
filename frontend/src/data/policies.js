@@ -108,7 +108,7 @@ export const policies = {
             p(`Junior category: ${JUNIOR} for each application.`, `ಕಿರಿಯರ ವಿಭಾಗ: ಪ್ರತಿ ಅರ್ಜಿಗೆ ${JUNIOR}.`),
             p(`Mehendi competition: ${MEHENDI} for each registration.`, `ಮೆಹೆಂದಿ ಸ್ಪರ್ಧೆ: ಪ್ರತಿ ನೋಂದಣಿಗೆ ${MEHENDI}.`),
             p('Rangoli competition: registration is free.', 'ರಂಗೋಲಿ ಸ್ಪರ್ಧೆ: ನೋಂದಣಿ ಉಚಿತ.'),
-            p(`A stall at Kadri Park: ${STALL} for all three days.`, `ಕದ್ರಿ ಪಾರ್ಕ್‌ನಲ್ಲಿ ಮಳಿಗೆ: ಮೂರೂ ದಿನಗಳಿಗೆ ${STALL}.`),
+            p(`A space for a stall at Kadri Park, with one table and one chair (no stall structure): ${STALL} for all three days.`, `ಕದ್ರಿ ಪಾರ್ಕ್‌ನಲ್ಲಿ ಮಳಿಗೆಗೆ ಸ್ಥಳ, ಒಂದು ಮೇಜು ಮತ್ತು ಒಂದು ಕುರ್ಚಿಯೊಂದಿಗೆ (ಮಳಿಗೆಯ ರಚನೆ ಇಲ್ಲ): ಮೂರೂ ದಿನಗಳಿಗೆ ${STALL}.`),
           ),
           p(
             'Fees are in Indian rupees and are paid online on this website through Razorpay, by UPI, card or net banking. We do not see or store your card, UPI or bank details. Your application is complete only when the fee is paid.',
@@ -123,6 +123,10 @@ export const policies = {
           p(
             'The last date to apply and pay is 28 December 2026 (Indian time). Applications are not accepted after that.',
             'ಅರ್ಜಿ ಸಲ್ಲಿಸಿ ಶುಲ್ಕ ಪಾವತಿಸಲು ಕೊನೆಯ ದಿನ 28 ಡಿಸೆಂಬರ್ 2026 (ಭಾರತೀಯ ಕಾಲಮಾನ). ಆ ನಂತರ ಅರ್ಜಿಗಳನ್ನು ಸ್ವೀಕರಿಸಲಾಗುವುದಿಲ್ಲ.',
+          ),
+          p(
+            'For the Mehendi competition, the last date to register and pay is 6 January 2027 (Indian time).',
+            'ಮೆಹೆಂದಿ ಸ್ಪರ್ಧೆಗೆ ನೋಂದಾಯಿಸಿ ಶುಲ್ಕ ಪಾವತಿಸಲು ಕೊನೆಯ ದಿನ 6 ಜನವರಿ 2027 (ಭಾರತೀಯ ಕಾಲಮಾನ).',
           ),
         ],
       },

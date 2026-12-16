@@ -2,7 +2,7 @@
 // form and the receipt. Each entry is { en, kn }. Registration is free, so there is
 // no payment step; what is the same as the Mehendi competition's wording is taken
 // from there. The last date is the art competition's (`apply.deadline` in src/data/content.js).
-import { mehendi } from './mehendi'
+import { mehendi, venueSteps } from './mehendi'
 
 // The one rule the organisers want every artist to know before they register: no rangoli of
 // gods. It is put as a request, politely, everywhere it appears.
@@ -65,7 +65,7 @@ export const rangoli = {
     ...mehendi.done,
     // In place of the line that says how much was paid.
     free: { en: 'Free registration: there is nothing to pay.', kn: 'ಉಚಿತ ನೋಂದಣಿ: ಯಾವುದೇ ಶುಲ್ಕ ಪಾವತಿಸಬೇಕಿಲ್ಲ.' },
-    steps: [rule.text, ...mehendi.done.steps],
+    steps: [rule.text, ...venueSteps],
   },
 
   // Under "Check your status": only that the artist is in, and that nothing was charged.
