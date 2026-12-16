@@ -19,8 +19,8 @@ const SERIF = '"Instrument Serif", "Baloo Tamma 2", Georgia, serif'
 const SANS = '"Figtree", "Baloo Tamma 2", system-ui, sans-serif'
 
 export const CATEGORIES = {
-  senior: 'Senior Category (ages 18 and above)',
-  junior: 'Junior Category (ages 10 to 17)',
+  senior: 'Senior Category (age 18 and above)',
+  junior: 'Junior Category (age 10 to 17)',
 }
 
 /** A picture to draw, or nothing if it cannot be fetched: the certificate is still good without its emblems. */
@@ -118,8 +118,8 @@ export async function drawCertificate(application) {
   c.textBaseline = 'alphabetic'
   const mid = W / 2
 
-  // Who gives it, and with whom. Left of the organisers' name: their own seal. Right of it, in a
-  // row: the Government of Karnataka seal, the Karavali Utsava logo and the S. L. Shet logo.
+  // Who gives it, and with whom. Left of the organisers' name: their own seal. Right of it: the
+  // Government of Karnataka seal and the Karavali Utsava logo, with the S. L. Shet logo below them.
   const ROW = 283 // the height the logos are centred on
   if (seal) {
     const radius = 74
@@ -138,18 +138,32 @@ export async function drawCertificate(application) {
     c.arc(444, ROW, radius, 0, Math.PI * 2)
     c.stroke()
   }
-  // Each of the three is fitted into its own box (width, height); any that could not be loaded is left out
-  // and the others close up. The row starts just clear of the heading.
-  const row = [
-    [state, 108, 108],
-    [festival, 114, 122],
-    [partner, 164, 106],
-  ].filter(([img]) => img)
-  let x = 1482
-  for (const [img, wide, high] of row) {
-    const scale = Math.min(wide / img.width, high / img.height)
-    c.drawImage(img, x + (wide - img.width * scale) / 2, ROW - (img.height * scale) / 2, img.width * scale, img.height * scale)
-    x += wide + 14
+  // The two emblems stand side by side, and the S. L. Shet logo sits just below them, the whole group as
+  // tall as the fair's logo beside it. Each is fitted into its own box (width, height); any that could not
+  // be loaded is left out and the others close up.
+  {
+    const CENTRE = 1590 // the group is centred on this line, just clear of the heading
+    const fit = (img, wide, high, left, top) => {
+      const scale = Math.min(wide / img.width, high / img.height)
+      c.drawImage(img, left + (wide - img.width * scale) / 2, top + (high - img.height * scale) / 2, img.width * scale, img.height * scale)
+    }
+    const emblems = [
+      [state, 100, 100],
+      [festival, 96, 102],
+    ].filter(([img]) => img)
+    const BETWEEN = 14 // between the two emblems
+    const BELOW = 8 // between them and the logo under them
+    const [underWide, underHigh] = [200, 100]
+    const rowWide = emblems.reduce((sum, [, wide]) => sum + wide, 0) + BETWEEN * Math.max(0, emblems.length - 1)
+    const rowHigh = Math.max(0, ...emblems.map(([, , high]) => high))
+    const high = rowHigh + (emblems.length && partner ? BELOW : 0) + (partner ? underHigh : 0)
+    const top = ROW - high / 2
+    let x = CENTRE - rowWide / 2
+    for (const [img, wide, tall] of emblems) {
+      fit(img, wide, tall, x, top + (rowHigh - tall) / 2)
+      x += wide + BETWEEN
+    }
+    if (partner) fit(partner, underWide, underHigh, CENTRE - underWide / 2, top + high - underHigh)
   }
   text('SHARADHI PRATHISHTANA (R), MANGALURU', mid, 128, `700 27px ${SANS}`, INK, 5)
   text('presents', mid, 163, `italic 400 34px ${SERIF}`, INK)
@@ -164,7 +178,7 @@ export async function drawCertificate(application) {
   }
 
   // What it is.
-  text('Certificate of Participation', mid, 530, `400 132px ${SERIF}`, INK)
+  text('Certificate of Participation', mid, 522, `400 112px ${SERIF}`, INK)
   STROKES.forEach((colour, i) => {
     c.fillStyle = colour
     box(mid - 5 * 43 + i * 86 + 8, 560, 70, 12, 6)
@@ -190,24 +204,41 @@ export async function drawCertificate(application) {
     'of Kala Parba 2027 National Art Competition and Exhibition,',
     'Kadri Park, Mangaluru, 8, 9 and 10 January 2027.',
   ]
-  lines.forEach((line, i) => text(line, mid, 860 + i * 54, `500 38px ${SANS}`, INK))
-  // The name of the competition's awards, on a line of its own, as the organisers asked: a medal before
-  // it, and a line of gold running out to either side.
+  lines.forEach((line, i) => text(line, mid, 852 + i * 52, `500 38px ${SANS}`, INK))
+  // The name of the competition's awards, on a line of its own, as the organisers asked: in gold
+  // letters on a dark band, a medal before it, and a line of gold running out to either side.
   {
     const award = 'Late Raghunath Shet Awards'
-    const face = `italic 400 46px ${SERIF}`
+    const face = `italic 400 60px ${SERIF}`
     c.font = face
     const MEDAL = 50 // the room the medal takes, and the gap after it
-    const GAP = 16
+    const GAP = 18
+    const PAD = 40 // the band's own margin, left and right of the medal and the name
+    const [TOP, HIGH] = [982, 74]
     const wide = MEDAL + GAP + c.measureText(award).width
-    const from = mid - wide / 2
-    const to = mid + wide / 2
+    const from = mid - wide / 2 - PAD
+    const to = mid + wide / 2 + PAD
+    c.fillStyle = INK
+    box(from, TOP, to - from, HIGH, HIGH / 2)
+    c.fill()
+    c.lineWidth = 3
+    c.strokeStyle = SUN
+    box(from + 6, TOP + 6, to - from - 12, HIGH - 12, HIGH / 2 - 6)
+    c.stroke()
+    const gold = c.createLinearGradient(0, TOP + 12, 0, TOP + HIGH - 10)
+    gold.addColorStop(0, '#ffe58a')
+    gold.addColorStop(0.55, SUN)
+    gold.addColorStop(1, '#f0a800')
     c.textAlign = 'left'
-    text(award, from + MEDAL + GAP, 1034, face, INK)
+    text(award, from + PAD + MEDAL + GAP, TOP + 55, face, gold)
     c.textAlign = 'center'
 
-    // The medal: two ribbon tails, then a gold disc with a star on it.
-    const [mx, my] = [from + MEDAL / 2, 1008]
+    // The medal: two ribbon tails, then a gold disc with a star on it, drawn a little smaller than
+    // its measurements below so that it stays clear of the band's gold line.
+    c.save()
+    c.translate(from + PAD + MEDAL / 2, TOP + 29)
+    c.scale(0.8, 0.8)
+    const [mx, my] = [0, 0]
     c.lineJoin = 'round'
     c.lineWidth = 3.5
     c.strokeStyle = INK
@@ -240,6 +271,7 @@ export async function drawCertificate(application) {
     c.closePath()
     c.fillStyle = INK
     c.fill()
+    c.restore()
 
     // The gold lines: each fades away from the name, and ends in a small red diamond beside it.
     for (const [near, side] of [
@@ -263,7 +295,7 @@ export async function drawCertificate(application) {
 
   // The foot: the president's stamp and signature in the middle of a dashed line, with the
   // application number on one side of it and the day of issue on the other.
-  const STAMP = 236
+  const STAMP = 230
   c.setLineDash([14, 12])
   c.lineWidth = 3
   c.strokeStyle = 'rgba(14, 11, 38, 0.35)'
@@ -277,7 +309,7 @@ export async function drawCertificate(application) {
     c.stroke()
   }
   c.setLineDash([])
-  c.drawImage(stamp, mid - STAMP / 2, 1058, STAMP, STAMP)
+  c.drawImage(stamp, mid - STAMP / 2, 1066, STAMP, STAMP)
   const particular = (label, value, x) => {
     text(label, x, 1182, `700 22px ${SANS}`, 'rgba(14, 11, 38, 0.62)', 4)
     text(value, x, 1230, `800 36px ${DISPLAY}`, INK)
