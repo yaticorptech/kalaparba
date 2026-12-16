@@ -2,9 +2,33 @@
 // form, the payment step and the receipt. Each entry is { en, kn }.
 // The fee and the last date (`mehendiDeadline`) are in src/data/site.js (and
 // backend/settings.mjs); the last date is later than the art competition's.
+// The competition is on Sunday, 10 January 2027, from 2:30 to 4:00 PM: the card, the form, the
+// receipt and the Sunday programme (src/data/programme.js) all name that day and time.
 
-// What every competition held at the venue tells an artist after registering. The Rangoli
-// competition uses these as they are; the Mehendi competition has its own, further down.
+// For a competition at the venue whose day and time the organisers have not given yet. The
+// Rangoli competition uses these three as they are; the Mehendi competition has its own, below.
+export const venueNote = {
+  en: 'The day and time of the competition, and its guidelines, will be shared shortly.',
+  kn: 'ಸ್ಪರ್ಧೆಯ ದಿನ, ಸಮಯ ಮತ್ತು ನಿಯಮಗಳನ್ನು ಶೀಘ್ರದಲ್ಲೇ ತಿಳಿಸಲಾಗುವುದು.',
+}
+export const venueContactHint = {
+  en: 'The organisers use these to send you the guidelines and the day and time.',
+  kn: 'ನಿಯಮಗಳು, ದಿನ ಮತ್ತು ಸಮಯ ತಿಳಿಸಲು ಆಯೋಜಕರು ಇವುಗಳನ್ನು ಬಳಸುತ್ತಾರೆ.',
+}
+// The cash prizes, the same in the Mehendi and the Rangoli competition: ₹3,000, ₹2,000 and ₹1,000.
+// As a fact on the card, and as a sentence for the receipt.
+export const venuePrizes = {
+  fact: {
+    key: 'prizes',
+    // \u00a0 keeps each place on one line with its amount when the line wraps.
+    en: { label: 'Cash prizes', value: '1st\u00a0₹3,000 · 2nd\u00a0₹2,000 · 3rd\u00a0₹1,000' },
+    kn: { label: 'ನಗದು ಬಹುಮಾನ', value: 'ಪ್ರಥಮ\u00a0₹3,000 · ದ್ವಿತೀಯ\u00a0₹2,000 · ತೃತೀಯ\u00a0₹1,000' },
+  },
+  step: {
+    en: 'The cash prizes are ₹3,000 for 1st place, ₹2,000 for 2nd and ₹1,000 for 3rd.',
+    kn: 'ನಗದು ಬಹುಮಾನಗಳು: ಪ್ರಥಮ ₹3,000, ದ್ವಿತೀಯ ₹2,000, ತೃತೀಯ ₹1,000.',
+  },
+}
 export const venueSteps = [
   {
     en: 'The organisers will share the competition guidelines, with the day and time, shortly.',
@@ -21,8 +45,8 @@ export const mehendi = {
   title: { en: 'Mehendi Competition', kn: 'ಮೆಹೆಂದಿ ಸ್ಪರ್ಧೆ' },
   accent: { en: 'Mehendi', kn: 'ಮೆಹೆಂದಿ' },
   lead: {
-    en: 'Showcase your creativity and skill at the three-day Kala Parba at Kadri Park, Mangaluru. Compete with talented mehendi artists and win attractive cash prizes.',
-    kn: 'ಮಂಗಳೂರಿನ ಕದ್ರಿ ಪಾರ್ಕ್‌ನಲ್ಲಿ ನಡೆಯುವ ಮೂರು ದಿನಗಳ ಕಲಾಪರ್ಬದಲ್ಲಿ ನಿಮ್ಮ ಸೃಜನಶೀಲತೆ ಮತ್ತು ಕೌಶಲ್ಯವನ್ನು ಪ್ರದರ್ಶಿಸಿ. ಪ್ರತಿಭಾವಂತ ಮೆಹೆಂದಿ ಕಲಾವಿದರೊಂದಿಗೆ ಸ್ಪರ್ಧಿಸಿ, ಆಕರ್ಷಕ ನಗದು ಬಹುಮಾನ ಗೆಲ್ಲಿ.',
+    en: 'Showcase your creativity and skill at the three-day Kala Parba at Kadri Park, Mangaluru. Compete with talented mehendi artists and win cash prizes of ₹3,000, ₹2,000 and ₹1,000.',
+    kn: 'ಮಂಗಳೂರಿನ ಕದ್ರಿ ಪಾರ್ಕ್‌ನಲ್ಲಿ ನಡೆಯುವ ಮೂರು ದಿನಗಳ ಕಲಾಪರ್ಬದಲ್ಲಿ ನಿಮ್ಮ ಸೃಜನಶೀಲತೆ ಮತ್ತು ಕೌಶಲ್ಯವನ್ನು ಪ್ರದರ್ಶಿಸಿ. ಪ್ರತಿಭಾವಂತ ಮೆಹೆಂದಿ ಕಲಾವಿದರೊಂದಿಗೆ ಸ್ಪರ್ಧಿಸಿ, ₹3,000, ₹2,000 ಮತ್ತು ₹1,000 ನಗದು ಬಹುಮಾನ ಗೆಲ್ಲಿ.',
   },
   invite: { en: 'Spread the word and invite your talented friends!', kn: 'ಈ ಸುದ್ದಿಯನ್ನು ಹಂಚಿ, ನಿಮ್ಮ ಪ್ರತಿಭಾವಂತ ಗೆಳೆಯರನ್ನೂ ಆಹ್ವಾನಿಸಿ!' },
 
@@ -32,18 +56,18 @@ export const mehendi = {
   feeLabel: { en: 'Registration fee', kn: 'ನೋಂದಣಿ ಶುಲ್ಕ' },
   facts: [
     { key: 'where', en: { label: 'Where', value: 'Kadri Park, Mangaluru' }, kn: { label: 'ಸ್ಥಳ', value: 'ಕದ್ರಿ ಪಾರ್ಕ್, ಮಂಗಳೂರು' } },
-    { key: 'when', en: { label: 'When', value: 'During Kala Parba, 8 to 10 January 2027' }, kn: { label: 'ಯಾವಾಗ', value: 'ಕಲಾಪರ್ಬದ ವೇಳೆ, 2027ರ ಜನವರಿ 8ರಿಂದ 10' } },
-    { key: 'prizes', en: { label: 'Prizes', value: 'Attractive cash prizes for the winners' }, kn: { label: 'ಬಹುಮಾನ', value: 'ವಿಜೇತರಿಗೆ ಆಕರ್ಷಕ ನಗದು ಬಹುಮಾನಗಳು' } },
+    { key: 'when', en: { label: 'When', value: 'Sunday, 10 January 2027, 2:30 to 4:00 PM' }, kn: { label: 'ಯಾವಾಗ', value: '2027ರ ಜನವರಿ 10, ಭಾನುವಾರ, ಮಧ್ಯಾಹ್ನ 2:30ರಿಂದ 4:00' } },
+    venuePrizes.fact,
     // A certificate from the organisers, not the online e-certificate of the art competition.
     { key: 'certificate', en: { label: 'Certificate', value: 'A certificate will be provided' }, kn: { label: 'ಪ್ರಮಾಣಪತ್ರ', value: 'ಪ್ರಮಾಣಪತ್ರ ನೀಡಲಾಗುವುದು' } },
     { key: 'register', en: { label: 'Registration', value: 'Online only, and compulsory' }, kn: { label: 'ನೋಂದಣಿ', value: 'ಆನ್‌ಲೈನ್ ಮಾತ್ರ, ಕಡ್ಡಾಯ' } },
     // Cones are not given at the venue: every artist comes with their own.
     { key: 'bring', en: { label: 'What to bring', value: 'Your own mehendi cones' }, kn: { label: 'ಏನು ತರಬೇಕು', value: 'ನಿಮ್ಮದೇ ಮೆಹೆಂದಿ ಕೋನ್‌ಗಳು' } },
   ],
-  // The organisers have said the rest follows; nothing here promises a day or an amount.
+  // The day, the time and the prizes are given above; only the guidelines still follow.
   note: {
-    en: 'The day and time of the competition, and its guidelines, will be shared shortly.',
-    kn: 'ಸ್ಪರ್ಧೆಯ ದಿನ, ಸಮಯ ಮತ್ತು ನಿಯಮಗಳನ್ನು ಶೀಘ್ರದಲ್ಲೇ ತಿಳಿಸಲಾಗುವುದು.',
+    en: 'The guidelines of the competition will be shared shortly.',
+    kn: 'ಸ್ಪರ್ಧೆಯ ನಿಯಮಗಳನ್ನು ಶೀಘ್ರದಲ್ಲೇ ತಿಳಿಸಲಾಗುವುದು.',
   },
   deadlineLabel: { en: 'Last date to register', kn: 'ನೋಂದಣಿಗೆ ಕೊನೆಯ ದಿನ' },
   // The day in `site.mehendiDeadline`, as the card shows it.
@@ -53,13 +77,13 @@ export const mehendi = {
   form: {
     title: { en: 'Mehendi competition registration', kn: 'ಮೆಹೆಂದಿ ಸ್ಪರ್ಧೆ ನೋಂದಣಿ' },
     about: {
-      en: (fee) => `Mehendi Competition at Kadri Park, Mangaluru, during Kala Parba, 8 to 10 January 2027. Fill in your details and pay the registration fee of ${fee} to take part. Bring your own mehendi cones to the competition.`,
-      kn: (fee) => `ಕಲಾಪರ್ಬದ ವೇಳೆ (2027ರ ಜನವರಿ 8ರಿಂದ 10) ಮಂಗಳೂರಿನ ಕದ್ರಿ ಪಾರ್ಕ್‌ನಲ್ಲಿ ಮೆಹೆಂದಿ ಸ್ಪರ್ಧೆ. ಭಾಗವಹಿಸಲು ನಿಮ್ಮ ವಿವರ ತುಂಬಿ, ${fee} ನೋಂದಣಿ ಶುಲ್ಕ ಪಾವತಿಸಿ. ಸ್ಪರ್ಧೆಗೆ ನಿಮ್ಮದೇ ಮೆಹೆಂದಿ ಕೋನ್‌ಗಳನ್ನು ತನ್ನಿ.`,
+      en: (fee) => `Mehendi Competition at Kadri Park, Mangaluru, on Sunday, 10 January 2027, from 2:30 to 4:00 PM, during Kala Parba. Fill in your details and pay the registration fee of ${fee} to take part. Bring your own mehendi cones to the competition.`,
+      kn: (fee) => `ಕಲಾಪರ್ಬದ ವೇಳೆ, 2027ರ ಜನವರಿ 10ರ ಭಾನುವಾರ ಮಧ್ಯಾಹ್ನ 2:30ರಿಂದ 4:00ರವರೆಗೆ ಮಂಗಳೂರಿನ ಕದ್ರಿ ಪಾರ್ಕ್‌ನಲ್ಲಿ ಮೆಹೆಂದಿ ಸ್ಪರ್ಧೆ. ಭಾಗವಹಿಸಲು ನಿಮ್ಮ ವಿವರ ತುಂಬಿ, ${fee} ನೋಂದಣಿ ಶುಲ್ಕ ಪಾವತಿಸಿ. ಸ್ಪರ್ಧೆಗೆ ನಿಮ್ಮದೇ ಮೆಹೆಂದಿ ಕೋನ್‌ಗಳನ್ನು ತನ್ನಿ.`,
     },
     groups: {
       artist: { en: 'The artist', kn: 'ಕಲಾವಿದರ ವಿವರ' },
       contact: { en: 'How to reach you', kn: 'ಸಂಪರ್ಕ ವಿವರ' },
-      contactHint: { en: 'The organisers use these to send you the guidelines and the day and time.', kn: 'ನಿಯಮಗಳು, ದಿನ ಮತ್ತು ಸಮಯ ತಿಳಿಸಲು ಆಯೋಜಕರು ಇವುಗಳನ್ನು ಬಳಸುತ್ತಾರೆ.' },
+      contactHint: { en: 'The organisers use these to send you the guidelines.', kn: 'ನಿಯಮಗಳನ್ನು ತಿಳಿಸಲು ಆಯೋಜಕರು ಇವುಗಳನ್ನು ಬಳಸುತ್ತಾರೆ.' },
     },
     nameHint: { en: 'The name of the artist taking part.', kn: 'ಭಾಗವಹಿಸುವ ಕಲಾವಿದರ ಹೆಸರು.' },
     feeNote: {
@@ -108,14 +132,17 @@ export const mehendi = {
       kn: 'ಇದನ್ನು ಬರೆದಿಟ್ಟುಕೊಳ್ಳಿ ಅಥವಾ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ತೆಗೆದುಕೊಳ್ಳಿ; ಸ್ಪರ್ಧೆಗೆ ಬರುವಾಗ ತನ್ನಿ. ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯೊಂದಿಗೆ “ಸ್ಥಿತಿ ನೋಡಿ” ಅಡಿಯಲ್ಲಿ ನಿಮ್ಮ ನೋಂದಣಿಯನ್ನೂ ಇದು ತೋರಿಸುತ್ತದೆ.',
     },
     steps: [
-      venueSteps[0],
       {
-        en: 'Come to Kadri Park, Mangaluru, on the day of the competition with your registration number and your own mehendi cones.',
-        kn: 'ಸ್ಪರ್ಧೆಯ ದಿನ ನಿಮ್ಮ ನೋಂದಣಿ ಸಂಖ್ಯೆ ಮತ್ತು ನಿಮ್ಮದೇ ಮೆಹೆಂದಿ ಕೋನ್‌ಗಳೊಂದಿಗೆ ಮಂಗಳೂರಿನ ಕದ್ರಿ ಪಾರ್ಕ್‌ಗೆ ಬನ್ನಿ.',
+        en: 'The competition is on Sunday, 10 January 2027, from 2:30 to 4:00 PM. The organisers will share the guidelines shortly.',
+        kn: 'ಸ್ಪರ್ಧೆಯು 2027ರ ಜನವರಿ 10ರ ಭಾನುವಾರ ಮಧ್ಯಾಹ್ನ 2:30ರಿಂದ 4:00ರವರೆಗೆ ನಡೆಯುತ್ತದೆ. ನಿಯಮಗಳನ್ನು ಆಯೋಜಕರು ಶೀಘ್ರದಲ್ಲೇ ತಿಳಿಸುತ್ತಾರೆ.',
       },
       {
-        en: 'There are attractive cash prizes for the winners. A certificate will be provided by the organisers; it is not issued online.',
-        kn: 'ವಿಜೇತರಿಗೆ ಆಕರ್ಷಕ ನಗದು ಬಹುಮಾನಗಳಿವೆ. ಪ್ರಮಾಣಪತ್ರವನ್ನು ಆಯೋಜಕರು ನೀಡುತ್ತಾರೆ; ಅದು ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಸಿಗುವುದಿಲ್ಲ.',
+        en: 'Come to Kadri Park, Mangaluru, that day with your registration number and your own mehendi cones.',
+        kn: 'ಆ ದಿನ ನಿಮ್ಮ ನೋಂದಣಿ ಸಂಖ್ಯೆ ಮತ್ತು ನಿಮ್ಮದೇ ಮೆಹೆಂದಿ ಕೋನ್‌ಗಳೊಂದಿಗೆ ಮಂಗಳೂರಿನ ಕದ್ರಿ ಪಾರ್ಕ್‌ಗೆ ಬನ್ನಿ.',
+      },
+      {
+        en: `${venuePrizes.step.en} A certificate will be provided by the organisers; it is not issued online.`,
+        kn: `${venuePrizes.step.kn} ಪ್ರಮಾಣಪತ್ರವನ್ನು ಆಯೋಜಕರು ನೀಡುತ್ತಾರೆ; ಅದು ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಸಿಗುವುದಿಲ್ಲ.`,
       },
     ],
   },

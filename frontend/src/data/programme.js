@@ -1,4 +1,5 @@
-// Three-day programme, as printed in the 2027 brochure (pages 8 to 11).
+// Three-day programme, as printed in the 2027 brochure (pages 8 to 11), with the Mehendi
+// competition added on Sunday (the organisers gave its day and time after the brochure).
 
 export const days = [
   {
@@ -40,6 +41,7 @@ export const days = [
       { en: ['9:30 – 11:00 AM', '“Swachh Bharat” bookmark live demo: sketches and words on A5 paper'], kn: ['ಬೆಳಿಗ್ಗೆ 9:30 – 11:00', '‘ಸ್ವಚ್ಛ ಭಾರತ್’ ಪರಿಕಲ್ಪನೆಯ ಬುಕ್‌ಮಾರ್ಕ್ ಲೈವ್ ಡೆಮೊ (A5 ಕಾಗದದಲ್ಲಿ ರೇಖಾಚಿತ್ರ)'] },
       { special: true, en: ['11:00 AM – 1:00 PM', 'Open interaction session with renowned fine artists'], kn: ['ಬೆಳಿಗ್ಗೆ 11:00 – 1:00', 'ಪ್ರಸಿದ್ಧ ಲಲಿತಕಲಾವಿದರೊಂದಿಗೆ ವಿಶೇಷ ಸಂವಾದ ಕಾರ್ಯಕ್ರಮ'] },
       { en: ['1:00 – 2:00 PM', 'Lunch break and open viewing of the art exhibitions'], kn: ['ಮಧ್ಯಾಹ್ನ 1:00 – 2:00', 'ಮಧ್ಯಾಹ್ನದ ಭೋಜನ ವಿರಾಮ ಹಾಗೂ ಕಲಾ ಪ್ರದರ್ಶನ ವೀಕ್ಷಣೆ'] },
+      { en: ['2:30 – 4:00 PM', 'Mehendi competition'], kn: ['ಮಧ್ಯಾಹ್ನ 2:30 – 4:00', 'ಮೆಹೆಂದಿ ಸ್ಪರ್ಧೆ'] },
       { en: ['3:00 PM', 'Public cartoon and caricature session concludes'], kn: ['ಮಧ್ಯಾಹ್ನ 3:00', 'ಸಾರ್ವಜನಿಕ ಕಾರ್ಟೂನ್ ಮತ್ತು ಕ್ಯಾರಿಕೇಚರ್ ಉಚಿತ ರಚನಾ ಸೇಶನ್ ಮುಕ್ತಾಯ'] },
       { en: ['4:30 PM onwards', 'Cultural dance and music programmes'], kn: ['ಸಂಜೆ 4:30ರಿಂದ', 'ಸಾಂಸ್ಕೃತಿಕ ನೃತ್ಯ ವೈಭವ ಮತ್ತು ಮನರಂಜನಾ ಸಂಗೀತ ಕಾರ್ಯಕ್ರಮ'] },
       { major: true, en: ['5:30 – 7:30 PM', 'Grand valedictory ceremony and prize distribution: felicitation of the world-record artists and awards for contest winners, with a concluding address by dignitaries'], kn: ['ಸಂಜೆ 5:30 – 7:30', 'ಮಹೋನ್ನತ ಸಮಾರೋಪ ಸಮಾರಂಭ ಮತ್ತು ಬಹುಮಾನ ವಿತರಣೆ: ವಿಶ್ವ ದಾಖಲೆ ನಿರ್ಮಿಸಿದ ಮಕ್ಕಳಿಗೆ ಗೌರವ ಹಾಗೂ ವಿವಿಧ ಸ್ಪರ್ಧೆಗಳ ವಿಜೇತರಿಗೆ ಪ್ರಶಸ್ತಿ ವಿತರಣೆ'] },

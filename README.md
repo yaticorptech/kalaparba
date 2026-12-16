@@ -90,8 +90,9 @@ application (including one the organisers marked as paid by hand).
   House logo (`karnataka-seal.png` is from a small picture, and `karavali-utsava.png` is the logo
   dated 2025: replace them when the organisers have better ones), and the president's stamp with signature at the foot
   (`frontend/public/brand/president-stamp.png`, `sl-shet.png`); it also gives the organisers'
-  phone number for checking an application number. If the stamp cannot be loaded, no certificate
-  is drawn. A practice payment (`PAYMENT_MODE=test`, no money taken) gets the word
+  phone number for checking an application number, and has the Yaticorp wordmark, small, in the
+  bottom left corner (`yaticorp.png`, its white lettering turned dark for the cream paper). If the
+  stamp cannot be loaded, no certificate is drawn. A practice payment (`PAYMENT_MODE=test`, no money taken) gets the word
   PRACTICE across the sheet.
 
 ### Registering for the record event
@@ -154,9 +155,14 @@ Rangoli competition: `frontend/src/apply/CompetitionForm.jsx`.
   After the art competition closes, the Mehendi card and its form at `/mehendi` go on working.
 - **What to bring**: artists bring their own mehendi cones. The card on the page, the form and the
   receipt after payment all say so.
-- **Still to come from the organisers**: the day and time, the prize amounts and the guidelines.
-  The page says they will be shared shortly. Wording, English and Kannada:
-  `frontend/src/data/mehendi.js`.
+- **Day and time**: Sunday, 10 January 2027, 2:30 to 4:00 PM, at Kadri Park. The card on the
+  page, the form and the receipt name it, and it is a line of Sunday's programme
+  (`frontend/src/data/programme.js`).
+- **Prizes**: cash, ₹3,000 for 1st place, ₹2,000 for 2nd and ₹1,000 for 3rd, the same as the
+  Rangoli competition's (`venuePrizes` in `frontend/src/data/mehendi.js`; the terms page names
+  them too).
+- **Still to come from the organisers**: the guidelines. The page says they will be shared
+  shortly. Wording, English and Kannada: `frontend/src/data/mehendi.js`.
 
 ### The Rangoli competition
 
@@ -180,12 +186,15 @@ links (also `/?apply=form:rangoli`).
 - **Organisers** see Rangoli registrations on the **Applications** page under their own
   **Rangoli competition** button, marked **Rangoli**. They are left out of the **Payments** page
   and of the "fees paid" numbers, since there is no fee.
-- **Still to come from the organisers**: the day and time, any prizes and the rest of the
-  guidelines. The page says they will be shared shortly.
+- **Prizes**: cash, ₹3,000 for 1st place, ₹2,000 for 2nd and ₹1,000 for 3rd, the same as the
+  Mehendi competition's (`venuePrizes` in `frontend/src/data/mehendi.js`).
+- **Still to come from the organisers**: the day and time and the rest of the guidelines. The
+  page says they will be shared shortly.
 
 ### Booking a stall
 
-A stall at Kadri Park for all three days: a space with one table and one chair (the organisers
+A stall at Kadri Park for all three days, **for mehendi artists to showcase their mehendi art**
+(the heading, the card, the form and the terms page say so): a space with one table and one chair (the organisers
 put up no stall structure, and the page says so), with breakfast, lunch and evening tea, for the stall fee (`stallFee`, ₹3,000). It has its own block on the page, after the
 Rangoli competition (`frontend/src/sections/Stall.jsx`), and its form has the address `/stall`
 for posters and shared links (also `/?apply=form:stall`).

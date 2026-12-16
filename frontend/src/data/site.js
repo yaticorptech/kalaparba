@@ -62,7 +62,8 @@ export const brand = {
   slShet: '/brand/sl-shet.png',
   presents: '/brand/sharadhi-presents.png',
   presentsSize: [960, 182],
-  // The developer's wordmark for the footer credit. The lettering is white, so it is only for dark backgrounds.
+  // The developer's wordmark for the footer credit. The lettering is white, so it is only for dark backgrounds;
+  // the e-certificate turns the white to ink before drawing it on its cream paper (src/apply/certificate.js).
   yaticorp: '/brand/yaticorp.png',
   yaticorpSize: [807, 96],
   yaticorpUrl: 'https://yaticorp.com',

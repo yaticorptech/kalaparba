@@ -1,4 +1,4 @@
-import { Armchair, CalendarDays, Laptop, MapPin, Megaphone, Users, Utensils } from 'lucide-react'
+import { Armchair, CalendarDays, Hand, Laptop, MapPin, Megaphone, Users, Utensils } from 'lucide-react'
 import CompetitionCard from '../components/CompetitionCard'
 import PaintEdge from '../components/PaintEdge'
 import Reveal from '../components/Reveal'
@@ -9,10 +9,10 @@ import { stall } from '../data/stall'
 import { site } from '../data/site'
 import { useLang } from '../lib/lang'
 
-const FACT_ICONS = { where: MapPin, when: CalendarDays, provided: Armchair, food: Utensils, visitors: Users, register: Laptop }
+const FACT_ICONS = { for: Hand, where: MapPin, when: CalendarDays, provided: Armchair, food: Utensils, visitors: Users, register: Laptop }
 
 /**
- * Stall booking: a stall at Kadri Park for the three days of Kala Parba, with a table, a
+ * Stall booking: a stall for a mehendi artist at Kadri Park for the three days of Kala Parba, with a table, a
  * chair and meals. Booked online, with the stall fee; the button opens its form
  * (src/apply/CompetitionForm.jsx), which has the address /stall.
  */

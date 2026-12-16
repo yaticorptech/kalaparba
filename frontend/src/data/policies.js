@@ -108,7 +108,7 @@ export const policies = {
             p(`Junior category: ${JUNIOR} for each application.`, `ಕಿರಿಯರ ವಿಭಾಗ: ಪ್ರತಿ ಅರ್ಜಿಗೆ ${JUNIOR}.`),
             p(`Mehendi competition: ${MEHENDI} for each registration.`, `ಮೆಹೆಂದಿ ಸ್ಪರ್ಧೆ: ಪ್ರತಿ ನೋಂದಣಿಗೆ ${MEHENDI}.`),
             p('Rangoli competition: registration is free.', 'ರಂಗೋಲಿ ಸ್ಪರ್ಧೆ: ನೋಂದಣಿ ಉಚಿತ.'),
-            p(`A space for a stall at Kadri Park, with one table and one chair (no stall structure): ${STALL} for all three days.`, `ಕದ್ರಿ ಪಾರ್ಕ್‌ನಲ್ಲಿ ಮಳಿಗೆಗೆ ಸ್ಥಳ, ಒಂದು ಮೇಜು ಮತ್ತು ಒಂದು ಕುರ್ಚಿಯೊಂದಿಗೆ (ಮಳಿಗೆಯ ರಚನೆ ಇಲ್ಲ): ಮೂರೂ ದಿನಗಳಿಗೆ ${STALL}.`),
+            p(`A space for a mehendi stall at Kadri Park, with one table and one chair (no stall structure): ${STALL} for all three days.`, `ಕದ್ರಿ ಪಾರ್ಕ್‌ನಲ್ಲಿ ಮೆಹೆಂದಿ ಮಳಿಗೆಗೆ ಸ್ಥಳ, ಒಂದು ಮೇಜು ಮತ್ತು ಒಂದು ಕುರ್ಚಿಯೊಂದಿಗೆ (ಮಳಿಗೆಯ ರಚನೆ ಇಲ್ಲ): ಮೂರೂ ದಿನಗಳಿಗೆ ${STALL}.`),
           ),
           p(
             'Fees are in Indian rupees and are paid online on this website through Razorpay, by UPI, card or net banking. We do not see or store your card, UPI or bank details. Your application is complete only when the fee is paid.',
@@ -143,6 +143,10 @@ export const policies = {
               'ಕಿರಿಯರ ವಿಭಾಗ: ಆಯ್ಕೆ ಸಮಿತಿ ಚಿತ್ರಗಳನ್ನು ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಪರಿಶೀಲಿಸುತ್ತದೆ. ಪ್ರಮಾಣಪತ್ರದೊಂದಿಗೆ ಬಹುಮಾನಗಳು: ₹20,000, ₹15,000, ₹10,000, ₹5,000 ಮತ್ತು ತಲಾ ₹2,000ದ ಐದು ಬಹುಮಾನಗಳು.',
             ),
             p('Every participant receives a participation e-certificate, to download from this website as soon as the fee is paid.', 'ಶುಲ್ಕ ಪಾವತಿಸಿದ ತಕ್ಷಣ ಭಾಗವಹಿಸುವ ಪ್ರತಿಯೊಬ್ಬರಿಗೂ ಭಾಗವಹಿಸುವಿಕೆ ಇ-ಪ್ರಮಾಣಪತ್ರವನ್ನು ಈ ವೆಬ್‌ಸೈಟ್‌ನಿಂದ ಡೌನ್‌ಲೋಡ್ ಮಾಡಬಹುದು.'),
+          ),
+          p(
+            'Mehendi and Rangoli competitions: in each, the cash prizes are ₹3,000 for 1st place, ₹2,000 for 2nd and ₹1,000 for 3rd.',
+            'ಮೆಹೆಂದಿ ಮತ್ತು ರಂಗೋಲಿ ಸ್ಪರ್ಧೆಗಳು: ಪ್ರತಿಯೊಂದರಲ್ಲೂ ನಗದು ಬಹುಮಾನಗಳು ಪ್ರಥಮ ₹3,000, ದ್ವಿತೀಯ ₹2,000, ತೃತೀಯ ₹1,000.',
           ),
           p('The decision of the jury is final.', 'ಆಯ್ಕೆ ಸಮಿತಿಯ ತೀರ್ಮಾನವೇ ಅಂತಿಮ.'),
         ],

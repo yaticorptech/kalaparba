@@ -21,7 +21,7 @@ const TITLES = {
   junior: 'Junior category · Apply · Kala Parba 2027',
   mehendi: 'Mehendi competition · Register · Kala Parba 2027',
   rangoli: 'Rangoli competition · Register · Kala Parba 2027',
-  stall: 'Book a stall · Kala Parba 2027',
+  stall: 'Book a mehendi stall · Kala Parba 2027',
   record: 'Record event registration · Kala Parba 2027',
 }
 const showAddress = (path) => {

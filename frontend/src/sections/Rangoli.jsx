@@ -1,4 +1,4 @@
-import { CalendarDays, HandHeart, Laptop, MapPin, Palette } from 'lucide-react'
+import { CalendarDays, HandHeart, Laptop, MapPin, Palette, Trophy } from 'lucide-react'
 import CompetitionCard from '../components/CompetitionCard'
 import PaintEdge from '../components/PaintEdge'
 import Reveal from '../components/Reveal'
@@ -8,7 +8,7 @@ import { RangoliFlower } from '../components/RangoliArt'
 import { rangoli } from '../data/rangoli'
 import { useLang } from '../lib/lang'
 
-const FACT_ICONS = { where: MapPin, when: CalendarDays, register: Laptop, design: Palette }
+const FACT_ICONS = { where: MapPin, when: CalendarDays, prizes: Trophy, register: Laptop, design: Palette }
 
 /**
  * The Rangoli competition: another competition of its own, held at Kadri Park during Kala

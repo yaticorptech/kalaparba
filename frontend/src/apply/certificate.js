@@ -33,6 +33,30 @@ const picture = (src, crossOrigin) =>
     img.src = src
   })
 
+/**
+ * The developer's wordmark as it goes on the cream paper: its lettering is white (it was made for
+ * dark backgrounds), so the white is turned to ink here and the blue mark is left as it is.
+ * Nothing if the picture cannot be read back, since white letters on cream would not show.
+ */
+function wordmarkOnPaper(img) {
+  try {
+    const copy = document.createElement('canvas')
+    copy.width = img.width
+    copy.height = img.height
+    const k = copy.getContext('2d')
+    k.drawImage(img, 0, 0)
+    const sheet = k.getImageData(0, 0, copy.width, copy.height)
+    const px = sheet.data
+    for (let i = 0; i < px.length; i += 4) {
+      if (px[i] > 200 && px[i + 1] > 200 && px[i + 2] > 200) [px[i], px[i + 1], px[i + 2]] = [14, 11, 38] // INK
+    }
+    k.putImageData(sheet, 0, 0)
+    return copy
+  } catch {
+    return null
+  }
+}
+
 /** Waits for the site's own typefaces, so the certificate is not drawn in a fallback one. */
 async function typefaces(name) {
   const wanted = [`800 80px "Bricolage Grotesque"`, `700 40px "Bricolage Grotesque"`, `400 80px "Instrument Serif"`, `italic 400 80px "Instrument Serif"`, `500 34px "Figtree"`, `700 34px "Figtree"`]
@@ -51,7 +75,7 @@ const dayOf = (iso) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric
  */
 export async function drawCertificate(application) {
   const name = String(application.name ?? '').trim()
-  const [, seal, logo, state, festival, partner, stamp] = await Promise.all([
+  const [, seal, logo, state, festival, partner, stamp, developer] = await Promise.all([
     typefaces(name),
     picture(brand.seal),
     picture(brand.kalaParbaLogo),
@@ -59,6 +83,7 @@ export async function drawCertificate(application) {
     picture(brand.karavaliUtsava),
     picture(brand.slShet),
     picture(brand.presidentStamp),
+    picture(brand.yaticorp),
   ])
   // Without the president's stamp and signature it is not a certificate: better none than an unsigned one.
   if (!stamp) throw new Error('the stamp could not be loaded')
@@ -317,6 +342,14 @@ export async function drawCertificate(application) {
   particular('APPLICATION NUMBER', application.ref, 540)
   particular('DATE OF ISSUE', dayOf(application.payment?.paidAt ?? application.submittedAt ?? Date.now()), W - 540)
   text(`This e-certificate is issued online. To verify it, call the organisers on ${site.phoneDisplay} with the application number.`, mid, 1322, `500 22px ${SANS}`, 'rgba(14, 11, 38, 0.7)')
+
+  // The developer's wordmark, small, in the bottom left corner, level with the line above.
+  const wordmark = developer && wordmarkOnPaper(developer)
+  if (wordmark) {
+    const high = 30
+    c.imageSmoothingQuality = 'high'
+    c.drawImage(wordmark, 112, 1314 - high / 2, (wordmark.width * high) / wordmark.height, high)
+  }
 
   // A practice payment (no money taken) must not pass for the real thing.
   if (application.payment?.mode === 'test') {

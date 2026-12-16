@@ -1,24 +1,28 @@
 // Wording for stall booking: its section on the page, its registration form, the
 // payment step and the receipt. Each entry is { en, kn }.
+// The stalls are for mehendi: for mehendi artists to showcase their mehendi art. The heading,
+// the card, the form and the terms page all say so.
 // The fee is in src/data/site.js (and backend/settings.mjs); the last date is the
 // same as the art competition's (`apply.deadline` in src/data/content.js).
 import { site } from './site'
 
 export const stall = {
-  eyebrow: { en: 'An exciting opportunity', kn: 'ಒಂದು ಉತ್ತಮ ಅವಕಾಶ' },
-  title: { en: 'Set up your Stall', kn: 'ನಿಮ್ಮ ಮಳಿಗೆ ತೆರೆಯಿರಿ' },
-  accent: { en: 'Stall', kn: 'ಮಳಿಗೆ' },
+  eyebrow: { en: 'Stalls for mehendi artists', kn: 'ಮೆಹೆಂದಿ ಕಲಾವಿದರಿಗೆ ಮಳಿಗೆಗಳು' },
+  title: { en: 'Set up your Mehendi Stall', kn: 'ನಿಮ್ಮ ಮೆಹೆಂದಿ ಮಳಿಗೆ ತೆರೆಯಿರಿ' },
+  accent: { en: 'Mehendi Stall', kn: 'ಮೆಹೆಂದಿ ಮಳಿಗೆ' },
   lead: {
-    en: 'Kala Parba is a grand three-day event at Kadri Park, Mangaluru. Set up your stall to showcase your mehendi art, reach new customers and promote your business.',
-    kn: 'ಕಲಾಪರ್ಬ ಮಂಗಳೂರಿನ ಕದ್ರಿ ಪಾರ್ಕ್‌ನಲ್ಲಿ ನಡೆಯುವ ಮೂರು ದಿನಗಳ ಅದ್ದೂರಿ ಕಾರ್ಯಕ್ರಮ. ನಿಮ್ಮ ಮಳಿಗೆ ತೆರೆದು ನಿಮ್ಮ ಮೆಹೆಂದಿ ಕಲೆಯನ್ನು ಪ್ರದರ್ಶಿಸಿ, ಹೊಸ ಗ್ರಾಹಕರನ್ನು ತಲುಪಿ, ನಿಮ್ಮ ವ್ಯವಹಾರವನ್ನು ಬೆಳೆಸಿ.',
+    en: 'Kala Parba is a grand three-day event at Kadri Park, Mangaluru. These stalls are for mehendi artists: set up yours to showcase your mehendi art, reach new customers and promote your business.',
+    kn: 'ಕಲಾಪರ್ಬ ಮಂಗಳೂರಿನ ಕದ್ರಿ ಪಾರ್ಕ್‌ನಲ್ಲಿ ನಡೆಯುವ ಮೂರು ದಿನಗಳ ಅದ್ದೂರಿ ಕಾರ್ಯಕ್ರಮ. ಈ ಮಳಿಗೆಗಳು ಮೆಹೆಂದಿ ಕಲಾವಿದರಿಗಾಗಿ: ನಿಮ್ಮ ಮಳಿಗೆ ತೆರೆದು ನಿಮ್ಮ ಮೆಹೆಂದಿ ಕಲೆಯನ್ನು ಪ್ರದರ್ಶಿಸಿ, ಹೊಸ ಗ್ರಾಹಕರನ್ನು ತಲುಪಿ, ನಿಮ್ಮ ವ್ಯವಹಾರವನ್ನು ಬೆಳೆಸಿ.',
   },
   invite: { en: 'Limited stalls available. Register early!', kn: 'ಮಳಿಗೆಗಳು ಸೀಮಿತ. ಬೇಗ ನೋಂದಾಯಿಸಿ!' },
 
   // The card beside the heading.
-  name: { en: 'Stall booking', kn: 'ಮಳಿಗೆ ನೋಂದಣಿ' },
+  name: { en: 'Mehendi stall booking', kn: 'ಮೆಹೆಂದಿ ಮಳಿಗೆ ನೋಂದಣಿ' },
   who: { en: 'All three days', kn: 'ಮೂರೂ ದಿನಗಳಿಗೆ' },
   feeLabel: { en: 'Stall fee', kn: 'ಮಳಿಗೆ ಶುಲ್ಕ' },
   facts: [
+    // What the stalls are for, first of all.
+    { key: 'for', en: { label: 'Stall for', value: 'Mehendi: showcase your mehendi art' }, kn: { label: 'ಮಳಿಗೆ ಯಾವುದಕ್ಕೆ', value: 'ಮೆಹೆಂದಿ: ನಿಮ್ಮ ಮೆಹೆಂದಿ ಕಲೆಯನ್ನು ಪ್ರದರ್ಶಿಸಿ' } },
     { key: 'where', en: { label: 'Where', value: 'Kadri Park, Mangaluru' }, kn: { label: 'ಸ್ಥಳ', value: 'ಕದ್ರಿ ಪಾರ್ಕ್, ಮಂಗಳೂರು' } },
     { key: 'when', en: { label: 'When', value: '8 to 10 January 2027' }, kn: { label: 'ಯಾವಾಗ', value: '2027ರ ಜನವರಿ 8ರಿಂದ 10' } },
     // The organisers put up no stall: what is booked is a space, with a table and a chair on it.
@@ -44,10 +48,10 @@ export const stall = {
   button: { en: 'Book a stall', kn: 'ಮಳಿಗೆ ಕಾಯ್ದಿರಿಸಿ' },
 
   form: {
-    title: { en: 'Stall registration', kn: 'ಮಳಿಗೆ ನೋಂದಣಿ' },
+    title: { en: 'Mehendi stall registration', kn: 'ಮೆಹೆಂದಿ ಮಳಿಗೆ ನೋಂದಣಿ' },
     about: {
-      en: (fee) => `A space for your stall at Kala Parba, Kadri Park, Mangaluru, for all three days: 8 to 10 January 2027. You get the space with one table and one chair; a stall structure is not provided. Fill in your details and pay the stall fee of ${fee} to book it.`,
-      kn: (fee) => `ಮಂಗಳೂರಿನ ಕದ್ರಿ ಪಾರ್ಕ್‌ನಲ್ಲಿ ಕಲಾಪರ್ಬದ ಮೂರೂ ದಿನಗಳಿಗೆ (2027ರ ಜನವರಿ 8ರಿಂದ 10) ನಿಮ್ಮ ಮಳಿಗೆಗೆ ಸ್ಥಳ. ಒಂದು ಮೇಜು ಮತ್ತು ಒಂದು ಕುರ್ಚಿಯೊಂದಿಗೆ ಸ್ಥಳವನ್ನು ನೀಡಲಾಗುವುದು; ಮಳಿಗೆಯ ರಚನೆಯನ್ನು (ಸ್ಟಾಲ್) ಒದಗಿಸುವುದಿಲ್ಲ. ಕಾಯ್ದಿರಿಸಲು ನಿಮ್ಮ ವಿವರ ತುಂಬಿ, ${fee} ಮಳಿಗೆ ಶುಲ್ಕ ಪಾವತಿಸಿ.`,
+      en: (fee) => `A space for your mehendi stall at Kala Parba, Kadri Park, Mangaluru, for all three days: 8 to 10 January 2027. The stalls are for mehendi artists, to showcase their mehendi art. You get the space with one table and one chair; a stall structure is not provided. Fill in your details and pay the stall fee of ${fee} to book it.`,
+      kn: (fee) => `ಮಂಗಳೂರಿನ ಕದ್ರಿ ಪಾರ್ಕ್‌ನಲ್ಲಿ ಕಲಾಪರ್ಬದ ಮೂರೂ ದಿನಗಳಿಗೆ (2027ರ ಜನವರಿ 8ರಿಂದ 10) ನಿಮ್ಮ ಮೆಹೆಂದಿ ಮಳಿಗೆಗೆ ಸ್ಥಳ. ಈ ಮಳಿಗೆಗಳು ಮೆಹೆಂದಿ ಕಲಾವಿದರು ತಮ್ಮ ಮೆಹೆಂದಿ ಕಲೆಯನ್ನು ಪ್ರದರ್ಶಿಸಲು. ಒಂದು ಮೇಜು ಮತ್ತು ಒಂದು ಕುರ್ಚಿಯೊಂದಿಗೆ ಸ್ಥಳವನ್ನು ನೀಡಲಾಗುವುದು; ಮಳಿಗೆಯ ರಚನೆಯನ್ನು (ಸ್ಟಾಲ್) ಒದಗಿಸುವುದಿಲ್ಲ. ಕಾಯ್ದಿರಿಸಲು ನಿಮ್ಮ ವಿವರ ತುಂಬಿ, ${fee} ಮಳಿಗೆ ಶುಲ್ಕ ಪಾವತಿಸಿ.`,
     },
     groups: {
       artist: { en: 'Your stall', kn: 'ನಿಮ್ಮ ಮಳಿಗೆ' },
@@ -72,8 +76,8 @@ export const stall = {
       kn: 'ಮೂರೂ ದಿನಗಳಿಗೆ: ಒಂದು ಮೇಜು ಮತ್ತು ಒಂದು ಕುರ್ಚಿಯೊಂದಿಗೆ ಸ್ಥಳ (ಮಳಿಗೆಯ ರಚನೆ ಇಲ್ಲ), ಹಾಗೂ ಉಪಾಹಾರ, ಮಧ್ಯಾಹ್ನದ ಊಟ ಮತ್ತು ಸಂಜೆಯ ಚಹಾ. ರೇಜರ್‌ಪೇ ಮೂಲಕ UPI, ಕಾರ್ಡ್ ಅಥವಾ ನೆಟ್ ಬ್ಯಾಂಕಿಂಗ್‌ನಲ್ಲಿ ಪಾವತಿ. ಶುಲ್ಕ ಪಾವತಿಯಾದ ನಂತರ ನಿಮ್ಮ ಮಳಿಗೆಯನ್ನು ಕಾಯ್ದಿರಿಸಲಾಗುತ್ತದೆ.',
     },
     agree: {
-      en: 'I am booking a stall at Kala Parba 2027 and accept the rules the organisers set for stalls.',
-      kn: 'ನಾನು ಕಲಾಪರ್ಬ 2027ರಲ್ಲಿ ಮಳಿಗೆ ಕಾಯ್ದಿರಿಸುತ್ತಿದ್ದೇನೆ ಮತ್ತು ಮಳಿಗೆಗಳಿಗೆ ಆಯೋಜಕರು ನಿಗದಿಪಡಿಸುವ ನಿಯಮಗಳನ್ನು ಒಪ್ಪುತ್ತೇನೆ.',
+      en: 'I am booking a mehendi stall at Kala Parba 2027 and accept the rules the organisers set for stalls.',
+      kn: 'ನಾನು ಕಲಾಪರ್ಬ 2027ರಲ್ಲಿ ಮೆಹೆಂದಿ ಮಳಿಗೆ ಕಾಯ್ದಿರಿಸುತ್ತಿದ್ದೇನೆ ಮತ್ತು ಮಳಿಗೆಗಳಿಗೆ ಆಯೋಜಕರು ನಿಗದಿಪಡಿಸುವ ನಿಯಮಗಳನ್ನು ಒಪ್ಪುತ್ತೇನೆ.',
     },
     submit: { en: (fee) => `Book and pay ${fee}`, kn: (fee) => `ಕಾಯ್ದಿರಿಸಿ, ${fee} ಪಾವತಿಸಿ` },
     sending: { en: 'Sending your booking…', kn: 'ನೋಂದಣಿ ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ…' },

@@ -2,7 +2,7 @@
 // form and the receipt. Each entry is { en, kn }. Registration is free, so there is
 // no payment step; what is the same as the Mehendi competition's wording is taken
 // from there. The last date is the art competition's (`apply.deadline` in src/data/content.js).
-import { mehendi, venueSteps } from './mehendi'
+import { mehendi, venueContactHint, venueNote, venuePrizes, venueSteps } from './mehendi'
 
 // The one rule the organisers want every artist to know before they register: no rangoli of
 // gods. It is put as a request, politely, everywhere it appears.
@@ -19,8 +19,8 @@ export const rangoli = {
   title: { en: 'Rangoli Competition', kn: 'ರಂಗೋಲಿ ಸ್ಪರ್ಧೆ' },
   accent: { en: 'Rangoli', kn: 'ರಂಗೋಲಿ' },
   lead: {
-    en: 'Fill the ground with colour and pattern at the three-day Kala Parba at Kadri Park, Mangaluru. Registration is free and open to all.',
-    kn: 'ಮಂಗಳೂರಿನ ಕದ್ರಿ ಪಾರ್ಕ್‌ನಲ್ಲಿ ನಡೆಯುವ ಮೂರು ದಿನಗಳ ಕಲಾಪರ್ಬದಲ್ಲಿ ಬಣ್ಣ ಮತ್ತು ವಿನ್ಯಾಸಗಳಿಂದ ನೆಲವನ್ನು ಅಲಂಕರಿಸಿ. ನೋಂದಣಿ ಉಚಿತ, ಎಲ್ಲರಿಗೂ ಮುಕ್ತ.',
+    en: 'Fill the ground with colour and pattern at the three-day Kala Parba at Kadri Park, Mangaluru. Registration is free and open to all, with cash prizes of ₹3,000, ₹2,000 and ₹1,000.',
+    kn: 'ಮಂಗಳೂರಿನ ಕದ್ರಿ ಪಾರ್ಕ್‌ನಲ್ಲಿ ನಡೆಯುವ ಮೂರು ದಿನಗಳ ಕಲಾಪರ್ಬದಲ್ಲಿ ಬಣ್ಣ ಮತ್ತು ವಿನ್ಯಾಸಗಳಿಂದ ನೆಲವನ್ನು ಅಲಂಕರಿಸಿ. ನೋಂದಣಿ ಉಚಿತ, ಎಲ್ಲರಿಗೂ ಮುಕ್ತ; ₹3,000, ₹2,000 ಮತ್ತು ₹1,000 ನಗದು ಬಹುಮಾನಗಳಿವೆ.',
   },
   rule,
 
@@ -32,11 +32,12 @@ export const rangoli = {
   facts: [
     { key: 'where', en: { label: 'Where', value: 'Kadri Park, Mangaluru' }, kn: { label: 'ಸ್ಥಳ', value: 'ಕದ್ರಿ ಪಾರ್ಕ್, ಮಂಗಳೂರು' } },
     { key: 'when', en: { label: 'When', value: 'During Kala Parba, 8 to 10 January 2027' }, kn: { label: 'ಯಾವಾಗ', value: 'ಕಲಾಪರ್ಬದ ವೇಳೆ, 2027ರ ಜನವರಿ 8ರಿಂದ 10' } },
+    venuePrizes.fact,
     { key: 'register', en: { label: 'How to register', value: 'Online, on this website' }, kn: { label: 'ನೋಂದಣಿ ಹೇಗೆ', value: 'ಆನ್‌ಲೈನ್, ಈ ಜಾಲತಾಣದಲ್ಲಿ' } },
     { key: 'design', en: { label: 'Design', value: 'Any design you like. Kindly avoid gods and goddesses.' }, kn: { label: 'ವಿನ್ಯಾಸ', value: 'ನಿಮ್ಮ ಇಷ್ಟದ ವಿನ್ಯಾಸ. ದೇವರ ರಂಗೋಲಿ ಬಿಡಿಸದಿರಲು ವಿನಂತಿ.' } },
   ],
-  // The organisers have not yet given the day, the time or the rest of the guidelines.
-  note: mehendi.note,
+  // The prizes are given above; the organisers have not yet given the day, the time or the rest of the guidelines.
+  note: venueNote,
   deadlineLabel: mehendi.deadlineLabel,
   closed: mehendi.closed,
 
@@ -46,7 +47,7 @@ export const rangoli = {
       en: () => 'Rangoli Competition at Kadri Park, Mangaluru, during Kala Parba, 8 to 10 January 2027. Registration is free: fill in your details to take part.',
       kn: () => 'ಕಲಾಪರ್ಬದ ವೇಳೆ (2027ರ ಜನವರಿ 8ರಿಂದ 10) ಮಂಗಳೂರಿನ ಕದ್ರಿ ಪಾರ್ಕ್‌ನಲ್ಲಿ ರಂಗೋಲಿ ಸ್ಪರ್ಧೆ. ನೋಂದಣಿ ಉಚಿತ: ಭಾಗವಹಿಸಲು ನಿಮ್ಮ ವಿವರ ತುಂಬಿ.',
     },
-    groups: mehendi.form.groups,
+    groups: { ...mehendi.form.groups, contactHint: venueContactHint },
     nameHint: mehendi.form.nameHint,
     agree: {
       en: 'I am registering for the Rangoli Competition at Kala Parba 2027 and accept the rules of the competition. As requested, I will choose a design other than gods or goddesses. If the artist is under 18, a parent or guardian agrees to this registration.',
@@ -65,7 +66,7 @@ export const rangoli = {
     ...mehendi.done,
     // In place of the line that says how much was paid.
     free: { en: 'Free registration: there is nothing to pay.', kn: 'ಉಚಿತ ನೋಂದಣಿ: ಯಾವುದೇ ಶುಲ್ಕ ಪಾವತಿಸಬೇಕಿಲ್ಲ.' },
-    steps: [rule.text, ...venueSteps],
+    steps: [rule.text, ...venueSteps, venuePrizes.step],
   },
 
   // Under "Check your status": only that the artist is in, and that nothing was charged.
