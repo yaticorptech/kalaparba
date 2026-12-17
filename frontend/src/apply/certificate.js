@@ -346,7 +346,7 @@ export async function drawCertificate(application) {
   // The developer's wordmark, small, in the bottom left corner, level with the line above.
   const wordmark = developer && wordmarkOnPaper(developer)
   if (wordmark) {
-    const high = 30
+    const high = 24
     c.imageSmoothingQuality = 'high'
     c.drawImage(wordmark, 112, 1314 - high / 2, (wordmark.width * high) / wordmark.height, high)
   }
