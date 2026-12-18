@@ -16,8 +16,8 @@ export const site = {
   // Fee for a stall at Kadri Park for all three days. Also in backend/settings.mjs.
   stallFee: 3000,
 
-  phone: '9916777241',
-  phoneDisplay: '99167 77241',
+  phone: '9071777241',
+  phoneDisplay: '90717 77241',
   // Shown on the contact page and under every policy page. A payment provider
   // expects both on the site: fill them in before applying for live payments.
   // Leave one empty and the pages simply do not show that line.
